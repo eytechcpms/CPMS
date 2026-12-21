@@ -97,8 +97,8 @@ function Rows({ rows, go }) {
           </>
         );
         return view
-          ? <button key={r.key || i} type="button" className="me-row" onClick={() => { r.before?.(); go(view); }}>{inner}</button>
-          : <div key={r.key || i} className="me-row">{inner}</div>;
+          ? <button key={r.key || i} type="button" className="me-row" title={r.hint} onClick={() => { r.before?.(); go(view); }}>{inner}</button>
+          : <div key={r.key || i} className="me-row" title={r.hint}>{inner}</div>;
       })}
     </div>
   );
@@ -181,7 +181,7 @@ function heroPeriod(d, aside) {
     // No uploaded plan (as My KPIs shows it): measured against the target, and said so
     const tGap = s.target - (s.actual || 0);
     return <Hero aside={aside} kicker={kicker} sample={s.sample} ring={<Ring pct={s.targetPct ?? 0} met={tGap <= 0} caption="Of Target" />}
-      value={num(s.actual || 0)} unit={`of ${num(s.target)} target for the period`}
+      value={num(s.actual || 0)} unit={`meters installed against target for the period (of ${num(s.target)})`}
       status={`No plan for ${s.label} yet. ` + (tGap > 0 ? `${num(tGap)} to go for the target.` : 'Target met.')}
       detail={`Vs target ${s.targetPct ?? 0}%.`} />;
   }
@@ -197,14 +197,14 @@ function heroPeriod(d, aside) {
   if (['month', 'quarter', 'year'].includes(d.period) && s.gap <= 0 && isNum(s.target) && s.target > 0) {
     const tLeft = s.target - (s.actual || 0);
     return <Hero aside={aside} kicker={kicker} sample={s.sample} ring={<Ring pct={s.targetPct ?? 0} met={tLeft <= 0} caption="Of Target" />}
-      value={num(s.actual)} unit={`of ${num(s.target)} target for the period`}
+      value={num(s.actual)} unit={`of ${num(s.target)} meters installed against target for the period`}
       status={`${s.gap < 0 ? `Plan ${num(s.plan)} met, ${num(-s.gap)} ahead.` : `Plan ${num(s.plan)} met.`} ${tLeft > 0 ? `${num(tLeft)} to go for the target.` : 'Target met.'}`}
-      detail={`Plan ${num(s.plan)}: ${s.pct ?? 0}% achieved. Target ${num(s.target)}: ${s.targetPct ?? 0}% achieved.`} />;
+      detail={`Target ${num(s.target)}; Plan ${num(s.plan)}; Achievement ${s.targetPct ?? 0}% of target`} />;
   }
   return <Hero aside={aside} kicker={kicker} sample={s.sample} ring={<Ring pct={s.pct} met={s.gap <= 0} caption="Of Plan" />}
-    value={num(s.actual)} unit={`of ${num(s.plan)} planned for the period`}
+    value={num(s.actual)} unit={`of ${num(s.plan)} meters installed against planned for the period`}
     status={(s.gap > 0 ? `${num(s.gap)} to go for the period plan.` : s.gap < 0 ? `Plan met, ${num(-s.gap)} ahead.` : 'Plan met.') + pace}
-    detail={isNum(s.target) ? `Target ${num(s.target)}: ${s.targetPct ?? 0}% achieved.` : null} />;
+    detail={isNum(s.target) ? `Target ${num(s.target)}; Plan ${num(s.plan)}; Achievement ${s.targetPct ?? 0}% of target` : `Plan ${num(s.plan)}; Achievement ${s.pct ?? 0}% of plan`} />;
 }
 
 // ui.js fourItems: Plan, Actual, Current rate, Ask rate, in that order, under those words.
@@ -270,12 +270,12 @@ function Cards({ d }) {
   const of = monthBase ? ', this month' : '';
   void base; void target; // Plan, Actual and Target boxes are hidden on Today; only the two rates show
   const items = [
-    { key: 'current', label: 'Current Rate', value: cur ? rate(cur.perDay) : '0', detail: cur ? cap(`a working day, over ${days(cur.days)}${of}`) : 'Nothing installed yet' },
-    { key: 'ask', label: 'Ask Rate', value: ask ? (ask.met ? 'Met' : rate(ask.perDay)) : '0', detail: ask ? cap(`a working day, ${days(ask.daysLeft)} left${of}`) : 'The period has ended' }];
+    { key: 'current', label: 'Current MI Rate', hint: 'Average meter installations completed per day so far in the selected period.', value: cur ? rate(cur.perDay) : '0', detail: cur ? cap(`a working day, over ${days(cur.days)}${of}`) : 'Nothing installed yet' },
+    { key: 'ask', label: 'Required MI Rate', hint: 'Meter installations still needed to meet the target, divided by the days left in the selected period.', value: ask ? (ask.met ? 'Met' : rate(ask.perDay)) : '0', detail: ask ? cap(`a working day, ${days(ask.daysLeft)} left${of}`) : 'The period has ended' }];
   return (
-    <div className="ui-four ui-five" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }} role="group" aria-label={`Current and ask rate, ${s.label}`}>
+    <div className="ui-four ui-five" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }} role="group" aria-label={`Current and required MI rate, ${s.label}`}>
       {items.map((f, i) => (
-        <div key={f.key} className="ui-four-i" data-figure={f.key === 'target' ? 'ask' : f.key}>
+        <div key={f.key} className="ui-four-i" title={f.hint} data-figure={f.key === 'target' ? 'ask' : f.key}>
           <span className="ui-four-l">{f.label}{s.sample && i === 0 && <Sample />}</span>
           <span className="ui-four-v">{f.value}</span>
           {f.detail && <span className="ui-four-d">{f.detail}</span>}
@@ -380,18 +380,18 @@ function Facts({ d }) {
   const g = d.game, out = [];
   if (g) {
     const n = g.streak?.days || 0, p = g.streak?.paused || 0, held = p ? `, ${num(p)} paused by a hindrance` : '';
-    out.push({ label: 'Streak', value: num(n), detail: n ? `working ${n === 1 ? 'day' : 'days'} on target${held}` : "Meet the day's plan to start one" });
+    out.push({ label: 'Streak', title: 'Plan achieved for consecutive days', hint: 'Number of days in a row when MI target was met.', value: num(n), detail: n ? `working ${n === 1 ? 'day' : 'days'} on target${held}` : "Meet the day's plan to start one" });
     const be = g.bestEver || {}, self = be.self && be.self.day, across = be.across && be.across.day;
     const acrossSaid = across ? `Best ever across: ${num(across.value)}, ${holderOf(across)}.` : '';
-    out.push({ label: 'Best Ever', value: self ? num(self.value) : null, detail: self ? [`${dateWords(self.date)}.`, acrossSaid].filter(Boolean).join(' ') : acrossSaid || 'Appears with the first figures' });
+    out.push({ label: 'Best Ever', title: 'Best Ever Achievement', hint: 'Highest meter installation achieved on', value: self ? num(self.value) : null, detail: self ? [`(met on ${dateWords(self.date).replace(/ /g, '-')})`, acrossSaid].filter(Boolean).join(' ') : acrossSaid || 'Appears with the first figures' });
   }
   return (
     <div className="me-facts">
       {out.map((f) => {
         const [tone, Icon] = FACT_LOOK[f.label] || [];
         return (
-        <div key={f.label} className="me-fact" data-tone={tone}>
-          <span className="me-fact-l">{Icon && <Icon aria-hidden="true" />}{f.label}</span>
+        <div key={f.label} className="me-fact" data-tone={tone} title={f.hint}>
+          <span className="me-fact-l">{Icon && <Icon aria-hidden="true" />}{f.title || f.label}</span>
           <span className="me-fact-v">{f.value == null ? '0' : f.value}</span>
           {f.detail && <span className="me-fact-d">{f.detail}</span>}
         </div>
@@ -401,7 +401,10 @@ function Facts({ d }) {
   );
 }
 
-function Closing({ d, go }) {
+// Plain wording for the lines of To Close Today, with a hover that says what each one is
+const CLOSE_TITLE = { tasks: 'Tasks due today', checkins: 'Check-ins' };
+const CLOSE_HINT = { checkins: 'Schedule meetings to discuss performance, progress and other work-related matters.' };
+function Closing({ d, go, after }) {
   const c = d.toClose || { items: [] };
   const [open, setOpen] = useState(true);
   return (
@@ -415,7 +418,7 @@ function Closing({ d, go }) {
         <>
           <span className={`me-bar${c.allClosed ? ' good' : ''}`}><i style={{ width: `${Math.max(0, Math.min(100, (c.closed / c.total) * 100))}%` }} /></span>
           <Rows go={go} rows={(c.items || []).map((i) => ({
-            key: i.id, title: i.label, sub: i.text, sample: i.sample, href: i.href, view: i.view,
+            key: i.id, title: CLOSE_TITLE[i.id] || i.label, hint: CLOSE_HINT[i.id], sub: i.text, sample: i.sample, href: i.href, view: i.view,
             // open the Action Tracker on exactly what this line counts: my tasks, due today or overdue, not closed
             before: i.id === 'tasks' ? () => { try { sessionStorage.setItem('cpms.actionPreset', JSON.stringify({ scope: 'accountable', due: 'today' })); } catch { /* ignore */ } } : undefined,
             tone: i.state === 'closed' ? 'good' : i.overdue ? 'bad' : 'warn',
@@ -423,6 +426,7 @@ function Closing({ d, go }) {
           }))} />
         </>
       ))}
+      {after}
     </section>
   );
 }
@@ -461,7 +465,7 @@ function Filters({ period, setPeriod, from, setFrom, on, setOn, d }) {
 
 // The API reads one day ("on"): End Date is sent as it. Start Date is sent as "from" for APIs that take a range;
 // the scoreboard period (day, week, month, quarter, year) still starts where the calendar starts it.
-function Board({ go, period, from, on, onData }) {
+function Board({ go, period, from, on, onData, cardsExtra, closeExtra }) {
   const { data: d, error, loading } = useLive(`/installations/today/scoreboard?period=${period}${on ? `&on=${on}` : ''}${from ? `&from=${from}` : ''}`);
   useEffect(() => { onData(d); }, [d, onData]);
   const has = d && d.basis !== 'none' && d.summary;
@@ -482,7 +486,8 @@ function Board({ go, period, from, on, onData }) {
             )}
             {d.message && !has && <div className="ui-empty"><b>No Figures to Show</b>{d.message}</div>}
             <Facts d={d} />
-            <Closing d={d} go={go} />
+            {cardsExtra}
+            <Closing d={d} go={go} after={closeExtra} />
             {has && (
               <More label="Markers and How They Are Earned">
                 <Rows go={go} rows={(d.game?.markers || []).map((m) => ({ key: m.id, title: m.label, sub: m.earned ? 'Earned. It is worked out afresh each day.' : m.hint, tone: m.earned ? 'good' : null, value: m.earned ? 'Earned' : 'Not Yet' }))} />
@@ -497,7 +502,7 @@ function Board({ go, period, from, on, onData }) {
 
 /** DK's Today: the filters on top, then the scoreboard with "Next for You" inside its blue panel.
  * `onNavigate(view)` opens a page of this app. */
-export default function DkToday({ onNavigate }) {
+export default function DkToday({ onNavigate, cardsExtra, closeExtra }) {
   const go = (view) => onNavigate && onNavigate(view);
   const [period, setPeriod] = useState('month'); // lands on MTD; the user's choice is kept while the page is open
   const [from, setFrom] = useState(''); // Start Date
@@ -510,7 +515,7 @@ export default function DkToday({ onNavigate }) {
   return (
     <div className="dk-today">
       <Filters period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} on={on} setOn={setOn} d={d} />
-      <Board go={go} period={period} from={from} on={on} onData={setD} />
+      <Board go={go} period={period} from={from} on={on} onData={setD} cardsExtra={cardsExtra} closeExtra={closeExtra} />
     </div>
   );
 }

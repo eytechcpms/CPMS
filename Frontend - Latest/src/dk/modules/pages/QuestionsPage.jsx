@@ -31,24 +31,16 @@ export default function QuestionsPage({ module, currentUser }) {
   const openTask = useMemo(() => (task ? { id: task, tab: params.get('tab') || 'ACTIVITY', n: location.key } : null),
     [task, params, location.key]);
 
-  const current = PARTS.find((p) => p.id === part);
-  return (
-    <Page title={module?.label || 'Action tracker'} sub={current.hint}>
+    return (
+    <Page title={module?.label || 'Action tracker'} sub="Tracks assigned tasks, their owners, due dates, and actions taken">
       {!canTrack ? (
         <div className="dkm-card dkm-empty">The Action Tracker is not open to your role. An administrator gives it in Setup › Module Access Master.</div>
       ) : (
         <>
-          <div role="tablist" aria-label="Action Tracker" className="dkm-seg">
-            {PARTS.map((p) => (
-              <button key={p.id} type="button" role="tab" aria-selected={part === p.id} aria-pressed={part === p.id} onClick={() => setPart(p.id)} title={p.hint}>
-                <p.icon size={14} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />{p.label}
-              </button>
-            ))}
-          </div>
           <p className="dkm-note" style={{ margin: '8px 0' }} title="How the Action tracker works">
             <b>How it works:</b> 1. Raise a task with an owner and a due date. 2. The owner works on it and adds updates. 3. It is closed when done, and the Action Taken Report shows what was done, by function and by owner.
           </p>
-          <ActionTracker key={part} fixedTab={part} currentUser={currentUser} openTask={openTask} onOpened={clearTask} />
+          <ActionTracker fixedTab="combined" currentUser={currentUser} openTask={openTask} onOpened={clearTask} />
         </>
       )}
     </Page>

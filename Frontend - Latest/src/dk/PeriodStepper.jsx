@@ -71,6 +71,12 @@ export default function PeriodStepper({ kind, value, onChange, onInfo, className
       ) : <span className="dk-pstep-l" aria-live="polite">{info ? shortLabel(info) : '…'}</span>}
       <button type="button" onClick={() => step(info?.next)} disabled={atNow || busy} aria-label="Next period"><ChevronRight size={16} /></button>
       {(type === 'MONTH' || type === 'QUARTER' || type === 'YEAR') && (
+        <label className="dk-pstep-td" title="Start date: the first day of the period being read">
+          <span>Start date</span>
+          <input type="date" aria-label="Start date" value={info?.start || ''} readOnly disabled />
+        </label>
+      )}
+      {(type === 'MONTH' || type === 'QUARTER' || type === 'YEAR') && (
         <label className="dk-pstep-td" title="Till date: the month / quarter / year is read from its start up to this date">
           <span>Till date</span>
           <input type="date" aria-label="Till date" value={value || today} max={today}

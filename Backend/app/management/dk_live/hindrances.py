@@ -116,6 +116,9 @@ def _tables(items, today: date, me=None):
         c['bands'][it['band']]['meters'] += it['meters']
         c['count'] += 1
         c['meters'] += it['meters']
+    # "Consumer awareness" is always a category, even before any hindrance is raised under it
+    cats.setdefault('consumer-awareness', {'category': 'consumer-awareness', 'label': 'Consumer awareness',
+                                           'bands': {b: {'count': 0, 'meters': 0} for b, *_ in BANDS}, 'count': 0, 'meters': 0})
     rows = sorted(cats.values(), key=lambda r: -r['meters'])
     total = {'bands': {b: {'count': sum(r['bands'][b]['count'] for r in rows), 'meters': sum(r['bands'][b]['meters'] for r in rows)} for b, *_ in BANDS},
              'count': sum(r['count'] for r in rows), 'meters': sum(r['meters'] for r in rows)}

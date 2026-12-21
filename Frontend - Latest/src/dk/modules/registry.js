@@ -32,8 +32,8 @@ export const DK_MODULES = [
   { view: 'dk_year', place: 'plan', label: 'Year', icon: CalendarRange, hint: 'The financial year and the annual plan', component: page(() => import('./pages/YearPage')) },
   // Today and actions: Today, Hindrances, Questions (the Action Tracker's Tasks and Action Taken Report), Work queue.
   // The Action Tracker has no side-bar place of its own any more.
-  { view: 'dk_hindrances', place: 'today', label: 'Hindrances', icon: OctagonAlert, hint: 'What blocks the work, and who owns it', component: page(() => import('./pages/HindrancesPage')) },
-  { view: 'dk_questions', place: 'today', label: 'Action tracker', icon: HelpCircle, hint: 'Workflow: raise a task, the owner acts on it by the due date, then the Action Taken Report records what was done', component: page(() => import('./pages/QuestionsPage')) },
+  { view: 'dk_hindrances', place: 'today', label: 'Hindrances', icon: OctagonAlert, hint: 'Highlights work-related obstacles', component: page(() => import('./pages/HindrancesPage')) },
+  { view: 'dk_questions', place: 'today', label: 'Action tracker', icon: HelpCircle, hint: 'Tracks assigned tasks, their owners, due dates, and actions taken', component: page(() => import('./pages/QuestionsPage')) },
   { view: 'dk_work', place: 'today', label: 'Work queue', icon: Inbox, hint: 'Decisions and tasks from the command centre', component: page(() => import('./pages/WorkPage')) },
   // My team
   { view: 'dk_team', place: 'team', label: 'Team performance', icon: Users, hint: 'The level below and its figures', component: page(() => import('./pages/TeamPage')) },

@@ -85,35 +85,9 @@ export default function DkHome({ currentUser, onNavigate, onOpenLink }) {
   const designations = e ? Object.entries(e.by_designation || {}).sort((x, y) => y[1] - x[1]) : [];
   const links = places.flatMap((p) => p.tabs).filter((t) => t.view !== 'home' && t.hint);
 
-  return (
-    <div className={`dk-page${d.loading ? ' dk-skeleton' : ''}`}>
-      {/* DK's Today first, exactly as Genus_dk draws it (./today/DkToday.jsx). Do not replace it. */}
-      <DkToday onNavigate={onNavigate} />
 
-      <div className="dk-hero" style={{ marginTop: 'var(--s5)' }}>
-        <h2 style={{ fontSize: 'var(--t-heading)' }}>Your Work in This App</h2>
-        <p>
-          {currentUser?.roleTitle || currentUser?.roleCode}
-          {currentUser?.designationName ? ` · ${currentUser.designationName}` : ''}
-          {' · '}{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
-      </div>
-
-      {errors.length > 0 && <div className="dk-err">Some figures could not be loaded: {errors[0]}</div>}
-
-      {/* Open actions and Unread are hidden; each card takes half the row (col-6) */}
-      <div className="dk-strip" aria-label="Today at a glance" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-        {a && <Tile icon={AlertTriangle} label="Delayed" value={n(a.delayed)} tone="bad" detail="Past their due date" onClick={() => onNavigate('action_tracker')} />}
-        {a && <Tile icon={CalendarClock} label="Due this week" value={n(a.due_this_week)} tone="warn" detail={a.on_time_pct != null ? `${a.on_time_pct}% done on time` : 'Nothing closed yet'} />}
-        {c && <Tile icon={CalendarCheck} label="Check-ins for me" value={n(c.counts?.assigned)} tone="warn" detail={`${n(c.summary?.accepting)} accepting answers`} onClick={() => onNavigate('check_in')} />}
-        {e && <Tile icon={Users} label="Active employees" value={n(e.active)} detail={`${n(e.inactive)} inactive`} onClick={() => onNavigate('employee_master')} />}
-        {e && <Tile icon={UserX} label="Unlinked managers" value={n(e.unlinked_managers)} tone={e.unlinked_managers ? 'warn' : 'good'} detail="Manager code not in master" onClick={() => onNavigate('employee_master')} />}
-      </div>
-
-      <div className="dk-cols">
-        {/* Overdue Actions and Latest Notifications side by side, half the row each (col-6) */}
-        <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start', gap: 'var(--s4)', minWidth: 0 }}>
-          {a && (
+  const overdueCard = (
+    a && (
             <section className="dk-card">
               <h3>Overdue Actions <small>{n(d.actions.overdue?.length || 0)}</small></h3>
               {(d.actions.overdue || []).length === 0 ? (
@@ -132,7 +106,40 @@ export default function DkHome({ currentUser, onNavigate, onOpenLink }) {
                 </ul>
               )}
             </section>
-          )}
+    )
+  );
+  const workTiles = a && (
+    <div className="dk-strip" aria-label="Actions at a glance" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', marginTop: 'var(--s4)' }}>
+      {a && <Tile icon={AlertTriangle} label="Delayed" value={n(a.delayed)} tone="bad" detail="Past their due date" onClick={() => onNavigate('action_tracker')} />}
+      {a && <Tile icon={CalendarClock} label="Due this week" value={n(a.due_this_week)} tone="warn" detail={a.on_time_pct != null ? `${a.on_time_pct}% done on time` : 'Nothing closed yet'} />}
+    </div>
+  );
+
+  return (
+    <div className={`dk-page${d.loading ? ' dk-skeleton' : ''}`}>
+      {/* DK's Today first, exactly as Genus_dk draws it (./today/DkToday.jsx). Do not replace it. */}
+      <DkToday onNavigate={onNavigate} cardsExtra={workTiles} closeExtra={overdueCard} />
+
+      <div className="dk-hero" style={{ marginTop: 'var(--s5)' }}>
+        <h2 style={{ fontSize: 'var(--t-heading)' }}>Your Work in This App</h2>
+        <p>
+          {currentUser?.roleTitle || currentUser?.roleCode}
+          {currentUser?.designationName ? ` · ${currentUser.designationName}` : ''}
+        </p>
+      </div>
+
+      {errors.length > 0 && <div className="dk-err">Some figures could not be loaded: {errors[0]}</div>}
+
+      {/* Open actions and Unread are hidden; each card takes half the row (col-6) */}
+      <div className="dk-strip" aria-label="Today at a glance" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+        {c && <Tile icon={CalendarCheck} label="Check-ins for me" value={n(c.counts?.assigned)} tone="warn" detail={`${n(c.summary?.accepting)} accepting answers`} onClick={() => onNavigate('check_in')} />}
+        {e && <Tile icon={Users} label="Active employees" value={n(e.active)} detail={`${n(e.inactive)} inactive`} onClick={() => onNavigate('employee_master')} />}
+        {e && <Tile icon={UserX} label="Unlinked managers" value={n(e.unlinked_managers)} tone={e.unlinked_managers ? 'warn' : 'good'} detail="Manager code not in master" onClick={() => onNavigate('employee_master')} />}
+      </div>
+
+      <div className="dk-cols">
+        {/* Overdue Actions and Latest Notifications side by side, half the row each (col-6) */}
+        <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start', gap: 'var(--s4)', minWidth: 0 }}>
           {c && (
             <section className="dk-card">
               <h3>Check-ins Waiting for Me <small>{n(c.items?.length || 0)}</small></h3>

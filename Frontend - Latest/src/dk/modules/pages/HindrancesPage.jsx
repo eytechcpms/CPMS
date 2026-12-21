@@ -1,6 +1,6 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import { X } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
 import { useDkMany } from '../../data/dkData';
 import { Page, Loaded, Card, Strip, Pill, Meter, Table, Select, Seg, int, day, words, tone } from '../kit';
 
@@ -79,6 +79,8 @@ function Body({ d }) {
   const selected = sel ? items.find((it) => it.id === sel) : null;
 
   const byStatus = statuses.map((s) => ({ ...s, n: items.filter((it) => it.status === s.id).length, m: items.filter((it) => it.status === s.id).reduce((a, it) => a + (Number(it.meters) || 0), 0) }));
+  const openItems = items.filter((it) => !['resolved', 'confirmed', 'withdrawn'].includes(it.status) && Number.isFinite(Number(it.age)));
+  const avgAge = openItems.length ? Math.round(openItems.reduce((a, it) => a + Number(it.age), 0) / openItems.length) : null;
   const maxCatMeters = Math.max(1, ...arr(table.rows).map((r) => Number(r?.meters) || 0));
 
   return (
@@ -86,36 +88,36 @@ function Body({ d }) {
       <Strip
         label="Hindrances"
         items={[
-          { label: 'Open', value: int(counts.open), sub: counts.mine != null ? `${int(counts.mine)} mine` : null, tone: counts.open ? 'amber' : 'green' },
-          { label: 'Meters blocked', value: int(counts.metersBlocked), tone: counts.metersBlocked ? 'red' : 'none' },
-          { label: 'Escalated', value: int(counts.escalated), tone: counts.escalated ? 'amber' : 'none' },
-          { label: 'Oldest', value: counts.oldestDays == null ? '–' : `${int(counts.oldestDays)} d`, sub: 'days open' },
+          { label: 'Open', value: int(counts.open), hint: 'Meter installation problems that are still not solved.', tone: counts.open ? 'amber' : 'green' },
+          { label: 'Meters blocked', value: int(counts.metersBlocked), hint: 'Meters whose installation is held up by unresolved problems.', tone: counts.metersBlocked ? 'red' : 'none' },
+          { label: 'Escalated', value: int(counts.escalated), hint: 'Meter installation problems sent to a higher level for help.', tone: counts.escalated ? 'amber' : 'none' },
+          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'Average number of days the open hindrances have been open.' },
         ]}
       />
 
-      <div className="dkm-grid w">
+      <div className="dkm-grid w" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
         <Card
-          title="By category"
+          title="By category & age"
           style={{ display: 'flex', flexDirection: 'column' }}
           note={`as of ${day(summary.today || list.today)}`}
           right={(
             <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <Select label="Days" value={bandF} onChange={setBandF} options={[{ id: 'all', label: 'All Days' }, ...bands.map((b) => ({ id: b.id, label: b.label || words(b.id) }))]} />
               <Select label="Ages" value={ageF} onChange={setAgeF} options={[{ id: 'all', label: 'Ages' }, ...AGE_GROUPS.map((g) => ({ id: g.id, label: g.label }))]} />
-              <Seg label="Show" options={[{ id: 'pie', label: 'Pie Chart' }, { id: 'table', label: 'Table' }]} value={catView} onChange={setCatView} />
+              <Seg label="Show" options={[{ id: 'pie', label: 'Charts' }, { id: 'table', label: 'Table' }]} value={catView} onChange={setCatView} />
             </span>
           )}
         >
           {catView === 'pie' ? (
-            <CatPie rows={catRows.rows} bandF={bandF} />
+            <CatCharts rows={catRows.rows} bands={bands} bandF={bandF} total={catRows.total} />
           ) : (
             <Table
               columns={[
-                { key: 'label', label: 'Category', render: (r) => <><b>{r.label}</b>{catOf[r.category] && <span className="sub">target {catOf[r.category].days} days{catOf[r.category].draft ? ' (draft)' : ''}</span>}</> },
+                { key: 'label', label: 'Category', render: (r) => <b>{r.label}</b> },
                 ...bands.filter((b) => bandF === 'all' || b.id === bandF).map((b) => ({
                   key: `b:${b.id}`, label: b.label || b.id, num: true,
                   sort: (r) => obj(obj(r.bands)[b.id]).count,
-                  render: (r) => { const c = obj(obj(r.bands)[b.id]); return c.count ? <>{int(c.count)}<span className="sub">{int(c.meters)} m</span></> : <span className="dkm-muted">–</span>; },
+                  render: (r) => { const c = obj(obj(r.bands)[b.id]); return c.count ? <>{int(c.count)}</> : <span className="dkm-muted">–</span>; },
                 })),
                 ...(bandF === 'all' ? [
                   { key: 'count', label: 'Open', num: true, render: (r) => <b>{int(r.count)}</b> },
@@ -129,17 +131,6 @@ function Body({ d }) {
               empty="No open hindrances."
             />
           )}
-        </Card>
-        <Card title="By status">
-          <ul className="dkm-list">
-            {byStatus.map((s) => (
-              <li key={s.id}>
-                <span className="grow"><b>{s.label}</b><span>{int(s.m)} meters</span></span>
-                <Pill tone={s.n ? statusTone(s.id) : ''}>{int(s.n)}</Pill>
-              </li>
-            ))}
-          </ul>
-          {list.draft && <p className="dkm-note">The day targets per category are still draft values.</p>}
         </Card>
       </div>
 
@@ -167,7 +158,7 @@ function Body({ d }) {
             { key: 'title', label: 'Title', render: (it) => <span style={{ display: 'inline-block', minWidth: 180 }}>{it.title || '–'}</span> },
             { key: 'meters', label: 'Meters blocked', num: true, render: (it) => int(it.meters) },
             { key: 'raisedOn', label: 'Raised', render: (it) => day(it.raisedOn) },
-            { key: 'age', label: 'Days / Target', num: true, text: (it) => `${it.age ?? ''} / ${it.target ?? ''}`, render: (it) => <Pill tone={ageTone(it)} title={it.left != null ? `${it.age} days open of a ${it.target} day target: ${Math.abs(it.left)} days ${it.left < 0 ? 'over' : 'left'}` : ''}>{int(it.age)} / {int(it.target)}</Pill> },
+            { key: 'age', label: 'Ageing (Days)', num: true, render: (it) => <Pill tone={ageTone(it)} title={it.left != null ? `${it.age} days open` : ''}>{int(it.age)}</Pill> },
             { key: 'owner', label: 'Owner', sort: (it) => ownerName(it.owner), render: (it) => (it.owner ? <>{ownerName(it.owner)}{it.owner.kind === 'external' && <span className="sub">external</span>}</> : <Pill tone="red">No Owner</Pill>) },
             { key: 'status', label: 'Status', render: (it) => <>
               <Pill tone={statusTone(it.status)}>{it.statusLabel || words(it.status || '–')}</Pill>
@@ -183,25 +174,49 @@ function Body({ d }) {
 
       {/* "Review by owner" is removed: the Register has an Owner drop-down instead. */}
 
-      <div className="dkm-grid w">
-        <Areas areasF={areasF} items={items} projName={projName} />
-        <Card title="Owners" note="people who can own a hindrance">
-          {arr(areasF.owners).length ? (
-            <ul className="dkm-list">
-              {arr(areasF.owners).filter(Boolean).map((o) => {
-                const mine = items.filter((it) => it.owner?.username === o.username);
-                return (
-                  <li key={o.username}>
-                    <span className="grow"><b>{o.name || o.username}</b><span>{o.username} · {int(mine.reduce((a, it) => a + (Number(it.meters) || 0), 0))} meters</span></span>
-                    <Pill tone={mine.length ? 'amber' : ''}>{int(mine.length)} owned</Pill>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <p className="dkm-empty">No owners listed.</p>}
-        </Card>
-      </div>
+      <Areas areasF={areasF} items={items} projName={projName} />
     </>
+  );
+}
+
+/** Hindrances by category (column chart) and by age (bar chart), numbers only. */
+function CatCharts({ rows, bands, bandF, total }) {
+  const countIn = (r, id) => Number(obj(obj(r.bands)[id]).count) || 0;
+  const cats = rows.map((r) => ({ name: r.label || words(r.category || ''), value: bandF === 'all' ? Number(r.count) || 0 : countIn(r, bandF) })).filter((x) => x.value > 0);
+  const ages = bands.filter((b) => bandF === 'all' || b.id === bandF).map((b) => ({ name: b.label || b.id, value: Number(obj(obj(obj(total).bands)[b.id]).count) || 0 }));
+  if (!cats.length && !ages.some((a) => a.value)) return <p className="dkm-empty">No open hindrances{bandF === 'all' ? '' : ' in this age'}.</p>;
+  const box = { minWidth: 0 }, head = { margin: '0 0 6px', fontSize: 14 };
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
+      <div style={box}>
+        <h4 style={head}>Hindrances by Category</h4>
+        <div style={{ height: 320 }}>
+          <ResponsiveContainer>
+            <BarChart data={cats} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} height={70} angle={-20} textAnchor="end" />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+              <Tooltip formatter={(v) => [v, 'Open']} />
+              <Bar dataKey="value" fill="#0d2a44" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <div style={box}>
+        <h4 style={head}>Hindrances by Age</h4>
+        <div style={{ height: 320 }}>
+          <ResponsiveContainer>
+            <BarChart data={ages} layout="vertical" margin={{ top: 8, right: 30, bottom: 8, left: 0 }}>
+              <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
+              <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+              <Tooltip formatter={(v) => [v, 'Open']} />
+              <Bar dataKey="value" fill="#f26522" radius={[0, 4, 4, 0]}><LabelList dataKey="value" position="right" style={{ fontSize: 12 }} /></Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -394,13 +409,15 @@ function Areas({ areasF, items, projName }) {
     const here = items.filter((it) => it.area?.project === a.project && it.area?.state === a.state && it.area?.zone === a.zone);
     return { ...a, id: `${a.project}|${a.state}|${a.zone}|${i}`, open: here.length, meters: here.reduce((s, it) => s + (Number(it.meters) || 0), 0) };
   });
+  // the owners (CIs) of each project, from the hindrances they own
+  const ownersOf = (project) => [...new Set(items.filter((it) => it.area?.project === project && it.owner).map((it) => ownerName(it.owner)))].sort();
   return (
-    <Card title="Areas" note={`${rows.length} zones`}>
+    <Card title="Areas & Owners" note={`${rows.length} zones`}>
       <Table
         initialSort={{ key: 'meters', dir: 'desc' }}
         columns={[
           { key: 'zone', label: 'Zone', render: (a) => <><b>{a.zone || '–'}</b><span className="sub">{a.circle}, {a.state}</span></> },
-          { key: 'project', label: 'Project', render: (a) => projName[a.project] || a.project || '–' },
+          { key: 'project', label: 'Project', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
           { key: 'subdivisions', label: 'Sub-divisions', render: (a) => arr(a.subdivisions).join(', ') || '–' },
           { key: 'open', label: 'Hindrances', num: true, render: (a) => (a.open ? <Pill tone="amber">{int(a.open)}</Pill> : <span className="dkm-muted">0</span>) },
           { key: 'meters', label: 'Meters blocked', num: true, render: (a) => int(a.meters) },

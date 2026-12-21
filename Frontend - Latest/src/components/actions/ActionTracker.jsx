@@ -129,66 +129,38 @@ const TASK_CELLS = {
 // The Delayed group is shown at the top, ahead of To do and the rest.
 const delayedFirst = (groups) => [...(groups || [])].sort((a, b) => (b.code === 'DELAYED') - (a.code === 'DELAYED'));
 
-function TaskTable({ groups, collapsed, toggle, onOpen }) {
-  // One sort shared by every status group, as with the single header before.
+function TaskTable({ groups, onOpen }) {
+  // One table for every status (the Status column and the Status drop-down above say which is which)
   const [sort, setSort] = useState({ field: null, order: null });
+  const tasks = groups.flatMap((g) => g.tasks || []);
   return (
-    <div className="overflow-x-auto">
-      {groups.map((g) => (
-        <TaskGroup key={g.code} g={g} open={!collapsed[g.code]} toggle={toggle} onOpen={onOpen} sort={sort} onSort={setSort} />
-      ))}
+    <div className="overflow-x-auto" onKeyDown={openRowOnEnter}>
+      <DataTable
+        value={tasks}
+        dataKey="id"
+        label="tasks"
+        tableClassName="min-w-[1500px]"
+        emptyMessage={<span className="text-xs text-slate-400">No tasks</span>}
+        sortField={sort.field}
+        sortOrder={sort.order}
+        onSort={(e) => setSort({ field: e.sortField, order: e.sortOrder })}
+        rowClassName={() => 'cursor-pointer hover:bg-orange-50/40 border-t border-slate-100 focus:outline-none focus:bg-orange-50'}
+        onRowClick={(e) => onOpen(e.data.id)}
+        pt={{ bodyRow: { tabIndex: 0 } }}
+      >
+        {COLS.map(([k, c]) => (
+          <Column key={k} field={k} header={c} sortable
+                  sortFunction={TASK_SORT[k] ? sortBy(TASK_SORT[k]) : undefined}
+                  headerClassName="px-3 py-2.5 font-bold whitespace-nowrap"
+                  bodyClassName={TASK_CELLS[k][0]} body={TASK_CELLS[k][1]} />
+        ))}
+      </DataTable>
     </div>
   );
 }
 
 // Enter on a focused task row opens it, like a click.
 const openRowOnEnter = (e) => { if (e.key === 'Enter' && e.target.tagName === 'TR') e.target.click(); };
-
-/** One status group of the task table, its tasks paged 10 at a time. */
-function TaskGroup({ g, open, toggle, onOpen, sort, onSort }) {
-  return (
-    <div className="border-b border-slate-200">
-      <div className="bg-white px-3 py-2">
-        <button onClick={() => toggle(g.code)} aria-expanded={open} className="flex items-center gap-2 font-bold text-[#0d2a44]">
-          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-          <span className={`w-2.5 h-2.5 rounded-full ${GROUP_STYLE[g.code].bar}`} />
-          {g.label}
-          <span className="text-xs font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">{g.count}</span>
-        </button>
-      </div>
-      {open && (
-        <div onKeyDown={openRowOnEnter}>
-          <DataTable
-            value={g.tasks}
-            dataKey="id"
-            label="tasks"
-            tableClassName="min-w-[1500px]"
-            emptyMessage={<span className="text-xs text-slate-400">No tasks</span>}
-            sortField={sort.field}
-            sortOrder={sort.order}
-            onSort={(e) => onSort({ field: e.sortField, order: e.sortOrder })}
-            rowClassName={() => 'cursor-pointer hover:bg-orange-50/40 border-t border-slate-100 focus:outline-none focus:bg-orange-50'}
-            onRowClick={(e) => onOpen(e.data.id)}
-            pt={{ bodyRow: { tabIndex: 0 } }}
-          >
-            {COLS.map(([k, c]) => (
-              <Column
-                key={k}
-                field={k}
-                header={c}
-                sortable
-                sortFunction={TASK_SORT[k] ? sortBy(TASK_SORT[k]) : undefined}
-                headerClassName="px-3 py-2.5 font-bold whitespace-nowrap"
-                bodyClassName={TASK_CELLS[k][0]}
-                body={TASK_CELLS[k][1]}
-              />
-            ))}
-          </DataTable>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function TaskBoard({ groups, onOpen }) {
   return (
@@ -390,7 +362,7 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
 
   return (
     <div className={fixedTab ? 'w-full space-y-4' : 'w-full px-3 sm:px-5 py-5 space-y-4'}>
-      {lookups?.can_create && (!fixedTab || tab === 'tasks') && (
+      {lookups?.can_create && (!fixedTab || tab === 'tasks' || tab === 'combined') && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button icon={Plus} onClick={() => setForm({ mode: 'create' })}>Create Task</Button>
         </div>
@@ -408,8 +380,10 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
           </div>
         )}
 
-        {tab === 'report' ? <ActionReport key={reportKey} onOpen={setOpenId} /> : (
+        {(tab === 'report' || tab === 'combined') && <ActionReport key={reportKey} onOpen={setOpenId} />}
+        {tab === 'report' ? null : (
           <>
+            {tab === 'combined' && <h3 className="px-4 pt-4 text-sm font-extrabold text-[#0d2a44]">Tasks and Sub-Tasks</h3>}
             <div className="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -420,6 +394,9 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 <input type="checkbox" checked={showSubtasks} onChange={(e) => setShowSubtasks(e.target.checked)} className="accent-[#f26522]" />
                 Show Sub-Tasks
               </label>
+              <Select aria-label="Status" title="Choose the status of the tasks to show" value={filters.group} onChange={setF('group')} className={sel}>
+                <option value="">All statuses</option>{(lookups?.groups || []).map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}
+              </Select>
               <Button variant="ghost" icon={RotateCcw} onClick={reset}>Reset</Button>
               <div className="inline-flex rounded-md border border-slate-300 overflow-hidden" role="group" aria-label="View">
                 {[['table', 'Table', LayoutList], ['board', 'Board', Columns3]].map(([k, l, Icon]) => (
@@ -443,9 +420,6 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 </Select>
                 <Select aria-label="Due" value={filters.due} onChange={setF('due')} className={sel}>
                   <option value="">Any due date</option><option value="today">Due today or overdue (open)</option>
-                </Select>
-                <Select aria-label="Status" value={filters.group} onChange={setF('group')} className={sel}>
-                  <option value="">All statuses</option>{(lookups?.groups || []).map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}
                 </Select>
                 <Select aria-label="Priority" value={filters.priority} onChange={setF('priority')} className={sel}>
                   <option value="">All priorities</option>{(lookups?.priorities || []).map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
@@ -477,8 +451,7 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 <p className="text-xs text-slate-400">Adjust search or filters{lookups?.can_create && !archived ? ', or create a new task' : ''}.</p>
               </div>
             ) : view === 'table' ? (
-              <TaskTable groups={delayedFirst(data.groups)} collapsed={collapsed} onOpen={setOpenId}
-                         toggle={(c) => setCollapsed((s) => ({ ...s, [c]: !s[c] }))} />
+              <TaskTable groups={delayedFirst(data.groups)} onOpen={setOpenId} />
             ) : <TaskBoard groups={delayedFirst(data.groups)} onOpen={setOpenId} />}
           </>
         )}
