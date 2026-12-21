@@ -1,0 +1,13 @@
+/* The DK period stepper (PeriodStepper.jsx): ‹ December 2026 › next to the period buttons. */
+.dk-pstep{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line,#dbe3ee);background:var(--panel,#fff);color:var(--ink,#0d2a44);max-width:100%}
+.dk-pstep>button{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;width:30px;height:30px;border-radius:9px;cursor:pointer}
+.dk-pstep>button:hover:not(:disabled){background:var(--soft,#f1f5f9)}
+.dk-pstep>button:disabled{opacity:.35;cursor:default}
+.dk-pstep select,.dk-pstep input,.dk-pstep-l{font:inherit;font-size:var(--t-label,13px);font-weight:700;color:inherit;background:transparent;border:0;padding:5px 6px;min-width:0;max-width:280px;text-align:center;text-align-last:center;cursor:pointer;color-scheme:inherit}
+.dk-pstep select:focus-visible,.dk-pstep input:focus-visible,.dk-pstep>button:focus-visible{outline:2px solid #f26522;outline-offset:1px}
+.dk-pstep select option{color:#0d2a44;background:#fff}
+.dk-pstep>button.dk-pstep-now{width:auto;padding:0 10px;font:inherit;font-size:var(--t-caption,12px);font-weight:700;color:#f26522}
+
+.dk-pstep-td{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding-left:8px;border-left:1px solid var(--line,#dbe3ee)}
+.dk-pstep-td>span{font-size:var(--t-caption,12px);font-weight:700;color:var(--mute,#64748b);white-space:nowrap}
+.dk-pstep .dk-pstep-td input{max-width:150px}

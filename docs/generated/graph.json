@@ -1,0 +1,4824 @@
+{
+  "generated": "2026-12-01 11:01",
+  "nodes": [
+    {
+      "id": "service_ActionTrackerService",
+      "kind": "service",
+      "key": "ActionTrackerService",
+      "label": "ActionTrackerService",
+      "pkg": "management/action_tracker"
+    },
+    {
+      "id": "table_employee_master",
+      "kind": "table",
+      "key": "employee_master",
+      "label": "employee_master"
+    },
+    {
+      "id": "service_AuthManagementService",
+      "kind": "service",
+      "key": "AuthManagementService",
+      "label": "AuthManagementService",
+      "pkg": "management/auth"
+    },
+    {
+      "id": "table_role_permission",
+      "kind": "table",
+      "key": "role_permission",
+      "label": "role_permission"
+    },
+    {
+      "id": "table_kpi_target",
+      "kind": "table",
+      "key": "kpi_target",
+      "label": "kpi_target"
+    },
+    {
+      "id": "table_permission_master",
+      "kind": "table",
+      "key": "permission_master",
+      "label": "permission_master"
+    },
+    {
+      "id": "table_kpi_achievement",
+      "kind": "table",
+      "key": "kpi_achievement",
+      "label": "kpi_achievement"
+    },
+    {
+      "id": "table_designation_module",
+      "kind": "table",
+      "key": "designation_module",
+      "label": "designation_module"
+    },
+    {
+      "id": "table_role_master",
+      "kind": "table",
+      "key": "role_master",
+      "label": "role_master"
+    },
+    {
+      "id": "table_role_module",
+      "kind": "table",
+      "key": "role_module",
+      "label": "role_module"
+    },
+    {
+      "id": "table_kpi_master",
+      "kind": "table",
+      "key": "kpi_master",
+      "label": "kpi_master"
+    },
+    {
+      "id": "table_designation_master",
+      "kind": "table",
+      "key": "designation_master",
+      "label": "designation_master"
+    },
+    {
+      "id": "table_module_master",
+      "kind": "table",
+      "key": "module_master",
+      "label": "module_master"
+    },
+    {
+      "id": "table_employee_role",
+      "kind": "table",
+      "key": "employee_role",
+      "label": "employee_role"
+    },
+    {
+      "id": "service_CustomerManagementService",
+      "kind": "service",
+      "key": "CustomerManagementService",
+      "label": "CustomerManagementService",
+      "pkg": "management/customers"
+    },
+    {
+      "id": "table_customer_master",
+      "kind": "table",
+      "key": "customer_master",
+      "label": "customer_master"
+    },
+    {
+      "id": "service_EmployeeMasterService",
+      "kind": "service",
+      "key": "EmployeeMasterService",
+      "label": "EmployeeMasterService",
+      "pkg": "management/employees"
+    },
+    {
+      "id": "table_state_master",
+      "kind": "table",
+      "key": "state_master",
+      "label": "state_master"
+    },
+    {
+      "id": "table_work_order",
+      "kind": "table",
+      "key": "work_order",
+      "label": "work_order"
+    },
+    {
+      "id": "table_refresh_token",
+      "kind": "table",
+      "key": "refresh_token",
+      "label": "refresh_token"
+    },
+    {
+      "id": "table_red_item",
+      "kind": "table",
+      "key": "red_item",
+      "label": "red_item"
+    },
+    {
+      "id": "table_employee_import_batch",
+      "kind": "table",
+      "key": "employee_import_batch",
+      "label": "employee_import_batch"
+    },
+    {
+      "id": "table_circle_master",
+      "kind": "table",
+      "key": "circle_master",
+      "label": "circle_master"
+    },
+    {
+      "id": "service_KPIManagementService",
+      "kind": "service",
+      "key": "KPIManagementService",
+      "label": "KPIManagementService",
+      "pkg": "management/kpi"
+    },
+    {
+      "id": "table_kpi_designation",
+      "kind": "table",
+      "key": "kpi_designation",
+      "label": "kpi_designation"
+    },
+    {
+      "id": "service_NotificationManagementService",
+      "kind": "service",
+      "key": "NotificationManagementService",
+      "label": "NotificationManagementService",
+      "pkg": "management/notifications"
+    },
+    {
+      "id": "service_PermissionManagementService",
+      "kind": "service",
+      "key": "PermissionManagementService",
+      "label": "PermissionManagementService",
+      "pkg": "management/permissions"
+    },
+    {
+      "id": "service_RoleManagementService",
+      "kind": "service",
+      "key": "RoleManagementService",
+      "label": "RoleManagementService",
+      "pkg": "management/roles"
+    },
+    {
+      "id": "table_role_scope",
+      "kind": "table",
+      "key": "role_scope",
+      "label": "role_scope"
+    },
+    {
+      "id": "service_UserManagementService",
+      "kind": "service",
+      "key": "UserManagementService",
+      "label": "UserManagementService",
+      "pkg": "management/users"
+    },
+    {
+      "id": "service_analytics",
+      "kind": "service",
+      "key": "analytics",
+      "label": "analytics",
+      "pkg": "services"
+    },
+    {
+      "id": "table_invoice_submission",
+      "kind": "table",
+      "key": "invoice_submission",
+      "label": "invoice_submission",
+      "layer": "source data"
+    },
+    {
+      "id": "table_wfm_mdm_sync",
+      "kind": "table",
+      "key": "wfm_mdm_sync",
+      "label": "wfm_mdm_sync",
+      "layer": "source data"
+    },
+    {
+      "id": "table_never_comm",
+      "kind": "table",
+      "key": "never_comm",
+      "label": "never_comm",
+      "layer": "source data"
+    },
+    {
+      "id": "table_installer_productivity_daily",
+      "kind": "table",
+      "key": "installer_productivity_daily",
+      "label": "installer_productivity_daily",
+      "layer": "source data"
+    },
+    {
+      "id": "table_sat_progress",
+      "kind": "table",
+      "key": "sat_progress",
+      "label": "sat_progress",
+      "layer": "source data"
+    },
+    {
+      "id": "table_sla_penalty",
+      "kind": "table",
+      "key": "sla_penalty",
+      "label": "sla_penalty",
+      "layer": "source data"
+    },
+    {
+      "id": "table_mi_plan_actual",
+      "kind": "table",
+      "key": "mi_plan_actual",
+      "label": "mi_plan_actual",
+      "layer": "source data"
+    },
+    {
+      "id": "table_meter_devolution",
+      "kind": "table",
+      "key": "meter_devolution",
+      "label": "meter_devolution",
+      "layer": "source data"
+    },
+    {
+      "id": "service_blob",
+      "kind": "service",
+      "key": "blob",
+      "label": "blob",
+      "pkg": "services"
+    },
+    {
+      "id": "service_key_vault",
+      "kind": "service",
+      "key": "key_vault",
+      "label": "key_vault",
+      "pkg": "services"
+    },
+    {
+      "id": "service_kpi",
+      "kind": "service",
+      "key": "kpi",
+      "label": "kpi",
+      "pkg": "services"
+    },
+    {
+      "id": "service_scorecard",
+      "kind": "service",
+      "key": "scorecard",
+      "label": "scorecard",
+      "pkg": "services"
+    },
+    {
+      "id": "service_sendgrid_email",
+      "kind": "service",
+      "key": "sendgrid_email",
+      "label": "sendgrid_email",
+      "pkg": "services"
+    },
+    {
+      "id": "endpoint_GET__health_live",
+      "kind": "endpoint",
+      "key": "GET /health/live",
+      "label": "GET /health/live",
+      "method": "GET",
+      "path": "/health/live",
+      "tag": "Health",
+      "permission": "public",
+      "handler": "live"
+    },
+    {
+      "id": "endpoint_GET__health_ready",
+      "kind": "endpoint",
+      "key": "GET /health/ready",
+      "label": "GET /health/ready",
+      "method": "GET",
+      "path": "/health/ready",
+      "tag": "Health",
+      "permission": "public",
+      "handler": "ready"
+    },
+    {
+      "id": "endpoint_POST__api_v1_auth_login",
+      "kind": "endpoint",
+      "key": "POST /api/v1/auth/login",
+      "label": "POST /api/v1/auth/login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "tag": "Auth Management",
+      "permission": "public",
+      "handler": "login"
+    },
+    {
+      "id": "endpoint_GET__api_v1_auth_me",
+      "kind": "endpoint",
+      "key": "GET /api/v1/auth/me",
+      "label": "GET /api/v1/auth/me",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "tag": "Auth Management",
+      "permission": "authenticated",
+      "handler": "get_me"
+    },
+    {
+      "id": "endpoint_GET__api_v1_auth_directory",
+      "kind": "endpoint",
+      "key": "GET /api/v1/auth/directory",
+      "label": "GET /api/v1/auth/directory",
+      "method": "GET",
+      "path": "/api/v1/auth/directory",
+      "tag": "Auth Management",
+      "permission": "public",
+      "handler": "get_directory"
+    },
+    {
+      "id": "endpoint_POST__api_v1_users",
+      "kind": "endpoint",
+      "key": "POST /api/v1/users",
+      "label": "POST /api/v1/users",
+      "method": "POST",
+      "path": "/api/v1/users",
+      "tag": "User Management",
+      "permission": "user:manage",
+      "handler": "create"
+    },
+    {
+      "id": "permission_user_manage",
+      "kind": "permission",
+      "key": "user:manage",
+      "label": "user:manage"
+    },
+    {
+      "id": "endpoint_GET__api_v1_users",
+      "kind": "endpoint",
+      "key": "GET /api/v1/users",
+      "label": "GET /api/v1/users",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "tag": "User Management",
+      "permission": "user:read",
+      "handler": "list_users"
+    },
+    {
+      "id": "permission_user_read",
+      "kind": "permission",
+      "key": "user:read",
+      "label": "user:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_roles",
+      "kind": "endpoint",
+      "key": "GET /api/v1/roles",
+      "label": "GET /api/v1/roles",
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "tag": "Roles Management",
+      "permission": "kpi:read",
+      "handler": "list_roles"
+    },
+    {
+      "id": "permission_kpi_read",
+      "kind": "permission",
+      "key": "kpi:read",
+      "label": "kpi:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_roles_designations",
+      "kind": "endpoint",
+      "key": "GET /api/v1/roles/designations",
+      "label": "GET /api/v1/roles/designations",
+      "method": "GET",
+      "path": "/api/v1/roles/designations",
+      "tag": "Roles Management",
+      "permission": "kpi:read",
+      "handler": "list_designations"
+    },
+    {
+      "id": "endpoint_GET__api_v1_roles_modules_me",
+      "kind": "endpoint",
+      "key": "GET /api/v1/roles/modules/me",
+      "label": "GET /api/v1/roles/modules/me",
+      "method": "GET",
+      "path": "/api/v1/roles/modules/me",
+      "tag": "Roles Management",
+      "permission": "authenticated",
+      "handler": "my_modules"
+    },
+    {
+      "id": "endpoint_POST__api_v1_roles",
+      "kind": "endpoint",
+      "key": "POST /api/v1/roles",
+      "label": "POST /api/v1/roles",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "tag": "Roles Management",
+      "permission": "role:manage",
+      "handler": "create"
+    },
+    {
+      "id": "permission_role_manage",
+      "kind": "permission",
+      "key": "role:manage",
+      "label": "role:manage"
+    },
+    {
+      "id": "endpoint_PUT__api_v1_roles__role_id__permissions",
+      "kind": "endpoint",
+      "key": "PUT /api/v1/roles/{role_id}/permissions",
+      "label": "PUT /api/v1/roles/{role_id}/permissions",
+      "method": "PUT",
+      "path": "/api/v1/roles/{role_id}/permissions",
+      "tag": "Roles Management",
+      "permission": "role:manage",
+      "handler": "assign"
+    },
+    {
+      "id": "endpoint_POST__api_v1_roles__role_id__scopes",
+      "kind": "endpoint",
+      "key": "POST /api/v1/roles/{role_id}/scopes",
+      "label": "POST /api/v1/roles/{role_id}/scopes",
+      "method": "POST",
+      "path": "/api/v1/roles/{role_id}/scopes",
+      "tag": "Roles Management",
+      "permission": "role:manage",
+      "handler": "scope"
+    },
+    {
+      "id": "endpoint_POST__api_v1_permissions",
+      "kind": "endpoint",
+      "key": "POST /api/v1/permissions",
+      "label": "POST /api/v1/permissions",
+      "method": "POST",
+      "path": "/api/v1/permissions",
+      "tag": "Permission Management",
+      "permission": "permission:manage",
+      "handler": "create"
+    },
+    {
+      "id": "permission_permission_manage",
+      "kind": "permission",
+      "key": "permission:manage",
+      "label": "permission:manage"
+    },
+    {
+      "id": "endpoint_GET__api_v1_kpis",
+      "kind": "endpoint",
+      "key": "GET /api/v1/kpis",
+      "label": "GET /api/v1/kpis",
+      "method": "GET",
+      "path": "/api/v1/kpis",
+      "tag": "KPI Management",
+      "permission": "kpi:read",
+      "handler": "list_all_kpis"
+    },
+    {
+      "id": "endpoint_GET__api_v1_kpis_designations__designation_code_",
+      "kind": "endpoint",
+      "key": "GET /api/v1/kpis/designations/{designation_code}",
+      "label": "GET /api/v1/kpis/designations/{designation_code}",
+      "method": "GET",
+      "path": "/api/v1/kpis/designations/{designation_code}",
+      "tag": "KPI Management",
+      "permission": "kpi:read",
+      "handler": "list_kpis_by_designation"
+    },
+    {
+      "id": "endpoint_POST__api_v1_kpis",
+      "kind": "endpoint",
+      "key": "POST /api/v1/kpis",
+      "label": "POST /api/v1/kpis",
+      "method": "POST",
+      "path": "/api/v1/kpis",
+      "tag": "KPI Management",
+      "permission": "kpi:manage",
+      "handler": "create"
+    },
+    {
+      "id": "permission_kpi_manage",
+      "kind": "permission",
+      "key": "kpi:manage",
+      "label": "kpi:manage"
+    },
+    {
+      "id": "endpoint_POST__api_v1_kpis_targets",
+      "kind": "endpoint",
+      "key": "POST /api/v1/kpis/targets",
+      "label": "POST /api/v1/kpis/targets",
+      "method": "POST",
+      "path": "/api/v1/kpis/targets",
+      "tag": "KPI Management",
+      "permission": "kpi:assign",
+      "handler": "target"
+    },
+    {
+      "id": "permission_kpi_assign",
+      "kind": "permission",
+      "key": "kpi:assign",
+      "label": "kpi:assign"
+    },
+    {
+      "id": "endpoint_POST__api_v1_kpis_achievements",
+      "kind": "endpoint",
+      "key": "POST /api/v1/kpis/achievements",
+      "label": "POST /api/v1/kpis/achievements",
+      "method": "POST",
+      "path": "/api/v1/kpis/achievements",
+      "tag": "KPI Management",
+      "permission": "kpi:update",
+      "handler": "achievement"
+    },
+    {
+      "id": "permission_kpi_update",
+      "kind": "permission",
+      "key": "kpi:update",
+      "label": "kpi:update"
+    },
+    {
+      "id": "endpoint_GET__api_v1_kpis_hierarchy",
+      "kind": "endpoint",
+      "key": "GET /api/v1/kpis/hierarchy",
+      "label": "GET /api/v1/kpis/hierarchy",
+      "method": "GET",
+      "path": "/api/v1/kpis/hierarchy",
+      "tag": "KPI Management",
+      "permission": "kpi:read",
+      "handler": "hierarchy_dashboard"
+    },
+    {
+      "id": "endpoint_GET__api_v1_kpis_dashboard__employee_id_",
+      "kind": "endpoint",
+      "key": "GET /api/v1/kpis/dashboard/{employee_id}",
+      "label": "GET /api/v1/kpis/dashboard/{employee_id}",
+      "method": "GET",
+      "path": "/api/v1/kpis/dashboard/{employee_id}",
+      "tag": "KPI Management",
+      "permission": "kpi:read",
+      "handler": "dashboard"
+    },
+    {
+      "id": "endpoint_POST__api_v1_customers",
+      "kind": "endpoint",
+      "key": "POST /api/v1/customers",
+      "label": "POST /api/v1/customers",
+      "method": "POST",
+      "path": "/api/v1/customers",
+      "tag": "Customer Management",
+      "permission": "customer:manage",
+      "handler": "create"
+    },
+    {
+      "id": "permission_customer_manage",
+      "kind": "permission",
+      "key": "customer:manage",
+      "label": "customer:manage"
+    },
+    {
+      "id": "endpoint_GET__api_v1_customers",
+      "kind": "endpoint",
+      "key": "GET /api/v1/customers",
+      "label": "GET /api/v1/customers",
+      "method": "GET",
+      "path": "/api/v1/customers",
+      "tag": "Customer Management",
+      "permission": "customer:read",
+      "handler": "list_all"
+    },
+    {
+      "id": "permission_customer_read",
+      "kind": "permission",
+      "key": "customer:read",
+      "label": "customer:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees_lookups",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees/lookups",
+      "label": "GET /api/v1/employees/lookups",
+      "method": "GET",
+      "path": "/api/v1/employees/lookups",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "lookups"
+    },
+    {
+      "id": "permission_employee_read",
+      "kind": "permission",
+      "key": "employee:read",
+      "label": "employee:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees_template",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees/template",
+      "label": "GET /api/v1/employees/template",
+      "method": "GET",
+      "path": "/api/v1/employees/template",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "template"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees_export",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees/export",
+      "label": "GET /api/v1/employees/export",
+      "method": "GET",
+      "path": "/api/v1/employees/export",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "export"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees_imports",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees/imports",
+      "label": "GET /api/v1/employees/imports",
+      "method": "GET",
+      "path": "/api/v1/employees/imports",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "import_history"
+    },
+    {
+      "id": "endpoint_POST__api_v1_employees_import",
+      "kind": "endpoint",
+      "key": "POST /api/v1/employees/import",
+      "label": "POST /api/v1/employees/import",
+      "method": "POST",
+      "path": "/api/v1/employees/import",
+      "tag": "Employee Master",
+      "permission": "employee:import",
+      "handler": "import_file"
+    },
+    {
+      "id": "permission_employee_import",
+      "kind": "permission",
+      "key": "employee:import",
+      "label": "employee:import"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees",
+      "label": "GET /api/v1/employees",
+      "method": "GET",
+      "path": "/api/v1/employees",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "list_employees"
+    },
+    {
+      "id": "endpoint_GET__api_v1_employees__employee_id_",
+      "kind": "endpoint",
+      "key": "GET /api/v1/employees/{employee_id}",
+      "label": "GET /api/v1/employees/{employee_id}",
+      "method": "GET",
+      "path": "/api/v1/employees/{employee_id}",
+      "tag": "Employee Master",
+      "permission": "employee:read",
+      "handler": "get_employee"
+    },
+    {
+      "id": "endpoint_POST__api_v1_employees",
+      "kind": "endpoint",
+      "key": "POST /api/v1/employees",
+      "label": "POST /api/v1/employees",
+      "method": "POST",
+      "path": "/api/v1/employees",
+      "tag": "Employee Master",
+      "permission": "employee:manage",
+      "handler": "create_employee"
+    },
+    {
+      "id": "permission_employee_manage",
+      "kind": "permission",
+      "key": "employee:manage",
+      "label": "employee:manage"
+    },
+    {
+      "id": "endpoint_PUT__api_v1_employees__employee_id_",
+      "kind": "endpoint",
+      "key": "PUT /api/v1/employees/{employee_id}",
+      "label": "PUT /api/v1/employees/{employee_id}",
+      "method": "PUT",
+      "path": "/api/v1/employees/{employee_id}",
+      "tag": "Employee Master",
+      "permission": "employee:manage",
+      "handler": "update_employee"
+    },
+    {
+      "id": "endpoint_PATCH__api_v1_employees__employee_id__status",
+      "kind": "endpoint",
+      "key": "PATCH /api/v1/employees/{employee_id}/status",
+      "label": "PATCH /api/v1/employees/{employee_id}/status",
+      "method": "PATCH",
+      "path": "/api/v1/employees/{employee_id}/status",
+      "tag": "Employee Master",
+      "permission": "employee:manage",
+      "handler": "change_status"
+    },
+    {
+      "id": "endpoint_DELETE__api_v1_employees__employee_id_",
+      "kind": "endpoint",
+      "key": "DELETE /api/v1/employees/{employee_id}",
+      "label": "DELETE /api/v1/employees/{employee_id}",
+      "method": "DELETE",
+      "path": "/api/v1/employees/{employee_id}",
+      "tag": "Employee Master",
+      "permission": "employee:manage",
+      "handler": "delete_employee"
+    },
+    {
+      "id": "endpoint_GET__api_v1_notifications_email_connectivity",
+      "kind": "endpoint",
+      "key": "GET /api/v1/notifications/email/connectivity",
+      "label": "GET /api/v1/notifications/email/connectivity",
+      "method": "GET",
+      "path": "/api/v1/notifications/email/connectivity",
+      "tag": "Email Notifications",
+      "permission": "notification:send",
+      "handler": "connectivity"
+    },
+    {
+      "id": "permission_notification_send",
+      "kind": "permission",
+      "key": "notification:send",
+      "label": "notification:send"
+    },
+    {
+      "id": "endpoint_POST__api_v1_notifications_email_send",
+      "kind": "endpoint",
+      "key": "POST /api/v1/notifications/email/send",
+      "label": "POST /api/v1/notifications/email/send",
+      "method": "POST",
+      "path": "/api/v1/notifications/email/send",
+      "tag": "Email Notifications",
+      "permission": "notification:send",
+      "handler": "send"
+    },
+    {
+      "id": "endpoint_POST__api_v1_blobs_upload",
+      "kind": "endpoint",
+      "key": "POST /api/v1/blobs/upload",
+      "label": "POST /api/v1/blobs/upload",
+      "method": "POST",
+      "path": "/api/v1/blobs/upload",
+      "tag": "Azure Blob",
+      "permission": "blob:upload",
+      "handler": "upload"
+    },
+    {
+      "id": "permission_blob_upload",
+      "kind": "permission",
+      "key": "blob:upload",
+      "label": "blob:upload"
+    },
+    {
+      "id": "endpoint_GET__api_v1_key_vault_connectivity",
+      "kind": "endpoint",
+      "key": "GET /api/v1/key-vault/connectivity",
+      "label": "GET /api/v1/key-vault/connectivity",
+      "method": "GET",
+      "path": "/api/v1/key-vault/connectivity",
+      "tag": "Azure Key Vault",
+      "permission": "keyvault:read",
+      "handler": "connectivity"
+    },
+    {
+      "id": "permission_keyvault_read",
+      "kind": "permission",
+      "key": "keyvault:read",
+      "label": "keyvault:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_key_vault_secrets__secret_name__exists",
+      "kind": "endpoint",
+      "key": "GET /api/v1/key-vault/secrets/{secret_name}/exists",
+      "label": "GET /api/v1/key-vault/secrets/{secret_name}/exists",
+      "method": "GET",
+      "path": "/api/v1/key-vault/secrets/{secret_name}/exists",
+      "tag": "Azure Key Vault",
+      "permission": "keyvault:read",
+      "handler": "secret_exists"
+    },
+    {
+      "id": "endpoint_GET__api_v1_operations_overview",
+      "kind": "endpoint",
+      "key": "GET /api/v1/operations/overview",
+      "label": "GET /api/v1/operations/overview",
+      "method": "GET",
+      "path": "/api/v1/operations/overview",
+      "tag": "Operations Telemetry",
+      "permission": "kpi:read",
+      "handler": "get_operations_overview"
+    },
+    {
+      "id": "table_station_gang",
+      "kind": "table",
+      "key": "station_gang",
+      "label": "station_gang"
+    },
+    {
+      "id": "table_site_master",
+      "kind": "table",
+      "key": "site_master",
+      "label": "site_master"
+    },
+    {
+      "id": "table_monthly_fy_progress",
+      "kind": "table",
+      "key": "monthly_fy_progress",
+      "label": "monthly_fy_progress"
+    },
+    {
+      "id": "endpoint_POST__api_v1_operations_work_orders",
+      "kind": "endpoint",
+      "key": "POST /api/v1/operations/work-orders",
+      "label": "POST /api/v1/operations/work-orders",
+      "method": "POST",
+      "path": "/api/v1/operations/work-orders",
+      "tag": "Operations Telemetry",
+      "permission": "kpi:update",
+      "handler": "create_work_order"
+    },
+    {
+      "id": "endpoint_PATCH__api_v1_operations_red_items__red_item_id__resolve",
+      "kind": "endpoint",
+      "key": "PATCH /api/v1/operations/red-items/{red_item_id}/resolve",
+      "label": "PATCH /api/v1/operations/red-items/{red_item_id}/resolve",
+      "method": "PATCH",
+      "path": "/api/v1/operations/red-items/{red_item_id}/resolve",
+      "tag": "Operations Telemetry",
+      "permission": "kpi:update",
+      "handler": "resolve_red_item"
+    },
+    {
+      "id": "endpoint_GET__api_v1_analytics_scorecard",
+      "kind": "endpoint",
+      "key": "GET /api/v1/analytics/scorecard",
+      "label": "GET /api/v1/analytics/scorecard",
+      "method": "GET",
+      "path": "/api/v1/analytics/scorecard",
+      "tag": "Analytics",
+      "permission": "kpi:read",
+      "handler": "get_scorecard"
+    },
+    {
+      "id": "endpoint_GET__api_v1_analytics_kpi_monthly__target_id_",
+      "kind": "endpoint",
+      "key": "GET /api/v1/analytics/kpi-monthly/{target_id}",
+      "label": "GET /api/v1/analytics/kpi-monthly/{target_id}",
+      "method": "GET",
+      "path": "/api/v1/analytics/kpi-monthly/{target_id}",
+      "tag": "Analytics",
+      "permission": "kpi:read",
+      "handler": "get_kpi_monthly"
+    },
+    {
+      "id": "endpoint_GET__api_v1_analytics_catalog",
+      "kind": "endpoint",
+      "key": "GET /api/v1/analytics/catalog",
+      "label": "GET /api/v1/analytics/catalog",
+      "method": "GET",
+      "path": "/api/v1/analytics/catalog",
+      "tag": "Analytics",
+      "permission": "kpi:read",
+      "handler": "get_catalog"
+    },
+    {
+      "id": "endpoint_GET__api_v1_analytics_series",
+      "kind": "endpoint",
+      "key": "GET /api/v1/analytics/series",
+      "label": "GET /api/v1/analytics/series",
+      "method": "GET",
+      "path": "/api/v1/analytics/series",
+      "tag": "Analytics",
+      "permission": "kpi:read",
+      "handler": "get_series"
+    },
+    {
+      "id": "endpoint_GET__api_v1_analytics_overview",
+      "kind": "endpoint",
+      "key": "GET /api/v1/analytics/overview",
+      "label": "GET /api/v1/analytics/overview",
+      "method": "GET",
+      "path": "/api/v1/analytics/overview",
+      "tag": "Analytics",
+      "permission": "kpi:read",
+      "handler": "get_overview"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_lookups",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/lookups",
+      "label": "GET /api/v1/action-tracker/lookups",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/lookups",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "lookups"
+    },
+    {
+      "id": "permission_action_read",
+      "kind": "permission",
+      "key": "action:read",
+      "label": "action:read"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_tasks",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/tasks",
+      "label": "GET /api/v1/action-tracker/tasks",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/tasks",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "list_tasks"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_report",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/report",
+      "label": "GET /api/v1/action-tracker/report",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/report",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "report"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_tasks",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/tasks",
+      "label": "POST /api/v1/action-tracker/tasks",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/tasks",
+      "tag": "Action Tracker",
+      "permission": "action:create",
+      "handler": "create_task"
+    },
+    {
+      "id": "permission_action_create",
+      "kind": "permission",
+      "key": "action:create",
+      "label": "action:create"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_tasks__task_id_",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/tasks/{task_id}",
+      "label": "GET /api/v1/action-tracker/tasks/{task_id}",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/tasks/{task_id}",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "get_task"
+    },
+    {
+      "id": "endpoint_PUT__api_v1_action_tracker_tasks__task_id_",
+      "kind": "endpoint",
+      "key": "PUT /api/v1/action-tracker/tasks/{task_id}",
+      "label": "PUT /api/v1/action-tracker/tasks/{task_id}",
+      "method": "PUT",
+      "path": "/api/v1/action-tracker/tasks/{task_id}",
+      "tag": "Action Tracker",
+      "permission": "action:update",
+      "handler": "update_task"
+    },
+    {
+      "id": "permission_action_update",
+      "kind": "permission",
+      "key": "action:update",
+      "label": "action:update"
+    },
+    {
+      "id": "endpoint_PATCH__api_v1_action_tracker_tasks__task_id__status",
+      "kind": "endpoint",
+      "key": "PATCH /api/v1/action-tracker/tasks/{task_id}/status",
+      "label": "PATCH /api/v1/action-tracker/tasks/{task_id}/status",
+      "method": "PATCH",
+      "path": "/api/v1/action-tracker/tasks/{task_id}/status",
+      "tag": "Action Tracker",
+      "permission": "action:update",
+      "handler": "change_status"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_tasks__task_id__archive",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/tasks/{task_id}/archive",
+      "label": "POST /api/v1/action-tracker/tasks/{task_id}/archive",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/tasks/{task_id}/archive",
+      "tag": "Action Tracker",
+      "permission": "action:update",
+      "handler": "archive"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_tasks__task_id__restore",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/tasks/{task_id}/restore",
+      "label": "POST /api/v1/action-tracker/tasks/{task_id}/restore",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/tasks/{task_id}/restore",
+      "tag": "Action Tracker",
+      "permission": "action:update",
+      "handler": "restore"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_tasks__task_id__messages",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/tasks/{task_id}/messages",
+      "label": "GET /api/v1/action-tracker/tasks/{task_id}/messages",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/tasks/{task_id}/messages",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "messages"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_tasks__task_id__messages",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/tasks/{task_id}/messages",
+      "label": "POST /api/v1/action-tracker/tasks/{task_id}/messages",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/tasks/{task_id}/messages",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "post_message"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_attachments",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/attachments",
+      "label": "POST /api/v1/action-tracker/attachments",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/attachments",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "upload"
+    },
+    {
+      "id": "endpoint_DELETE__api_v1_action_tracker_attachments__attachment_id_",
+      "kind": "endpoint",
+      "key": "DELETE /api/v1/action-tracker/attachments/{attachment_id}",
+      "label": "DELETE /api/v1/action-tracker/attachments/{attachment_id}",
+      "method": "DELETE",
+      "path": "/api/v1/action-tracker/attachments/{attachment_id}",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "remove_attachment"
+    },
+    {
+      "id": "endpoint_GET__api_v1_action_tracker_attachments__attachment_id__download",
+      "kind": "endpoint",
+      "key": "GET /api/v1/action-tracker/attachments/{attachment_id}/download",
+      "label": "GET /api/v1/action-tracker/attachments/{attachment_id}/download",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/attachments/{attachment_id}/download",
+      "tag": "Action Tracker",
+      "permission": "action:read",
+      "handler": "download"
+    },
+    {
+      "id": "endpoint_POST__api_v1_action_tracker_follow_ups_run",
+      "kind": "endpoint",
+      "key": "POST /api/v1/action-tracker/follow-ups/run",
+      "label": "POST /api/v1/action-tracker/follow-ups/run",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/follow-ups/run",
+      "tag": "Action Tracker",
+      "permission": "action:manage",
+      "handler": "run_followups"
+    },
+    {
+      "id": "permission_action_manage",
+      "kind": "permission",
+      "key": "action:manage",
+      "label": "action:manage"
+    },
+    {
+      "id": "source_MI_PLan_vs_actual_xlsx__Sheet1",
+      "kind": "source",
+      "key": "MI PLan vs actual.xlsx::Sheet1",
+      "label": "MI PLan vs actual.xlsx / Sheet1"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__2__SAT",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::2. SAT",
+      "label": "KPI processed data for demo.xlsx / 2. SAT"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__3__Old_Meter_Devolution",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::3. Old Meter Devolution",
+      "label": "KPI processed data for demo.xlsx / 3. Old Meter Devolution"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__4__Never_Comm",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::4. Never Comm",
+      "label": "KPI processed data for demo.xlsx / 4. Never Comm"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__6__SLA_Penalties_to_process",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::6. SLA Penalties to process",
+      "label": "KPI processed data for demo.xlsx / 6. SLA Penalties to process"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__9__WFM___MDM_Gap",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::9. WFM - MDM Gap",
+      "label": "KPI processed data for demo.xlsx / 9. WFM - MDM Gap"
+    },
+    {
+      "id": "source_KPI_processed_data_for_demo_xlsx__11__Invoice_Submit",
+      "kind": "source",
+      "key": "KPI processed data for demo.xlsx::11. Invoice Submit",
+      "label": "KPI processed data for demo.xlsx / 11. Invoice Submit"
+    },
+    {
+      "id": "table_installer_productivity_monthly",
+      "kind": "table",
+      "key": "installer_productivity_monthly",
+      "label": "installer_productivity_monthly",
+      "layer": "source data"
+    },
+    {
+      "id": "source_Per_man_productivity_xlsx__Monthly_Detail",
+      "kind": "source",
+      "key": "Per man productivity.xlsx::Monthly Detail",
+      "label": "Per man productivity.xlsx / Monthly Detail"
+    },
+    {
+      "id": "source_Per_man_productivity_xlsx__Daily_Inputs",
+      "kind": "source",
+      "key": "Per man productivity.xlsx::Daily Inputs",
+      "label": "Per man productivity.xlsx / Daily Inputs"
+    },
+    {
+      "id": "kpi_GEN_001_n__per_CI_",
+      "kind": "kpi",
+      "key": "GEN_001.n (per CI)",
+      "label": "GEN_001.n (per CI)"
+    },
+    {
+      "id": "kpi_GEN_001",
+      "kind": "kpi",
+      "key": "GEN_001",
+      "label": "GEN_001"
+    },
+    {
+      "id": "kpi_GEN_002",
+      "kind": "kpi",
+      "key": "GEN_002",
+      "label": "GEN_002"
+    },
+    {
+      "id": "kpi_GEN_003",
+      "kind": "kpi",
+      "key": "GEN_003",
+      "label": "GEN_003"
+    },
+    {
+      "id": "kpi_GEN_004",
+      "kind": "kpi",
+      "key": "GEN_004",
+      "label": "GEN_004"
+    },
+    {
+      "id": "kpi_GEN_004a",
+      "kind": "kpi",
+      "key": "GEN_004a",
+      "label": "GEN_004a"
+    },
+    {
+      "id": "kpi_GEN_004b",
+      "kind": "kpi",
+      "key": "GEN_004b",
+      "label": "GEN_004b"
+    },
+    {
+      "id": "kpi_GEN_005",
+      "kind": "kpi",
+      "key": "GEN_005",
+      "label": "GEN_005"
+    },
+    {
+      "id": "kpi_GEN_008",
+      "kind": "kpi",
+      "key": "GEN_008",
+      "label": "GEN_008"
+    },
+    {
+      "id": "kpi_GEN_008a",
+      "kind": "kpi",
+      "key": "GEN_008a",
+      "label": "GEN_008a"
+    },
+    {
+      "id": "kpi_GEN_008b",
+      "kind": "kpi",
+      "key": "GEN_008b",
+      "label": "GEN_008b"
+    },
+    {
+      "id": "kpi_GEN_009",
+      "kind": "kpi",
+      "key": "GEN_009",
+      "label": "GEN_009"
+    },
+    {
+      "id": "kpi_GEN_009a",
+      "kind": "kpi",
+      "key": "GEN_009a",
+      "label": "GEN_009a"
+    },
+    {
+      "id": "kpi_GEN_009_n__per_CI_",
+      "kind": "kpi",
+      "key": "GEN_009.n (per CI)",
+      "label": "GEN_009.n (per CI)"
+    },
+    {
+      "id": "kpi_GEN_009a_n__per_CI_",
+      "kind": "kpi",
+      "key": "GEN_009a.n (per CI)",
+      "label": "GEN_009a.n (per CI)"
+    },
+    {
+      "id": "source_KPI_library_Demo_xlsx__KPI_Library",
+      "kind": "source",
+      "key": "KPI library Demo.xlsx::KPI Library",
+      "label": "KPI library Demo.xlsx / KPI Library"
+    },
+    {
+      "id": "metric_mi",
+      "kind": "metric",
+      "key": "mi",
+      "label": "MI Plan vs Actual (GEN_001)",
+      "grain": "month"
+    },
+    {
+      "id": "metric_productivity",
+      "kind": "metric",
+      "key": "productivity",
+      "label": "MI Productivity (per person) (GEN_009)",
+      "grain": "day"
+    },
+    {
+      "id": "metric_sat",
+      "kind": "metric",
+      "key": "sat",
+      "label": "SAT Progress (GEN_002)",
+      "grain": "month"
+    },
+    {
+      "id": "metric_devolution",
+      "kind": "metric",
+      "key": "devolution",
+      "label": "Meter Devolution (GEN_003)",
+      "grain": "month"
+    },
+    {
+      "id": "metric_never_comm",
+      "kind": "metric",
+      "key": "never_comm",
+      "label": "Never-Communicating Meters (GEN_004)",
+      "grain": "month"
+    },
+    {
+      "id": "metric_sla",
+      "kind": "metric",
+      "key": "sla",
+      "label": "SLA Penalty (GEN_005)",
+      "grain": "month"
+    },
+    {
+      "id": "metric_zero_gap",
+      "kind": "metric",
+      "key": "zero_gap",
+      "label": "Zero Gap WFM vs MDM (GEN_008)",
+      "grain": "day"
+    },
+    {
+      "id": "metric_invoice",
+      "kind": "metric",
+      "key": "invoice",
+      "label": "Invoice Submission (n/a)",
+      "grain": "month"
+    },
+    {
+      "id": "role_ADMIN",
+      "kind": "role",
+      "key": "ADMIN",
+      "label": "Admin"
+    },
+    {
+      "id": "role_FUNCTIONAL_ADMIN",
+      "kind": "role",
+      "key": "FUNCTIONAL_ADMIN",
+      "label": "Functional Admin"
+    },
+    {
+      "id": "role_LEADERSHIP",
+      "kind": "role",
+      "key": "LEADERSHIP",
+      "label": "Leadership"
+    },
+    {
+      "id": "role_APPROVER",
+      "kind": "role",
+      "key": "APPROVER",
+      "label": "Approver"
+    },
+    {
+      "id": "role_MANAGER",
+      "kind": "role",
+      "key": "MANAGER",
+      "label": "Manager"
+    },
+    {
+      "id": "role_USER",
+      "kind": "role",
+      "key": "USER",
+      "label": "User"
+    },
+    {
+      "id": "permission_kpi_approve",
+      "kind": "permission",
+      "key": "kpi:approve",
+      "label": "kpi:approve"
+    },
+    {
+      "id": "designation_EH",
+      "kind": "designation",
+      "key": "EH",
+      "label": "EH \u00b7 Executive Head (L0)"
+    },
+    {
+      "id": "designation_CPM",
+      "kind": "designation",
+      "key": "CPM",
+      "label": "CPM \u00b7 Central Project Manager (L0)"
+    },
+    {
+      "id": "designation_SI",
+      "kind": "designation",
+      "key": "SI",
+      "label": "SI \u00b7 State In-charge (L1)"
+    },
+    {
+      "id": "designation_CI",
+      "kind": "designation",
+      "key": "CI",
+      "label": "CI \u00b7 Circle Incharge (L1)"
+    },
+    {
+      "id": "designation_DI",
+      "kind": "designation",
+      "key": "DI",
+      "label": "DI \u00b7 Division Incharge (L2)"
+    },
+    {
+      "id": "designation_SDI",
+      "kind": "designation",
+      "key": "SDI",
+      "label": "SDI \u00b7 Sub-Division Incharge (L3)"
+    },
+    {
+      "id": "designation_TECHNICIAN",
+      "kind": "designation",
+      "key": "TECHNICIAN",
+      "label": "TECHNICIAN \u00b7 Technician (L4)"
+    },
+    {
+      "id": "designation_HR",
+      "kind": "designation",
+      "key": "HR",
+      "label": "HR \u00b7 HR Executive (L2)"
+    },
+    {
+      "id": "designation_MIS",
+      "kind": "designation",
+      "key": "MIS",
+      "label": "MIS \u00b7 MIS Executive (L2)"
+    },
+    {
+      "id": "module_action_tracker",
+      "kind": "module",
+      "key": "action_tracker",
+      "label": "Action Tracker",
+      "category": "WORKSPACE",
+      "view": "action_tracker"
+    },
+    {
+      "id": "view_action_tracker",
+      "kind": "view",
+      "key": "action_tracker",
+      "label": "view: action_tracker"
+    },
+    {
+      "id": "module_executive_overview",
+      "kind": "module",
+      "key": "executive_overview",
+      "label": "12-Month HQ Overview",
+      "category": "CPM EXECUTIVE HQ",
+      "view": "executive"
+    },
+    {
+      "id": "view_executive",
+      "kind": "view",
+      "key": "executive",
+      "label": "view: executive"
+    },
+    {
+      "id": "module_national_targets",
+      "kind": "module",
+      "key": "national_targets",
+      "label": "State Targets & Plan",
+      "category": "CPM EXECUTIVE HQ",
+      "view": "executive"
+    },
+    {
+      "id": "module_subordinate_management_cpm",
+      "kind": "module",
+      "key": "subordinate_management_cpm",
+      "label": "CPM > CI > DI Hierarchy",
+      "category": "CPM EXECUTIVE HQ",
+      "view": "executive"
+    },
+    {
+      "id": "module_all_si_monitoring",
+      "kind": "module",
+      "key": "all_si_monitoring",
+      "label": "Circle Incharges (CI)",
+      "category": "CIRCLE & KPI GOVERNANCE",
+      "view": "region"
+    },
+    {
+      "id": "view_region",
+      "kind": "view",
+      "key": "region",
+      "label": "view: region"
+    },
+    {
+      "id": "module_kpi_executive",
+      "kind": "module",
+      "key": "kpi_executive",
+      "label": "CPM KPIs",
+      "category": "CIRCLE & KPI GOVERNANCE",
+      "view": "executive"
+    },
+    {
+      "id": "module_red_escalation",
+      "kind": "module",
+      "key": "red_escalation",
+      "label": "Red Item Escalations",
+      "category": "CIRCLE & KPI GOVERNANCE",
+      "view": "region"
+    },
+    {
+      "id": "module_sub_division_drilldown_cpm",
+      "kind": "module",
+      "key": "sub_division_drilldown_cpm",
+      "label": "Station 04 Cockpit (DI)",
+      "category": "DIVISION DRILL-DOWN",
+      "view": "station"
+    },
+    {
+      "id": "view_station",
+      "kind": "view",
+      "key": "station",
+      "label": "view: station"
+    },
+    {
+      "id": "module_daily_feed",
+      "kind": "module",
+      "key": "daily_feed",
+      "label": "Daily .DAT Feed Engine",
+      "category": "SYSTEM INTEGRATION",
+      "view": null
+    },
+    {
+      "id": "module_regional_targets",
+      "kind": "module",
+      "key": "regional_targets",
+      "label": "Circle Scorecard",
+      "category": "CIRCLE OPERATIONS (CI)",
+      "view": "region"
+    },
+    {
+      "id": "module_circle_monitoring",
+      "kind": "module",
+      "key": "circle_monitoring",
+      "label": "Sub-Divisions & Circles",
+      "category": "CIRCLE OPERATIONS (CI)",
+      "view": "region"
+    },
+    {
+      "id": "module_subordinate_management",
+      "kind": "module",
+      "key": "subordinate_management",
+      "label": "Direct DI Reports",
+      "category": "CIRCLE OPERATIONS (CI)",
+      "view": "region"
+    },
+    {
+      "id": "module_kpi_regional",
+      "kind": "module",
+      "key": "kpi_regional",
+      "label": "Circle KPIs",
+      "category": "KPI & QA GOVERNANCE",
+      "view": "region"
+    },
+    {
+      "id": "module_red_ownership",
+      "kind": "module",
+      "key": "red_ownership",
+      "label": "Circle Red Bottlenecks",
+      "category": "KPI & QA GOVERNANCE",
+      "view": "region"
+    },
+    {
+      "id": "module_sub_division_drilldown",
+      "kind": "module",
+      "key": "sub_division_drilldown",
+      "label": "Station Drill-Down (DI)",
+      "category": "DIVISION DISPATCH (DI)",
+      "view": "station"
+    },
+    {
+      "id": "module_feed_sync",
+      "kind": "module",
+      "key": "feed_sync",
+      "label": "Daily Feed Ingestion",
+      "category": "DATA SYNC",
+      "view": null
+    },
+    {
+      "id": "module_station_targets",
+      "kind": "module",
+      "key": "station_targets",
+      "label": "Station 04 Overview",
+      "category": "STATION COCKPIT (DI)",
+      "view": "station"
+    },
+    {
+      "id": "module_technician_gangs",
+      "kind": "module",
+      "key": "technician_gangs",
+      "label": "Field Gangs Alpha-Echo",
+      "category": "STATION COCKPIT (DI)",
+      "view": "station"
+    },
+    {
+      "id": "module_work_orders",
+      "kind": "module",
+      "key": "work_orders",
+      "label": "Consumer Work Orders",
+      "category": "FIELD WORK ORDERS",
+      "view": "station"
+    },
+    {
+      "id": "module_log_installation",
+      "kind": "module",
+      "key": "log_installation",
+      "label": "Log Meter Installation",
+      "category": "FIELD WORK ORDERS",
+      "view": null
+    },
+    {
+      "id": "module_sim_latching",
+      "kind": "module",
+      "key": "sim_latching",
+      "label": "Cellular NIC Latching",
+      "category": "AUDIT & STATION KPIS",
+      "view": "station"
+    },
+    {
+      "id": "module_technician_kpis",
+      "kind": "module",
+      "key": "technician_kpis",
+      "label": "Assigned KPIs",
+      "category": "AUDIT & STATION KPIS",
+      "view": "station"
+    },
+    {
+      "id": "module_employee_master",
+      "kind": "module",
+      "key": "employee_master",
+      "label": "Employee Master",
+      "category": "ADMINISTRATION",
+      "view": "employee_master"
+    },
+    {
+      "id": "view_employee_master",
+      "kind": "view",
+      "key": "employee_master",
+      "label": "view: employee_master"
+    },
+    {
+      "id": "apifn_checkHealth",
+      "kind": "apifn",
+      "key": "checkHealth",
+      "label": "api.checkHealth()",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "id": "apifn_getDirectory",
+      "kind": "apifn",
+      "key": "getDirectory",
+      "label": "api.getDirectory()",
+      "method": "GET",
+      "path": "/api/v1/auth/directory"
+    },
+    {
+      "id": "apifn_login",
+      "kind": "apifn",
+      "key": "login",
+      "label": "api.login()",
+      "method": "POST",
+      "path": "/api/v1/auth/login"
+    },
+    {
+      "id": "apifn_getMe",
+      "kind": "apifn",
+      "key": "getMe",
+      "label": "api.getMe()",
+      "method": "GET",
+      "path": "/api/v1/auth/me"
+    },
+    {
+      "id": "apifn_getRoles",
+      "kind": "apifn",
+      "key": "getRoles",
+      "label": "api.getRoles()",
+      "method": "GET",
+      "path": "/api/v1/roles"
+    },
+    {
+      "id": "apifn_getMyModules",
+      "kind": "apifn",
+      "key": "getMyModules",
+      "label": "api.getMyModules()",
+      "method": "GET",
+      "path": "/api/v1/roles/modules/me"
+    },
+    {
+      "id": "apifn_getAllKpis",
+      "kind": "apifn",
+      "key": "getAllKpis",
+      "label": "api.getAllKpis()",
+      "method": "GET",
+      "path": "/api/v1/kpis"
+    },
+    {
+      "id": "apifn_getKpisByDesignation",
+      "kind": "apifn",
+      "key": "getKpisByDesignation",
+      "label": "api.getKpisByDesignation()",
+      "method": "GET",
+      "path": "/api/v1/kpis/designations/{p}"
+    },
+    {
+      "id": "apifn_getDesignations",
+      "kind": "apifn",
+      "key": "getDesignations",
+      "label": "api.getDesignations()",
+      "method": "GET",
+      "path": "/api/v1/roles/designations"
+    },
+    {
+      "id": "apifn_getKpiDashboard",
+      "kind": "apifn",
+      "key": "getKpiDashboard",
+      "label": "api.getKpiDashboard()",
+      "method": "GET",
+      "path": "/api/v1/kpis/dashboard/{p}"
+    },
+    {
+      "id": "apifn_getHierarchyKpis",
+      "kind": "apifn",
+      "key": "getHierarchyKpis",
+      "label": "api.getHierarchyKpis()",
+      "method": "GET",
+      "path": "/api/v1/kpis/hierarchy"
+    },
+    {
+      "id": "apifn_recordAchievement",
+      "kind": "apifn",
+      "key": "recordAchievement",
+      "label": "api.recordAchievement()",
+      "method": "POST",
+      "path": "/api/v1/kpis/achievements"
+    },
+    {
+      "id": "apifn_getOperationsOverview",
+      "kind": "apifn",
+      "key": "getOperationsOverview",
+      "label": "api.getOperationsOverview()",
+      "method": "GET",
+      "path": "/api/v1/operations/overview"
+    },
+    {
+      "id": "apifn_createWorkOrder",
+      "kind": "apifn",
+      "key": "createWorkOrder",
+      "label": "api.createWorkOrder()",
+      "method": "POST",
+      "path": "/api/v1/operations/work-orders"
+    },
+    {
+      "id": "apifn_getAnalyticsCatalog",
+      "kind": "apifn",
+      "key": "getAnalyticsCatalog",
+      "label": "api.getAnalyticsCatalog()",
+      "method": "GET",
+      "path": "/api/v1/analytics/catalog"
+    },
+    {
+      "id": "apifn_getAnalyticsOverview",
+      "kind": "apifn",
+      "key": "getAnalyticsOverview",
+      "label": "api.getAnalyticsOverview()",
+      "method": "GET",
+      "path": "/api/v1/analytics/overview"
+    },
+    {
+      "id": "apifn_getScorecard",
+      "kind": "apifn",
+      "key": "getScorecard",
+      "label": "api.getScorecard()",
+      "method": "GET",
+      "path": "/api/v1/analytics/scorecard"
+    },
+    {
+      "id": "apifn_getKpiMonthly",
+      "kind": "apifn",
+      "key": "getKpiMonthly",
+      "label": "api.getKpiMonthly()",
+      "method": "GET",
+      "path": "/api/v1/analytics/kpi-monthly/{p}"
+    },
+    {
+      "id": "apifn_resolveRedItem",
+      "kind": "apifn",
+      "key": "resolveRedItem",
+      "label": "api.resolveRedItem()",
+      "method": "PATCH",
+      "path": "/api/v1/operations/red-items/{p}/resolve"
+    },
+    {
+      "id": "apifn_employees_lookups",
+      "kind": "apifn",
+      "key": "employees.lookups",
+      "label": "api.employees.lookups()",
+      "method": "GET",
+      "path": "/api/v1/employees/lookups"
+    },
+    {
+      "id": "apifn_employees_list",
+      "kind": "apifn",
+      "key": "employees.list",
+      "label": "api.employees.list()",
+      "method": "GET",
+      "path": "/api/v1/employees"
+    },
+    {
+      "id": "apifn_employees_get",
+      "kind": "apifn",
+      "key": "employees.get",
+      "label": "api.employees.get()",
+      "method": "GET",
+      "path": "/api/v1/employees/{p}"
+    },
+    {
+      "id": "apifn_employees_create",
+      "kind": "apifn",
+      "key": "employees.create",
+      "label": "api.employees.create()",
+      "method": "POST",
+      "path": "/api/v1/employees"
+    },
+    {
+      "id": "apifn_employees_update",
+      "kind": "apifn",
+      "key": "employees.update",
+      "label": "api.employees.update()",
+      "method": "PUT",
+      "path": "/api/v1/employees/{p}"
+    },
+    {
+      "id": "apifn_employees_setStatus",
+      "kind": "apifn",
+      "key": "employees.setStatus",
+      "label": "api.employees.setStatus()",
+      "method": "PATCH",
+      "path": "/api/v1/employees/{p}/status"
+    },
+    {
+      "id": "apifn_employees_remove",
+      "kind": "apifn",
+      "key": "employees.remove",
+      "label": "api.employees.remove()",
+      "method": "DELETE",
+      "path": "/api/v1/employees/{p}"
+    },
+    {
+      "id": "apifn_employees_importFile",
+      "kind": "apifn",
+      "key": "employees.importFile",
+      "label": "api.employees.importFile()",
+      "method": "POST",
+      "path": "/api/v1/employees/import"
+    },
+    {
+      "id": "apifn_employees_importHistory",
+      "kind": "apifn",
+      "key": "employees.importHistory",
+      "label": "api.employees.importHistory()",
+      "method": "GET",
+      "path": "/api/v1/employees/imports"
+    },
+    {
+      "id": "apifn_employees_downloadTemplate",
+      "kind": "apifn",
+      "key": "employees.downloadTemplate",
+      "label": "api.employees.downloadTemplate()",
+      "method": "GET",
+      "path": "/api/v1/employees/template"
+    },
+    {
+      "id": "apifn_employees_exportExcel",
+      "kind": "apifn",
+      "key": "employees.exportExcel",
+      "label": "api.employees.exportExcel()",
+      "method": "GET",
+      "path": "/api/v1/employees/export"
+    },
+    {
+      "id": "apifn_actions_lookups",
+      "kind": "apifn",
+      "key": "actions.lookups",
+      "label": "api.actions.lookups()",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/lookups"
+    },
+    {
+      "id": "apifn_actions_list",
+      "kind": "apifn",
+      "key": "actions.list",
+      "label": "api.actions.list()",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/tasks"
+    },
+    {
+      "id": "apifn_actions_report",
+      "kind": "apifn",
+      "key": "actions.report",
+      "label": "api.actions.report()",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/report"
+    },
+    {
+      "id": "apifn_actions_get",
+      "kind": "apifn",
+      "key": "actions.get",
+      "label": "api.actions.get()",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/tasks/{p}"
+    },
+    {
+      "id": "apifn_actions_create",
+      "kind": "apifn",
+      "key": "actions.create",
+      "label": "api.actions.create()",
+      "method": "POST",
+      "path": "/api/v1/action-tracker/tasks"
+    },
+    {
+      "id": "apifn_actions_update",
+      "kind": "apifn",
+      "key": "actions.update",
+      "label": "api.actions.update()",
+      "method": "PUT",
+      "path": "/api/v1/action-tracker/tasks/{p}"
+    },
+    {
+      "id": "apifn_actions_setStatus",
+      "kind": "apifn",
+      "key": "actions.setStatus",
+      "label": "api.actions.setStatus()",
+      "method": "PATCH",
+      "path": "/api/v1/action-tracker/tasks/{p}/status"
+    },
+    {
+      "id": "apifn_actions_removeAttachment",
+      "kind": "apifn",
+      "key": "actions.removeAttachment",
+      "label": "api.actions.removeAttachment()",
+      "method": "DELETE",
+      "path": "/api/v1/action-tracker/attachments/{p}"
+    },
+    {
+      "id": "apifn_actions_downloadAttachment",
+      "kind": "apifn",
+      "key": "actions.downloadAttachment",
+      "label": "api.actions.downloadAttachment()",
+      "method": "GET",
+      "path": "/api/v1/action-tracker/attachments/{p}/download"
+    },
+    {
+      "id": "component_DailyFeedModal",
+      "kind": "component",
+      "key": "DailyFeedModal",
+      "label": "DailyFeedModal"
+    },
+    {
+      "id": "component_ExecutiveDashboard",
+      "kind": "component",
+      "key": "ExecutiveDashboard",
+      "label": "ExecutiveDashboard"
+    },
+    {
+      "id": "component_LandingLoginPage",
+      "kind": "component",
+      "key": "LandingLoginPage",
+      "label": "LandingLoginPage"
+    },
+    {
+      "id": "component_Navbar",
+      "kind": "component",
+      "key": "Navbar",
+      "label": "Navbar"
+    },
+    {
+      "id": "component_RegionDashboard",
+      "kind": "component",
+      "key": "RegionDashboard",
+      "label": "RegionDashboard"
+    },
+    {
+      "id": "component_Sidebar",
+      "kind": "component",
+      "key": "Sidebar",
+      "label": "Sidebar"
+    },
+    {
+      "id": "component_StationPage",
+      "kind": "component",
+      "key": "StationPage",
+      "label": "StationPage"
+    },
+    {
+      "id": "component_ActionTracker",
+      "kind": "component",
+      "key": "ActionTracker",
+      "label": "ActionTracker"
+    },
+    {
+      "id": "component_shared",
+      "kind": "component",
+      "key": "shared",
+      "label": "shared"
+    },
+    {
+      "id": "component_TaskDetailDrawer",
+      "kind": "component",
+      "key": "TaskDetailDrawer",
+      "label": "TaskDetailDrawer"
+    },
+    {
+      "id": "component_TaskFormModal",
+      "kind": "component",
+      "key": "TaskFormModal",
+      "label": "TaskFormModal"
+    },
+    {
+      "id": "component_EmployeeFormDrawer",
+      "kind": "component",
+      "key": "EmployeeFormDrawer",
+      "label": "EmployeeFormDrawer"
+    },
+    {
+      "id": "component_EmployeeImportModal",
+      "kind": "component",
+      "key": "EmployeeImportModal",
+      "label": "EmployeeImportModal"
+    },
+    {
+      "id": "component_EmployeeMaster",
+      "kind": "component",
+      "key": "EmployeeMaster",
+      "label": "EmployeeMaster"
+    },
+    {
+      "id": "component_AnalyticsBoard",
+      "kind": "component",
+      "key": "AnalyticsBoard",
+      "label": "AnalyticsBoard"
+    },
+    {
+      "id": "component_ChartCard",
+      "kind": "component",
+      "key": "ChartCard",
+      "label": "ChartCard"
+    },
+    {
+      "id": "component_IndividualScorecard",
+      "kind": "component",
+      "key": "IndividualScorecard",
+      "label": "IndividualScorecard"
+    },
+    {
+      "id": "component_Button",
+      "kind": "component",
+      "key": "Button",
+      "label": "Button"
+    },
+    {
+      "id": "component_FormField",
+      "kind": "component",
+      "key": "FormField",
+      "label": "FormField"
+    },
+    {
+      "id": "component_KpiScorecardTable",
+      "kind": "component",
+      "key": "KpiScorecardTable",
+      "label": "KpiScorecardTable"
+    },
+    {
+      "id": "component_Modal",
+      "kind": "component",
+      "key": "Modal",
+      "label": "Modal"
+    },
+    {
+      "id": "component_MonthlyPerformanceModal",
+      "kind": "component",
+      "key": "MonthlyPerformanceModal",
+      "label": "MonthlyPerformanceModal"
+    },
+    {
+      "id": "component_RedItemBanner",
+      "kind": "component",
+      "key": "RedItemBanner",
+      "label": "RedItemBanner"
+    },
+    {
+      "id": "component_StatCard",
+      "kind": "component",
+      "key": "StatCard",
+      "label": "StatCard"
+    },
+    {
+      "id": "component_StatusBadge",
+      "kind": "component",
+      "key": "StatusBadge",
+      "label": "StatusBadge"
+    },
+    {
+      "id": "view_landing",
+      "kind": "view",
+      "key": "landing",
+      "label": "view: landing"
+    },
+    {
+      "id": "infra_users",
+      "kind": "infra",
+      "key": "users",
+      "label": "Users (Browser)"
+    },
+    {
+      "id": "infra_afd",
+      "kind": "infra",
+      "key": "afd",
+      "label": "Azure Front Door + WAF"
+    },
+    {
+      "id": "infra_swa",
+      "kind": "infra",
+      "key": "swa",
+      "label": "Azure Static Web Apps (React SPA)"
+    },
+    {
+      "id": "infra_api",
+      "kind": "infra",
+      "key": "api",
+      "label": "Azure Container Apps (FastAPI)"
+    },
+    {
+      "id": "infra_job",
+      "kind": "infra",
+      "key": "job",
+      "label": "Container Apps Job (KPI ingestion)"
+    },
+    {
+      "id": "infra_entra",
+      "kind": "infra",
+      "key": "entra",
+      "label": "Microsoft Entra ID / AD"
+    },
+    {
+      "id": "infra_sql",
+      "kind": "infra",
+      "key": "sql",
+      "label": "Azure SQL / SQL MI (genus_tool)"
+    },
+    {
+      "id": "infra_redis",
+      "kind": "infra",
+      "key": "redis",
+      "label": "Azure Cache for Redis"
+    },
+    {
+      "id": "infra_blob",
+      "kind": "infra",
+      "key": "blob",
+      "label": "Azure Blob Storage"
+    },
+    {
+      "id": "infra_kv",
+      "kind": "infra",
+      "key": "kv",
+      "label": "Azure Key Vault"
+    },
+    {
+      "id": "infra_appi",
+      "kind": "infra",
+      "key": "appi",
+      "label": "Application Insights + Log Analytics"
+    },
+    {
+      "id": "infra_sendgrid",
+      "kind": "infra",
+      "key": "sendgrid",
+      "label": "SendGrid (email)"
+    }
+  ],
+  "edges": [
+    {
+      "source": "apifn_checkHealth",
+      "target": "component_LandingLoginPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_createWorkOrder",
+      "target": "component_StationPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_create",
+      "target": "component_EmployeeFormDrawer",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_downloadTemplate",
+      "target": "component_EmployeeImportModal",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_downloadTemplate",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_exportExcel",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_get",
+      "target": "component_EmployeeFormDrawer",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_importFile",
+      "target": "component_EmployeeImportModal",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_importHistory",
+      "target": "component_EmployeeImportModal",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_list",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_lookups",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_remove",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_setStatus",
+      "target": "component_EmployeeMaster",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_employees_update",
+      "target": "component_EmployeeFormDrawer",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getAnalyticsCatalog",
+      "target": "component_AnalyticsBoard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getAnalyticsOverview",
+      "target": "component_AnalyticsBoard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getHierarchyKpis",
+      "target": "component_ExecutiveDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getHierarchyKpis",
+      "target": "component_RegionDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getHierarchyKpis",
+      "target": "component_StationPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getKpiMonthly",
+      "target": "component_MonthlyPerformanceModal",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getOperationsOverview",
+      "target": "component_RegionDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getOperationsOverview",
+      "target": "component_StationPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_getScorecard",
+      "target": "component_IndividualScorecard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_login",
+      "target": "component_LandingLoginPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_recordAchievement",
+      "target": "component_ExecutiveDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_recordAchievement",
+      "target": "component_RegionDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_recordAchievement",
+      "target": "component_StationPage",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_resolveRedItem",
+      "target": "component_RegionDashboard",
+      "label": "calls"
+    },
+    {
+      "source": "apifn_resolveRedItem",
+      "target": "component_StationPage",
+      "label": "calls"
+    },
+    {
+      "source": "component_ActionTracker",
+      "target": "view_action_tracker",
+      "label": "renders"
+    },
+    {
+      "source": "component_AnalyticsBoard",
+      "target": "component_ExecutiveDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_AnalyticsBoard",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_ActionTracker",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_EmployeeFormDrawer",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_EmployeeImportModal",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_EmployeeMaster",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_ExecutiveDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_RedItemBanner",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_TaskDetailDrawer",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Button",
+      "target": "component_TaskFormModal",
+      "label": "nested in"
+    },
+    {
+      "source": "component_ChartCard",
+      "target": "component_AnalyticsBoard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_EmployeeFormDrawer",
+      "target": "component_EmployeeMaster",
+      "label": "nested in"
+    },
+    {
+      "source": "component_EmployeeImportModal",
+      "target": "component_EmployeeMaster",
+      "label": "nested in"
+    },
+    {
+      "source": "component_EmployeeMaster",
+      "target": "view_employee_master",
+      "label": "renders"
+    },
+    {
+      "source": "component_ExecutiveDashboard",
+      "target": "view_executive",
+      "label": "renders"
+    },
+    {
+      "source": "component_FormField",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_FormField",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_IndividualScorecard",
+      "target": "component_ExecutiveDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_KpiScorecardTable",
+      "target": "component_ExecutiveDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_KpiScorecardTable",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_KpiScorecardTable",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_LandingLoginPage",
+      "target": "view_landing",
+      "label": "renders"
+    },
+    {
+      "source": "component_Modal",
+      "target": "component_EmployeeMaster",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Modal",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_Modal",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_MonthlyPerformanceModal",
+      "target": "component_KpiScorecardTable",
+      "label": "nested in"
+    },
+    {
+      "source": "component_RedItemBanner",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_RedItemBanner",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_RegionDashboard",
+      "target": "view_region",
+      "label": "renders"
+    },
+    {
+      "source": "component_StatCard",
+      "target": "component_ExecutiveDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_StatCard",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_StatCard",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_StationPage",
+      "target": "view_station",
+      "label": "renders"
+    },
+    {
+      "source": "component_StatusBadge",
+      "target": "component_RegionDashboard",
+      "label": "nested in"
+    },
+    {
+      "source": "component_StatusBadge",
+      "target": "component_StationPage",
+      "label": "nested in"
+    },
+    {
+      "source": "component_TaskDetailDrawer",
+      "target": "component_ActionTracker",
+      "label": "nested in"
+    },
+    {
+      "source": "component_TaskFormModal",
+      "target": "component_ActionTracker",
+      "label": "nested in"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_circle_monitoring",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_feed_sync",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_kpi_regional",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_red_ownership",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_regional_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_sub_division_drilldown",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CI",
+      "target": "module_subordinate_management",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_all_si_monitoring",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_daily_feed",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_executive_overview",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_kpi_executive",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_national_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_red_escalation",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_sub_division_drilldown_cpm",
+      "label": "menu"
+    },
+    {
+      "source": "designation_CPM",
+      "target": "module_subordinate_management_cpm",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_log_installation",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_sim_latching",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_station_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_technician_gangs",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_technician_kpis",
+      "label": "menu"
+    },
+    {
+      "source": "designation_DI",
+      "target": "module_work_orders",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_all_si_monitoring",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_daily_feed",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_executive_overview",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_kpi_executive",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_national_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_red_escalation",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_sub_division_drilldown_cpm",
+      "label": "menu"
+    },
+    {
+      "source": "designation_EH",
+      "target": "module_subordinate_management_cpm",
+      "label": "menu"
+    },
+    {
+      "source": "designation_HR",
+      "target": "module_executive_overview",
+      "label": "menu"
+    },
+    {
+      "source": "designation_HR",
+      "target": "module_national_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_MIS",
+      "target": "module_executive_overview",
+      "label": "menu"
+    },
+    {
+      "source": "designation_MIS",
+      "target": "module_national_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_log_installation",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_sim_latching",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_station_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_technician_gangs",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_technician_kpis",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SDI",
+      "target": "module_work_orders",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_circle_monitoring",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_feed_sync",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_kpi_regional",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_red_ownership",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_regional_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_sub_division_drilldown",
+      "label": "menu"
+    },
+    {
+      "source": "designation_SI",
+      "target": "module_subordinate_management",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_log_installation",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_sim_latching",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_station_targets",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_technician_gangs",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_technician_kpis",
+      "label": "menu"
+    },
+    {
+      "source": "designation_TECHNICIAN",
+      "target": "module_work_orders",
+      "label": "menu"
+    },
+    {
+      "source": "endpoint_DELETE__api_v1_action_tracker_attachments__attachment_id_",
+      "target": "apifn_actions_removeAttachment",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_DELETE__api_v1_employees__employee_id_",
+      "target": "apifn_employees_remove",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_action_tracker_attachments__attachment_id__download",
+      "target": "apifn_actions_downloadAttachment",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_action_tracker_lookups",
+      "target": "apifn_actions_lookups",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_action_tracker_report",
+      "target": "apifn_actions_report",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_action_tracker_tasks",
+      "target": "apifn_actions_list",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_action_tracker_tasks__task_id_",
+      "target": "apifn_actions_get",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_analytics_catalog",
+      "target": "apifn_getAnalyticsCatalog",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_analytics_kpi_monthly__target_id_",
+      "target": "apifn_getKpiMonthly",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_analytics_overview",
+      "target": "apifn_getAnalyticsOverview",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_analytics_scorecard",
+      "target": "apifn_getScorecard",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_auth_directory",
+      "target": "apifn_getDirectory",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_auth_me",
+      "target": "apifn_getMe",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees",
+      "target": "apifn_employees_list",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees__employee_id_",
+      "target": "apifn_employees_get",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees_export",
+      "target": "apifn_employees_exportExcel",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees_imports",
+      "target": "apifn_employees_importHistory",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees_lookups",
+      "target": "apifn_employees_lookups",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_employees_template",
+      "target": "apifn_employees_downloadTemplate",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_kpis",
+      "target": "apifn_getAllKpis",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_kpis_dashboard__employee_id_",
+      "target": "apifn_getKpiDashboard",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_kpis_designations__designation_code_",
+      "target": "apifn_getKpisByDesignation",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_kpis_hierarchy",
+      "target": "apifn_getHierarchyKpis",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_operations_overview",
+      "target": "apifn_getOperationsOverview",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_roles",
+      "target": "apifn_getRoles",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_roles_designations",
+      "target": "apifn_getDesignations",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_GET__api_v1_roles_modules_me",
+      "target": "apifn_getMyModules",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_PATCH__api_v1_action_tracker_tasks__task_id__status",
+      "target": "apifn_actions_setStatus",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_PATCH__api_v1_employees__employee_id__status",
+      "target": "apifn_employees_setStatus",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_PATCH__api_v1_operations_red_items__red_item_id__resolve",
+      "target": "apifn_resolveRedItem",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_action_tracker_tasks",
+      "target": "apifn_actions_create",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_auth_login",
+      "target": "apifn_login",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_employees",
+      "target": "apifn_employees_create",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_employees_import",
+      "target": "apifn_employees_importFile",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_kpis_achievements",
+      "target": "apifn_recordAchievement",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_POST__api_v1_operations_work_orders",
+      "target": "apifn_createWorkOrder",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_PUT__api_v1_action_tracker_tasks__task_id_",
+      "target": "apifn_actions_update",
+      "label": "HTTP"
+    },
+    {
+      "source": "endpoint_PUT__api_v1_employees__employee_id_",
+      "target": "apifn_employees_update",
+      "label": "HTTP"
+    },
+    {
+      "source": "infra_afd",
+      "target": "infra_api",
+      "label": ""
+    },
+    {
+      "source": "infra_afd",
+      "target": "infra_swa",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_appi",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_blob",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_entra",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_kv",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_redis",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_sendgrid",
+      "label": ""
+    },
+    {
+      "source": "infra_api",
+      "target": "infra_sql",
+      "label": ""
+    },
+    {
+      "source": "infra_job",
+      "target": "infra_appi",
+      "label": ""
+    },
+    {
+      "source": "infra_job",
+      "target": "infra_blob",
+      "label": ""
+    },
+    {
+      "source": "infra_job",
+      "target": "infra_kv",
+      "label": ""
+    },
+    {
+      "source": "infra_job",
+      "target": "infra_sql",
+      "label": ""
+    },
+    {
+      "source": "infra_swa",
+      "target": "infra_appi",
+      "label": ""
+    },
+    {
+      "source": "infra_users",
+      "target": "infra_afd",
+      "label": ""
+    },
+    {
+      "source": "kpi_GEN_001",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_001",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_001_n__per_CI_",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_001_n__per_CI_",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_002",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_002",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_003",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_003",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004a",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004a",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004b",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_004b",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_005",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_005",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008a",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008a",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008b",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_008b",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009_n__per_CI_",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009_n__per_CI_",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009a",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009a",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009a_n__per_CI_",
+      "target": "table_kpi_achievement",
+      "label": "load"
+    },
+    {
+      "source": "kpi_GEN_009a_n__per_CI_",
+      "target": "table_kpi_target",
+      "label": "load"
+    },
+    {
+      "source": "metric_devolution",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_invoice",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_mi",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_never_comm",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_productivity",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_sat",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_sla",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "metric_zero_gap",
+      "target": "service_analytics",
+      "label": "METRICS"
+    },
+    {
+      "source": "module_action_tracker",
+      "target": "view_action_tracker",
+      "label": "opens"
+    },
+    {
+      "source": "module_all_si_monitoring",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_circle_monitoring",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_employee_master",
+      "target": "view_employee_master",
+      "label": "opens"
+    },
+    {
+      "source": "module_executive_overview",
+      "target": "view_executive",
+      "label": "opens"
+    },
+    {
+      "source": "module_kpi_executive",
+      "target": "view_executive",
+      "label": "opens"
+    },
+    {
+      "source": "module_kpi_regional",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_national_targets",
+      "target": "view_executive",
+      "label": "opens"
+    },
+    {
+      "source": "module_red_escalation",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_red_ownership",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_regional_targets",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_sim_latching",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_station_targets",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_sub_division_drilldown",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_sub_division_drilldown_cpm",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_subordinate_management",
+      "target": "view_region",
+      "label": "opens"
+    },
+    {
+      "source": "module_subordinate_management_cpm",
+      "target": "view_executive",
+      "label": "opens"
+    },
+    {
+      "source": "module_technician_gangs",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_technician_kpis",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "module_work_orders",
+      "target": "view_station",
+      "label": "opens"
+    },
+    {
+      "source": "permission_action_create",
+      "target": "endpoint_POST__api_v1_action_tracker_tasks",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_manage",
+      "target": "endpoint_POST__api_v1_action_tracker_follow_ups_run",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_DELETE__api_v1_action_tracker_attachments__attachment_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_attachments__attachment_id__download",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_lookups",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_report",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_tasks",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_tasks__task_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_GET__api_v1_action_tracker_tasks__task_id__messages",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_POST__api_v1_action_tracker_attachments",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_read",
+      "target": "endpoint_POST__api_v1_action_tracker_tasks__task_id__messages",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_update",
+      "target": "endpoint_PATCH__api_v1_action_tracker_tasks__task_id__status",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_update",
+      "target": "endpoint_POST__api_v1_action_tracker_tasks__task_id__archive",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_update",
+      "target": "endpoint_POST__api_v1_action_tracker_tasks__task_id__restore",
+      "label": "guards"
+    },
+    {
+      "source": "permission_action_update",
+      "target": "endpoint_PUT__api_v1_action_tracker_tasks__task_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_blob_upload",
+      "target": "endpoint_POST__api_v1_blobs_upload",
+      "label": "guards"
+    },
+    {
+      "source": "permission_customer_manage",
+      "target": "endpoint_POST__api_v1_customers",
+      "label": "guards"
+    },
+    {
+      "source": "permission_customer_read",
+      "target": "endpoint_GET__api_v1_customers",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_import",
+      "target": "endpoint_POST__api_v1_employees_import",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_manage",
+      "target": "endpoint_DELETE__api_v1_employees__employee_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_manage",
+      "target": "endpoint_PATCH__api_v1_employees__employee_id__status",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_manage",
+      "target": "endpoint_POST__api_v1_employees",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_manage",
+      "target": "endpoint_PUT__api_v1_employees__employee_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees__employee_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees_export",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees_imports",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees_lookups",
+      "label": "guards"
+    },
+    {
+      "source": "permission_employee_read",
+      "target": "endpoint_GET__api_v1_employees_template",
+      "label": "guards"
+    },
+    {
+      "source": "permission_keyvault_read",
+      "target": "endpoint_GET__api_v1_key_vault_connectivity",
+      "label": "guards"
+    },
+    {
+      "source": "permission_keyvault_read",
+      "target": "endpoint_GET__api_v1_key_vault_secrets__secret_name__exists",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_assign",
+      "target": "endpoint_POST__api_v1_kpis_targets",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_manage",
+      "target": "endpoint_POST__api_v1_kpis",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_analytics_catalog",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_analytics_kpi_monthly__target_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_analytics_overview",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_analytics_scorecard",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_analytics_series",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_kpis",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_kpis_dashboard__employee_id_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_kpis_designations__designation_code_",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_kpis_hierarchy",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_roles",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_read",
+      "target": "endpoint_GET__api_v1_roles_designations",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_update",
+      "target": "endpoint_PATCH__api_v1_operations_red_items__red_item_id__resolve",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_update",
+      "target": "endpoint_POST__api_v1_kpis_achievements",
+      "label": "guards"
+    },
+    {
+      "source": "permission_kpi_update",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "guards"
+    },
+    {
+      "source": "permission_notification_send",
+      "target": "endpoint_GET__api_v1_notifications_email_connectivity",
+      "label": "guards"
+    },
+    {
+      "source": "permission_notification_send",
+      "target": "endpoint_POST__api_v1_notifications_email_send",
+      "label": "guards"
+    },
+    {
+      "source": "permission_permission_manage",
+      "target": "endpoint_POST__api_v1_permissions",
+      "label": "guards"
+    },
+    {
+      "source": "permission_role_manage",
+      "target": "endpoint_POST__api_v1_roles",
+      "label": "guards"
+    },
+    {
+      "source": "permission_role_manage",
+      "target": "endpoint_POST__api_v1_roles__role_id__scopes",
+      "label": "guards"
+    },
+    {
+      "source": "permission_role_manage",
+      "target": "endpoint_PUT__api_v1_roles__role_id__permissions",
+      "label": "guards"
+    },
+    {
+      "source": "permission_user_manage",
+      "target": "endpoint_POST__api_v1_users",
+      "label": "guards"
+    },
+    {
+      "source": "permission_user_read",
+      "target": "endpoint_GET__api_v1_users",
+      "label": "guards"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "module_employee_master",
+      "label": "menu"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_action_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_blob_upload",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_customer_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_employee_import",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_employee_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_employee_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_keyvault_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_kpi_approve",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_kpi_assign",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_kpi_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_kpi_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_notification_send",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_permission_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_role_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_user_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_ADMIN",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_kpi_approve",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_kpi_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_APPROVER",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "module_employee_master",
+      "label": "menu"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_employee_import",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_employee_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_employee_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_kpi_assign",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_kpi_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_FUNCTIONAL_ADMIN",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "module_employee_master",
+      "label": "menu"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "module_executive_overview",
+      "label": "menu"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "module_national_targets",
+      "label": "menu"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_action_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_employee_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_LEADERSHIP",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_customer_manage",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_kpi_assign",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_kpi_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_notification_send",
+      "label": "grants"
+    },
+    {
+      "source": "role_MANAGER",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "module_action_tracker",
+      "label": "menu"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_action_create",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_action_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_action_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_customer_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_kpi_read",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_kpi_update",
+      "label": "grants"
+    },
+    {
+      "source": "role_USER",
+      "target": "permission_user_read",
+      "label": "grants"
+    },
+    {
+      "source": "service_AuthManagementService",
+      "target": "endpoint_GET__api_v1_auth_directory",
+      "label": "serves"
+    },
+    {
+      "source": "service_AuthManagementService",
+      "target": "endpoint_GET__api_v1_auth_me",
+      "label": "serves"
+    },
+    {
+      "source": "service_AuthManagementService",
+      "target": "endpoint_POST__api_v1_auth_login",
+      "label": "serves"
+    },
+    {
+      "source": "service_CustomerManagementService",
+      "target": "endpoint_GET__api_v1_customers",
+      "label": "serves"
+    },
+    {
+      "source": "service_CustomerManagementService",
+      "target": "endpoint_POST__api_v1_customers",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_DELETE__api_v1_employees__employee_id_",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees__employee_id_",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees_export",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees_imports",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees_lookups",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_GET__api_v1_employees_template",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_PATCH__api_v1_employees__employee_id__status",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_POST__api_v1_employees",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_POST__api_v1_employees_import",
+      "label": "serves"
+    },
+    {
+      "source": "service_EmployeeMasterService",
+      "target": "endpoint_PUT__api_v1_employees__employee_id_",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_GET__api_v1_kpis",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_GET__api_v1_kpis_dashboard__employee_id_",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_GET__api_v1_kpis_designations__designation_code_",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_GET__api_v1_kpis_hierarchy",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_POST__api_v1_kpis",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_POST__api_v1_kpis_achievements",
+      "label": "serves"
+    },
+    {
+      "source": "service_KPIManagementService",
+      "target": "endpoint_POST__api_v1_kpis_targets",
+      "label": "serves"
+    },
+    {
+      "source": "service_PermissionManagementService",
+      "target": "endpoint_POST__api_v1_permissions",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_GET__api_v1_roles",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_GET__api_v1_roles_designations",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_GET__api_v1_roles_modules_me",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_POST__api_v1_roles",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_POST__api_v1_roles__role_id__scopes",
+      "label": "serves"
+    },
+    {
+      "source": "service_RoleManagementService",
+      "target": "endpoint_PUT__api_v1_roles__role_id__permissions",
+      "label": "serves"
+    },
+    {
+      "source": "service_UserManagementService",
+      "target": "endpoint_POST__api_v1_users",
+      "label": "serves"
+    },
+    {
+      "source": "service_analytics",
+      "target": "endpoint_GET__api_v1_analytics_catalog",
+      "label": "serves"
+    },
+    {
+      "source": "service_analytics",
+      "target": "endpoint_GET__api_v1_analytics_overview",
+      "label": "serves"
+    },
+    {
+      "source": "service_analytics",
+      "target": "endpoint_GET__api_v1_analytics_series",
+      "label": "serves"
+    },
+    {
+      "source": "service_scorecard",
+      "target": "endpoint_GET__api_v1_analytics_kpi_monthly__target_id_",
+      "label": "serves"
+    },
+    {
+      "source": "service_scorecard",
+      "target": "endpoint_GET__api_v1_analytics_scorecard",
+      "label": "serves"
+    },
+    {
+      "source": "source_KPI_library_Demo_xlsx__KPI_Library",
+      "target": "table_kpi_designation",
+      "label": "scope CPM/CI"
+    },
+    {
+      "source": "source_KPI_library_Demo_xlsx__KPI_Library",
+      "target": "table_kpi_master",
+      "label": "parse_library"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__11__Invoice_Submit",
+      "target": "table_invoice_submission",
+      "label": "parse_invoice"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__2__SAT",
+      "target": "table_sat_progress",
+      "label": "parse_sat"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__3__Old_Meter_Devolution",
+      "target": "table_meter_devolution",
+      "label": "parse_devolution"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__4__Never_Comm",
+      "target": "table_never_comm",
+      "label": "parse_never_comm"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__6__SLA_Penalties_to_process",
+      "target": "table_sla_penalty",
+      "label": "parse_sla"
+    },
+    {
+      "source": "source_KPI_processed_data_for_demo_xlsx__9__WFM___MDM_Gap",
+      "target": "table_wfm_mdm_sync",
+      "label": "parse_wfm_mdm"
+    },
+    {
+      "source": "source_MI_PLan_vs_actual_xlsx__Sheet1",
+      "target": "table_mi_plan_actual",
+      "label": "parse_mi_plan"
+    },
+    {
+      "source": "source_Per_man_productivity_xlsx__Daily_Inputs",
+      "target": "table_installer_productivity_daily",
+      "label": "parse_productivity"
+    },
+    {
+      "source": "source_Per_man_productivity_xlsx__Monthly_Detail",
+      "target": "table_installer_productivity_monthly",
+      "label": "parse_productivity"
+    },
+    {
+      "source": "table_circle_master",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_circle_master",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_customer_master",
+      "target": "service_CustomerManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_designation_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_designation_master",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_designation_master",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_designation_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_designation_module",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_designation_module",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_import_batch",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_ActionTrackerService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_UserManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_employee_master",
+      "target": "service_scorecard",
+      "label": "read"
+    },
+    {
+      "source": "table_employee_role",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_employee_role",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_employee_role",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_installer_productivity_daily",
+      "target": "metric_productivity",
+      "label": "agg sum"
+    },
+    {
+      "source": "table_installer_productivity_daily",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_installer_productivity_monthly",
+      "target": "kpi_GEN_009",
+      "label": "derive"
+    },
+    {
+      "source": "table_installer_productivity_monthly",
+      "target": "kpi_GEN_009_n__per_CI_",
+      "label": "derive"
+    },
+    {
+      "source": "table_installer_productivity_monthly",
+      "target": "kpi_GEN_009a",
+      "label": "derive"
+    },
+    {
+      "source": "table_installer_productivity_monthly",
+      "target": "kpi_GEN_009a_n__per_CI_",
+      "label": "derive"
+    },
+    {
+      "source": "table_invoice_submission",
+      "target": "metric_invoice",
+      "label": "agg sum"
+    },
+    {
+      "source": "table_invoice_submission",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_achievement",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "direct query"
+    },
+    {
+      "source": "table_kpi_achievement",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_achievement",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_achievement",
+      "target": "service_kpi",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_achievement",
+      "target": "service_scorecard",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_designation",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_designation",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "direct query"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "service_kpi",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_master",
+      "target": "service_scorecard",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "direct query"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "service_KPIManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "service_kpi",
+      "label": "read"
+    },
+    {
+      "source": "table_kpi_target",
+      "target": "service_scorecard",
+      "label": "read"
+    },
+    {
+      "source": "table_meter_devolution",
+      "target": "kpi_GEN_003",
+      "label": "derive"
+    },
+    {
+      "source": "table_meter_devolution",
+      "target": "metric_devolution",
+      "label": "agg last"
+    },
+    {
+      "source": "table_meter_devolution",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_mi_plan_actual",
+      "target": "kpi_GEN_001",
+      "label": "derive"
+    },
+    {
+      "source": "table_mi_plan_actual",
+      "target": "kpi_GEN_001_n__per_CI_",
+      "label": "derive"
+    },
+    {
+      "source": "table_mi_plan_actual",
+      "target": "metric_mi",
+      "label": "agg sum"
+    },
+    {
+      "source": "table_mi_plan_actual",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_mi_plan_actual",
+      "target": "service_scorecard",
+      "label": "read"
+    },
+    {
+      "source": "table_module_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_module_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_monthly_fy_progress",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_never_comm",
+      "target": "kpi_GEN_004",
+      "label": "derive"
+    },
+    {
+      "source": "table_never_comm",
+      "target": "kpi_GEN_004a",
+      "label": "derive"
+    },
+    {
+      "source": "table_never_comm",
+      "target": "kpi_GEN_004b",
+      "label": "derive"
+    },
+    {
+      "source": "table_never_comm",
+      "target": "metric_never_comm",
+      "label": "agg last"
+    },
+    {
+      "source": "table_never_comm",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_permission_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_permission_master",
+      "target": "service_PermissionManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_permission_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_red_item",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_red_item",
+      "target": "endpoint_PATCH__api_v1_operations_red_items__red_item_id__resolve",
+      "label": "direct query"
+    },
+    {
+      "source": "table_red_item",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_refresh_token",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_role_master",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_role_master",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_role_master",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_role_module",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_role_module",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_role_permission",
+      "target": "service_AuthManagementService",
+      "label": "read"
+    },
+    {
+      "source": "table_role_permission",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_role_scope",
+      "target": "service_RoleManagementService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_sat_progress",
+      "target": "kpi_GEN_002",
+      "label": "derive"
+    },
+    {
+      "source": "table_sat_progress",
+      "target": "metric_sat",
+      "label": "agg last,sum"
+    },
+    {
+      "source": "table_sat_progress",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_site_master",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_site_master",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "direct query"
+    },
+    {
+      "source": "table_sla_penalty",
+      "target": "kpi_GEN_005",
+      "label": "derive"
+    },
+    {
+      "source": "table_sla_penalty",
+      "target": "metric_sla",
+      "label": "agg avg"
+    },
+    {
+      "source": "table_sla_penalty",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_state_master",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    },
+    {
+      "source": "table_station_gang",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_wfm_mdm_sync",
+      "target": "kpi_GEN_008",
+      "label": "derive"
+    },
+    {
+      "source": "table_wfm_mdm_sync",
+      "target": "kpi_GEN_008a",
+      "label": "derive"
+    },
+    {
+      "source": "table_wfm_mdm_sync",
+      "target": "kpi_GEN_008b",
+      "label": "derive"
+    },
+    {
+      "source": "table_wfm_mdm_sync",
+      "target": "metric_zero_gap",
+      "label": "agg last"
+    },
+    {
+      "source": "table_wfm_mdm_sync",
+      "target": "service_analytics",
+      "label": "read"
+    },
+    {
+      "source": "table_work_order",
+      "target": "endpoint_GET__api_v1_operations_overview",
+      "label": "direct query"
+    },
+    {
+      "source": "table_work_order",
+      "target": "endpoint_POST__api_v1_operations_work_orders",
+      "label": "direct query"
+    },
+    {
+      "source": "table_work_order",
+      "target": "service_EmployeeMasterService",
+      "label": "read/write"
+    }
+  ],
+  "issues": [
+    {
+      "level": "error",
+      "message": "Frontend calls a route that does not exist: GET /health (api.checkHealth)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /health/live (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /health/ready (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/users (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/users (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/roles (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: PUT /api/v1/roles/{role_id}/permissions (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/roles/{role_id}/scopes (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/permissions (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/kpis (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/kpis/targets (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/customers (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/customers (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/notifications/email/connectivity (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/notifications/email/send (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/blobs/upload (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/key-vault/connectivity (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/key-vault/secrets/{secret_name}/exists (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/analytics/series (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/action-tracker/tasks/{task_id}/archive (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/action-tracker/tasks/{task_id}/restore (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: GET /api/v1/action-tracker/tasks/{task_id}/messages (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/action-tracker/tasks/{task_id}/messages (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/action-tracker/attachments (Swagger/integration only)"
+    },
+    {
+      "level": "info",
+      "message": "Endpoint not used by the React app: POST /api/v1/action-tracker/follow-ups/run (Swagger/integration only)"
+    }
+  ]
+}

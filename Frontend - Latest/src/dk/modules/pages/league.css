@@ -1,0 +1,19 @@
+﻿.lg{display:grid;gap:var(--s3);min-width:0}
+.lg-levels,.lg-chips{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:var(--t-caption);color:var(--muted);margin-bottom:var(--s2)}
+.lg-chips{margin-bottom:0}
+.lg-chip{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:var(--t-label);font-weight:600;cursor:pointer}
+.lg-chip small{opacity:.7;margin-left:4px}
+.lg-chip.on{background:var(--grad-primary);color:#fff;border-color:transparent}
+.lg-flags{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.lg-how{border:1px solid var(--line);border-radius:12px;padding:var(--s2) var(--s3);background:var(--glass);font-size:var(--t-label)}
+.lg-how summary{cursor:pointer;font-weight:600}
+.lg-dl{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:var(--t-label);cursor:pointer}
+.lg-sub{margin:var(--s2) 0;font-weight:600;font-size:var(--t-label)}
+.lg-scroll{overflow-x:auto}
+.lg-t{width:100%;border-collapse:collapse;font-size:var(--t-label)}
+.lg-t th{text-align:left;font-size:var(--t-caption);font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lg-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.lg-t .num{text-align:right;font-variant-numeric:tabular-nums}
+.lg-t small{display:block;color:var(--muted);font-size:var(--t-caption)}
+.lg-t tr.me td{background:var(--glass)}
+.lg-t tr.all td{font-weight:600}

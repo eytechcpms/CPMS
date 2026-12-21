@@ -1,0 +1,13 @@
+﻿.ts{display:grid;gap:var(--s3);min-width:0}
+.ts-act{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ts-act button{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:var(--t-label);font-weight:600;cursor:pointer}
+.ts-act button.go{background:var(--grad-primary);color:#fff;border-color:transparent}
+.ts-act button:disabled{opacity:.5;cursor:default}
+.ts-scroll{overflow-x:auto}
+.ts-t{width:100%;border-collapse:collapse;font-size:var(--t-label)}
+.ts-t th{text-align:left;font-size:var(--t-caption);font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ts-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ts-t .num{text-align:right;font-variant-numeric:tabular-nums}
+.ts-t small{display:block;color:var(--muted);font-size:var(--t-caption)}
+.ts-t tr.all td{font-weight:600}
+.ts-t input{width:110px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--glass);color:var(--ink);font:inherit}

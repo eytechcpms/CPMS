@@ -1,0 +1,34 @@
+/* Engagement pages (quests, wall, recognition, points, practices). Only DK tokens, so light and dark themes work. */
+.dke-avatar{flex:none;width:34px;height:34px;border-radius:50%;background:var(--info-soft);color:var(--info);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-caption);font-weight:700;letter-spacing:.02em}
+.dke-avatar.good{background:var(--good-soft);color:var(--good)}
+.dke-avatar.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.dke-rank{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-caption);font-weight:700;font-variant-numeric:tabular-nums}
+.dke-rank.first{background:var(--warn-soft);color:var(--warn-ink)}
+.dke-quote{margin:var(--s1) 0 0;padding-left:var(--s3);border-left:3px solid var(--line);font-size:var(--t-label);color:var(--ink);overflow-wrap:anywhere}
+.dke-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.dke-tags b{min-width:0;overflow-wrap:anywhere}
+.dke-meta{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dke-box{border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s4);min-width:0;display:flex;flex-direction:column;gap:var(--s2);background:var(--glass-strong)}
+.dke-box h4{margin:0;font-size:var(--t-body);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.dke-box p{margin:0}
+.dke-boxes{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.dke-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dke-big{font-family:var(--display);font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dke-big small{font-family:var(--body);font-size:var(--t-label);font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+.dke-pts{flex:none;min-width:54px;padding:4px 8px;border-radius:var(--r-card);background:var(--good-soft);color:var(--good);text-align:center;font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2}
+.dke-pts.none{background:var(--soft);color:var(--muted);font-size:var(--t-caption);font-family:var(--body);padding:7px 8px}
+.dke-change{font-size:var(--t-caption);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dke-change.up{color:var(--good)} .dke-change.down{color:var(--bad)}
+.dke-callout{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) var(--s4);border-radius:var(--r-card);background:var(--panel2);border:1px solid var(--line);font-size:var(--t-label);color:var(--ink);min-width:0}
+.dke-callout>span{min-width:0;overflow-wrap:anywhere}
+.dke-callout svg{flex:none;margin-top:2px;color:var(--muted)}
+.dke-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.dke-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);min-width:0}
+.dke-seg{display:flex;flex:1 1 280px;min-width:0;max-width:520px;padding:4px;gap:3px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));box-shadow:var(--glass-shadow)}
+.dke-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:12px;cursor:pointer;font:inherit;font-size:var(--t-label);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s}
+.dke-seg button:hover{color:var(--ink);background:var(--soft)}
+.dke-seg button[aria-pressed="true"]{background:var(--grad-primary);color:#fff;box-shadow:0 8px 18px -8px rgba(0,81,172,.8)}
+.dke-search{font-weight:400 !important;width:180px}
+@media (max-width:600px){.dke-search{width:100%}.dke-big{font-size:28px}}
+.dke-right{text-align:right;flex:none;max-width:50%}
+.dke-section-label{margin:0 0 var(--s1);font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}

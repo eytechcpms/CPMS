@@ -1,0 +1,113 @@
+/* Extra layout for the Work, Team and People DK pages. Every class is dkt-*; only tokens dkm.css already uses. */
+
+/* filter toolbars */
+.dkt-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;min-width:0}
+.dkt-search{font:inherit;font-size:var(--t-caption);padding:6px 10px;border-radius:var(--r-row);border:1px solid var(--line);background:var(--panel);color:var(--ink);width:200px;max-width:100%;min-width:0}
+.dkt-search::placeholder{color:var(--muted)}
+@media (max-width:600px){.dkt-bar{width:100%}.dkt-bar .dkm-select,.dkt-search{flex:1 1 140px;width:auto}}
+
+/* work queue items */
+.dkt-tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.dkt-task{display:flex;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-row);background:var(--panel2);border-left:3px solid var(--line);min-width:0}
+.dkt-task.bad{border-left-color:var(--bad)}
+.dkt-task.warn{border-left-color:var(--warn)}
+.dkt-task.info{border-left-color:var(--info)}
+.dkt-task .grow{flex:1;min-width:0}
+.dkt-task-title{font-weight:600;font-size:var(--t-label);line-height:1.35;overflow-wrap:anywhere}
+.dkt-task-detail{font-size:var(--t-caption);color:var(--ink);margin:var(--s1) 0 0;line-height:1.45;overflow-wrap:anywhere}
+.dkt-task-why{font-size:var(--t-caption);color:var(--muted);margin:var(--s1) 0 0;line-height:1.45;overflow-wrap:anywhere}
+.dkt-meta{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center;margin-top:var(--s2);font-size:var(--t-caption);color:var(--muted);min-width:0}
+.dkt-meta>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media (max-width:600px){.dkt-task{padding:var(--s3)}}
+
+/* month workflow steps */
+.dkt-steps{list-style:none;margin:0;padding:0;position:relative}
+.dkt-step{display:flex;gap:var(--s3);padding:0 0 var(--s4);position:relative;min-width:0}
+.dkt-step:last-child{padding-bottom:0}
+.dkt-step::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.dkt-step:last-child::before{display:none}
+.dkt-num{flex:none;width:28px;height:28px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-caption);font-weight:700;background:var(--soft);color:var(--muted);position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.dkt-num.info{background:var(--info-soft);color:var(--info)}
+.dkt-num.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.dkt-num.good{background:var(--good-soft);color:var(--good)}
+.dkt-num.bad{background:var(--bad-soft);color:var(--bad)}
+.dkt-step .grow{flex:1;min-width:0;padding-top:3px}
+.dkt-step-label{font-weight:600;font-size:var(--t-label);line-height:1.35;overflow-wrap:anywhere}
+.dkt-step-when{font-size:var(--t-caption);color:var(--muted);margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+
+/* team headline */
+.dkt-hero{display:grid;gap:var(--s4) var(--s6);grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.dkt-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+.dkt-hero>*{min-width:0}
+.dkt-hero-name{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dkt-hero-title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:2px 0 var(--s3);line-height:1.2;overflow-wrap:anywhere}
+.dkt-big{font-family:var(--display);font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.dkt-big small{font-family:inherit;font-size:var(--t-body);font-weight:500;color:var(--muted);letter-spacing:0;margin-left:var(--s1)}
+.dkt-hero .dkm-meter{margin-top:var(--s3)}
+.dkt-hero .dkm-meter .t{height:12px;border-radius:6px}
+.dkt-hero .dkm-meter .f{border-radius:6px}
+.dkt-hero .dkm-meter .n{font-size:var(--t-label);font-weight:600;color:var(--ink)}
+@media (max-width:600px){.dkt-big{font-size:32px}}
+
+/* small facts grid */
+.dkt-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4);margin:0}
+.dkt-facts>div{min-width:0}
+.dkt-facts dt{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:420px){.dkt-facts{grid-template-columns:minmax(0,1fr)}}
+.dkt-facts dd{margin:0;font-weight:600;font-size:var(--t-label);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dkt-facts dd span{display:block;font-weight:400;font-size:var(--t-caption);color:var(--muted)}
+
+/* child cards */
+.dkt-kids{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media (max-width:600px){.dkt-kids{grid-template-columns:minmax(0,1fr)}}
+.dkt-kid{border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s4);background:var(--glass-strong);transition:box-shadow .2s,transform .2s;min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
+.dkt-kid-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
+.dkt-kid-head .grow{min-width:0}
+.dkt-kid-head b{display:block;font-weight:600;font-size:var(--t-body);line-height:1.25;overflow-wrap:anywhere}
+.dkt-kid-head span.h{display:block;font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dkt-pva{display:flex;align-items:baseline;gap:var(--s2);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.dkt-pva b{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.dkt-pva span{font-size:var(--t-caption);color:var(--muted)}
+
+/* breakdown bars (people by role / project) */
+.dkt-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3)}
+.dkt-bars li{min-width:0}
+.dkt-bars .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font-size:var(--t-label);margin-bottom:4px}
+.dkt-bars .top b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.dkt-bars .top span{font-size:var(--t-caption);color:var(--muted);flex:none;text-align:right}
+.dkt-split{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin-top:var(--s2)}
+.dkt-split>i{display:block;height:100%}
+.dkt-split>i.on{background:var(--info)}
+.dkt-split>i.off{background:var(--warn)}
+.dkt-legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:var(--t-caption);color:var(--muted);margin-top:var(--s2)}
+.dkt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dkt-legend i.on{background:var(--info)}
+.dkt-legend i.off{background:var(--warn)}
+
+.dkt-section{font-size:var(--t-caption);font-weight:600;color:var(--muted);margin:var(--s4) 0 var(--s2);overflow-wrap:anywhere}
+.dkt-section:first-child{margin-top:0}
+.dkt-wide{display:block;min-width:220px}
+
+/* My team in DK's layout: hero, four figures, best ever, links on the left; the level below as rows on the right */
+.dkt-hero2{display:grid;gap:var(--s2);background:var(--grad-primary);color:#fff;border:0}
+.dkt-hero2 small{color:rgba(255,255,255,.82);overflow-wrap:anywhere}
+.dkt-hero2>b{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dkt-hero2 .g{font-weight:600}
+.dkt-hero2 .dkm-meter .t{height:10px;border-radius:6px;background:rgba(255,255,255,.25)}
+.dkt-hero2 .dkm-meter .f{background:#fff;border-radius:6px}
+.dkt-hero2 .dkm-meter .n{color:#fff;font-weight:600}
+.dkt-links{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.dkt-links button{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:var(--t-label);font-weight:600;cursor:pointer}
+.dkt-links button:hover{border-color:var(--primary,currentColor)}
+.dkt-rows{display:grid;gap:var(--s2)}
+.dkt-row{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.dkt-row .grow{min-width:0;display:grid;gap:2px}
+.dkt-row .grow b{overflow-wrap:anywhere}
+.dkt-row .grow span{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dkt-pc{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dkt-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--line)}
+.dkt-dot.green{background:#16a34a}.dkt-dot.amber{background:#d97706}.dkt-dot.red{background:#dc2626}
+
+/* col-3: a quarter of the row on large screens, full width below */
+.dkt-col3 { width: 100%; }
+@media (min-width: 1200px) { .dkt-col3 { width: 25%; } }

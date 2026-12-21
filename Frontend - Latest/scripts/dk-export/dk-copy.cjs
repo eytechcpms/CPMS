@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path');const [src,dst]=process.argv.slice(2);
+const SKIP=/^(_index|dictionary|templates.*|tables|ops-.*|privacy-.*|admin.*|extract-.*|changelog|access|release|master.*|rules|today-setup|coach|area-actuals|live|terms|mine-queries|jobcard|posts|remarks-inbox|work-summary|cohorts-seats)\.json$/;
+let n=0,b=0;const walk=(d,rel='')=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const r=path.join(rel,e.name);if(e.isDirectory())walk(path.join(d,e.name),r);else if(e.name.endsWith('.json')&&!(rel===''&&SKIP.test(e.name))){const out=JSON.stringify(JSON.parse(fs.readFileSync(path.join(d,e.name),'utf8')));const f=path.join(dst,r);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,out);n++;b+=out.length}}};
+fs.rmSync(dst,{recursive:true,force:true});walk(src);console.log(n,'files',b,'bytes');

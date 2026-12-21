@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "Genus Installer Pulse",
+  "short_name": "Installer Pulse",
+  "description": "Plan against actual for every role in smart-meter installation: what is due today, actions, check-ins and KPIs.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b3a4a",
+  "categories": ["business", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "short_name": "Today", "description": "What is due today.", "url": "/?view=home",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Action tracker", "short_name": "Actions", "description": "Tasks, owners and due dates.", "url": "/?view=action_tracker",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Check-in", "short_name": "Check-in", "description": "Weekly and monthly reviews.", "url": "/?view=check_in",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

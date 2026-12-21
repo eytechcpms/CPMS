@@ -1,0 +1,66 @@
+/* Month end pages (Figures, Scoring, Month close). Only DK tokens already used in ../dkm.css; every class is dkme-*. */
+
+/* ---------- Figures: one progress card per function ---------- */
+.dkme-fns{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.dkme-fns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.dkme-fns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dkme-fn{background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);border-radius:var(--r-card);box-shadow:var(--glass-shadow);padding:var(--s4) var(--s5);min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
+.dkme-fn-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.dkme-fn-head b{font-size:var(--t-body);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.dkme-fn-big{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.dkme-fn-big small{font-family:inherit;font-size:var(--t-label);font-weight:400;color:var(--muted);letter-spacing:0;margin-left:var(--s1)}
+.dkme-fn-rows{display:flex;flex-direction:column;gap:var(--s2)}
+.dkme-fn-row{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:var(--s2);font-size:var(--t-caption);color:var(--muted)}
+
+/* stacked bar: approved / submitted / rejected on a track of what is missing */
+.dkme-stack{display:flex;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.dkme-stack>span{height:100%}
+.dkme-stack .ok{background:var(--good)}
+.dkme-stack .sub{background:var(--info)}
+.dkme-stack .no{background:var(--bad)}
+.dkme-legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);font-size:var(--t-caption);color:var(--muted)}
+.dkme-legend>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dkme-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--soft)}
+.dkme-legend i.ok{background:var(--good)} .dkme-legend i.sub{background:var(--info)} .dkme-legend i.no{background:var(--bad)}
+.dkme-legend i.amber{background:var(--warn)} .dkme-legend i.red{background:var(--bad)}
+.dkme-legend b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* filter row inside a card header */
+.dkme-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.dkme-filters input{width:170px;font-weight:400}
+@media (max-width:600px){.dkme-filters,.dkme-filters>*{width:100%}.dkme-filters input{width:100%}}
+
+/* ---------- Scoring: the RAG band scale ---------- */
+.dkme-bands{display:flex;flex-direction:column;gap:var(--s2)}
+.dkme-scale{position:relative;display:flex;height:34px;border-radius:var(--r-row);overflow:hidden}
+.dkme-scale>div{display:flex;align-items:center;justify-content:center;font-size:var(--t-caption);font-weight:600;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 var(--s1)}
+.dkme-scale .red{background:var(--bad-soft);color:var(--bad)}
+.dkme-scale .amber{background:var(--warn-soft);color:var(--warn-ink)}
+.dkme-scale .green{background:var(--good-soft);color:var(--good)}
+.dkme-ticks{position:relative;height:18px;font-size:var(--t-caption);color:var(--muted);font-variant-numeric:tabular-nums}
+.dkme-ticks>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.dkme-ticks>span.l{transform:none}
+.dkme-ticks>span.r{transform:translateX(-100%)}
+.dkme-band-keys{display:grid;gap:var(--s2);grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.dkme-band-keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dkme-band-key{border-radius:var(--r-card);padding:var(--s2) var(--s3);background:var(--panel2);font-size:var(--t-caption);color:var(--muted);min-width:0}
+.dkme-band-key b{display:block;color:var(--ink);font-size:var(--t-label);font-weight:600;overflow-wrap:anywhere}
+
+/* ---------- Month close: the checklist ---------- */
+.dkme-checks{list-style:none;margin:0;padding:0}
+.dkme-checks>li{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-bottom:1px solid var(--line);min-width:0}
+.dkme-checks>li:last-child{border-bottom:0}
+.dkme-ico{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--muted)}
+.dkme-ico.pass{background:var(--good-soft);color:var(--good)}
+.dkme-ico.fail{background:var(--bad-soft);color:var(--bad)}
+.dkme-ico.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.dkme-check{flex:1;min-width:0;font-size:var(--t-label)}
+.dkme-check>b{display:block;font-weight:600;overflow-wrap:anywhere}
+.dkme-check>p{margin:2px 0 0;color:var(--muted);font-size:var(--t-caption);overflow-wrap:anywhere}
+.dkme-next{margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-card);background:var(--panel2);font-size:var(--t-caption);color:var(--ink);overflow-wrap:anywhere}
+.dkme-next b{font-weight:600}
+.dkme-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:var(--s2)}
+.dkme-callout{display:flex;gap:var(--s2);align-items:flex-start;padding:10px var(--s4);border-radius:var(--r-card);font-size:var(--t-caption);color:var(--ink);background:var(--warn-soft);min-width:0}
+.dkme-callout>span{min-width:0;overflow-wrap:anywhere}
+.dkme-callout.good{background:var(--good-soft)}
+.dkme-callout svg{flex:none;margin-top:1px}

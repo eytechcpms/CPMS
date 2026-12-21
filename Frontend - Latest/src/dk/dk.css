@@ -1,0 +1,682 @@
+/* DK UI — Genus Installer Pulse, "glass over brand mesh" theme.
+   Everything is scoped under html.dk-ui, which DkShell sets while it is mounted, so the default UI and the
+   login page are untouched. Brand: primary #0051ac (Genus blue), secondary #f77c1e (Genus orange).
+
+   Surfaces:
+     --panel        solid surface (inputs, inverted text, popover fallbacks)
+     --glass        translucent card surface, always paired with backdrop blur
+     --glass-strong near-opaque surface for menus, sheets and dense content */
+
+html.dk-ui{
+  --bg:#edf2fa; --panel:#ffffff; --panel2:rgba(0,81,172,.045); --ink:#0b1b33; --muted:#5a6a82; --line:rgba(11,27,51,.09); --soft:rgba(0,81,172,.07);
+  --glass:rgba(255,255,255,.66); --glass-strong:rgba(255,255,255,.9); --glass-edge:rgba(255,255,255,.9); --glass-blur:18px;
+  --primary:#0051ac; --primary-2:#1f7ae0; --primary-ink:#0051ac; --primary-soft:rgba(0,81,172,.10); --on-primary:#ffffff;
+  --accent:#f77c1e; --accent-2:#ffa45c; --accent-soft:rgba(247,124,30,.14); --accent-ink:#b4530b; --on-accent:#1d1d1f;
+  --good:#138a4b; --warn:#c27400; --warn-ink:#975a00; --bad:#d6263a; --info:#0051ac; --none:#a3adbd;
+  --teal:#0d9488; --violet:#6d4aff;
+  --field-line:rgba(11,27,51,.28); --sel:#ffffff; --on-sel:#0b1b33;
+  --good-soft:rgba(19,138,75,.12); --warn-soft:rgba(232,160,0,.16); --bad-soft:rgba(214,38,58,.10); --info-soft:rgba(0,81,172,.10);
+  --card-line:rgba(11,27,51,.07); --bar:rgba(255,255,255,.62);
+  --hairline:0 0 0 1px var(--card-line),0 1px 2px rgba(11,27,51,.04),0 8px 24px -14px rgba(0,40,100,.18);
+  --glass-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 1px var(--card-line),0 12px 32px -16px rgba(0,45,110,.28);
+  --lift:0 28px 64px -20px rgba(0,35,90,.38),0 0 0 1px var(--card-line);
+  --grad-primary:linear-gradient(135deg,#0051ac 0%,#1f7ae0 100%);
+  --grad-accent:linear-gradient(135deg,#f77c1e 0%,#ffa45c 100%);
+  --grad-brand:linear-gradient(135deg,#003a80 0%,#0051ac 45%,#1f7ae0 100%);
+  --mesh:
+    radial-gradient(60rem 40rem at -10% -15%,rgba(0,81,172,.20),transparent 60%),
+    radial-gradient(48rem 34rem at 110% -10%,rgba(247,124,30,.17),transparent 60%),
+    radial-gradient(56rem 40rem at 72% 118%,rgba(31,122,224,.15),transparent 60%),
+    radial-gradient(40rem 30rem at 10% 105%,rgba(247,124,30,.09),transparent 60%);
+  /* side navigation */
+  --nav-bg:linear-gradient(168deg,#0a62c9 0%,#0051ac 34%,#003d86 70%,#002a60 100%);
+  --nav-ink:rgba(255,255,255,.80); --nav-muted:rgba(255,255,255,.52); --nav-hover:rgba(255,255,255,.10); --nav-tile:rgba(255,255,255,.09);
+  --nav-active-bg:#ffffff; --nav-active-ink:#0051ac; --nav-shadow:0 24px 50px -20px rgba(0,50,120,.55);
+  /* A dark fill for the older modules' navy blocks (their text is white). */
+  --fill-strong:#0b3a78; --fill-strong-2:#0051ac;
+  --t-display:44px; --t-title:28px; --t-heading:20px; --t-body:16px; --t-label:14px; --t-caption:12px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:48px;
+  --r-chip:12px; --r-control:12px; --r-row:12px; --r-card:12px; --r-sheet:12px; --r-pill:12px; --r:12px;
+  --bar-h:68px; --gut:max(24px,env(safe-area-inset-left,0px)); --side:272px; --shell:0px; --page-max:1680px;
+  --th-bg:#eef2f7; --th-bg-hover:#e4eaf2; --th-ink:#34445b; --row-hover:rgba(0,81,172,.045);
+  --grad-premium:linear-gradient(100deg,#0051ac 0%,#1f7ae0 40%,#ffa45c 75%,#f77c1e 100%);
+  --body:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --display:"Outfit","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html.dk-ui[data-dk-theme="dark"]{
+  --bg:#050b17; --panel:#0e1829; --panel2:rgba(255,255,255,.04); --ink:#e8eef8; --muted:#93a2b9; --line:rgba(255,255,255,.08); --soft:rgba(110,160,240,.10);
+  --glass:rgba(16,27,46,.58); --glass-strong:rgba(14,24,41,.92); --glass-edge:rgba(255,255,255,.06);
+  --primary:#3b8bff; --primary-2:#6aa8ff; --primary-ink:#8cbcff; --primary-soft:rgba(59,139,255,.16);
+  --accent:#ff8a2e; --accent-2:#ffb06b; --accent-soft:rgba(255,138,46,.16); --accent-ink:#ffb27a;
+  --good:#34d27b; --warn:#ffb340; --warn-ink:#ffc266; --bad:#ff6b78; --info:#6aa8ff; --none:#4a5568;
+  --teal:#2dd4bf; --violet:#a78bfa;
+  --field-line:rgba(255,255,255,.22); --sel:#1d2c47; --on-sel:#e8eef8;
+  --good-soft:rgba(52,210,123,.15); --warn-soft:rgba(255,179,64,.15); --bad-soft:rgba(255,107,120,.14); --info-soft:rgba(106,168,255,.15);
+  --card-line:rgba(255,255,255,.07); --bar:rgba(10,18,32,.6);
+  --th-bg:rgba(255,255,255,.055); --th-bg-hover:rgba(255,255,255,.09); --th-ink:#c3cee0; --row-hover:rgba(110,160,240,.07);
+  --hairline:0 0 0 1px var(--card-line),0 8px 24px -14px rgba(0,0,0,.6);
+  --glass-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 1px var(--card-line),0 14px 34px -16px rgba(0,0,0,.75);
+  --lift:0 28px 64px -20px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08);
+  --grad-primary:linear-gradient(135deg,#0051ac 0%,#2f7fe0 100%);
+  --grad-brand:linear-gradient(135deg,#0a2a5a 0%,#0b47a0 50%,#1f6fd6 100%);
+  --mesh:
+    radial-gradient(60rem 40rem at -10% -15%,rgba(0,81,172,.42),transparent 60%),
+    radial-gradient(48rem 34rem at 110% -10%,rgba(247,124,30,.16),transparent 60%),
+    radial-gradient(56rem 40rem at 72% 118%,rgba(31,122,224,.22),transparent 60%),
+    radial-gradient(40rem 30rem at 10% 105%,rgba(247,124,30,.08),transparent 60%);
+  --nav-bg:linear-gradient(168deg,rgba(18,40,78,.82) 0%,rgba(9,20,40,.86) 100%);
+  --nav-ink:rgba(232,238,248,.78); --nav-muted:rgba(232,238,248,.45); --nav-hover:rgba(255,255,255,.06); --nav-tile:rgba(255,255,255,.06);
+  --nav-active-bg:linear-gradient(135deg,#0051ac 0%,#2f7fe0 100%); --nav-active-ink:#ffffff; --nav-shadow:0 24px 50px -20px rgba(0,0,0,.8);
+  --fill-strong:#16325e; --fill-strong-2:#1d4380;
+  color-scheme:dark;
+}
+@media (max-width:600px){html.dk-ui{--gut:max(14px,env(safe-area-inset-left,0px));--glass-blur:12px}}
+/* People who ask the system for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency:reduce){html.dk-ui{--glass:var(--panel);--glass-strong:var(--panel);--glass-blur:0px}}
+
+html.dk-ui body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html.dk-ui h1,html.dk-ui h2,html.dk-ui h3,html.dk-ui h4{font-family:var(--display);letter-spacing:-.015em}
+html.dk-ui ::selection{background:color-mix(in srgb,var(--primary) 24%,transparent)}
+html.dk-ui ::-webkit-scrollbar{width:10px;height:10px}
+html.dk-ui ::-webkit-scrollbar-track{background:transparent}
+html.dk-ui ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+html.dk-ui ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+html.dk-ui :focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 50%,transparent);outline-offset:2px}
+
+/* Reusable glass surface. */
+.dk-glass{background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-shadow)}
+
+/* ---------- shell ---------- */
+.dk-app{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--body)}
+/* The brand mesh sits behind everything and stays put while the page scrolls. */
+.dk-app::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh),var(--bg);pointer-events:none}
+.dk-body{margin-left:var(--side);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;min-width:0;transition:margin-left .25s ease}
+
+/* Side navigation: a full-height brand panel, flush with the left edge of the screen. */
+.dk-nav{position:fixed;top:0;bottom:0;left:0;width:var(--side);z-index:30;display:flex;flex-direction:column;box-sizing:border-box;
+  padding:0 12px 12px;border-radius:0;background:var(--nav-bg);color:var(--nav-ink);box-shadow:var(--nav-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  overflow:hidden;isolation:isolate;transition:width .25s ease,padding .25s ease}
+/* Two soft glows give the panel depth: white light at the top, the orange accent at the foot. */
+.dk-nav::before{content:"";position:absolute;width:280px;height:280px;right:-120px;top:-130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);z-index:-1;pointer-events:none}
+.dk-nav::after{content:"";position:absolute;width:320px;height:320px;left:-150px;bottom:-170px;border-radius:50%;background:radial-gradient(circle,rgba(247,124,30,.42),transparent 65%);z-index:-1;pointer-events:none}
+html.dk-ui[data-dk-theme="dark"] .dk-nav{box-shadow:var(--nav-shadow),inset 0 0 0 1px rgba(255,255,255,.07)}
+/* Brand header: a fixed height (--brand-h), so the fold handle (.dk-fold) can sit exactly on its bottom line. */
+.dk-nav{--brand-h:104px}
+.dk-nav-top{display:flex;align-items:center;justify-content:center;gap:var(--s1);flex:none;box-sizing:border-box;height:var(--brand-h);padding:10px 0 12px;
+  border-bottom:1px solid rgba(255,255,255,.14)}
+.dk-brand{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:0;color:#fff;flex:1 1 auto;min-width:0;background:none;border:0;cursor:pointer;white-space:nowrap;border-radius:12px;text-align:left}
+.dk-brand>.dk-mark{display:none}
+.dk-brand-t{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;min-width:0}
+/* The Genus logo (blue on transparent) on a white plate, full width of the panel, with a thin brand line at its foot. */
+.dk-logo-plate{position:relative;display:flex;align-items:center;justify-content:center;padding:6px 12px 7px;border-radius:12px;background:#fff;overflow:hidden;
+  box-shadow:0 12px 24px -14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.5);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.dk-logo-plate::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#0051ac,#1f7ae0 45%,#f77c1e)}
+.dk-brand:hover .dk-logo-plate{transform:translateY(-1px);box-shadow:0 16px 28px -14px rgba(0,0,0,.7),0 0 0 1px #fff}
+.dk-logo{display:block;height:30px;width:auto;max-width:100%;object-fit:contain}
+/* App name: a pulse badge, then "Installer Pulse" with Pulse in the orange gradient. */
+.dk-brand-n{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-size:15.5px;font-weight:600;letter-spacing:.01em;line-height:1;color:rgba(255,255,255,.94)}
+.dk-brand-n b{font-weight:800;background:var(--grad-accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk-brand-ico{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:7px;background:var(--grad-accent);color:#fff;box-shadow:0 4px 10px -3px rgba(247,124,30,.8)}
+.dk-brand-ico svg{width:14px;height:14px;stroke-width:2.6;animation:dk-beat 2.4s ease-in-out infinite}
+@keyframes dk-beat{0%,60%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(.96)}30%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.dk-brand-ico svg{animation:none}}
+html.dk-rail .dk-brand>.dk-mark{display:inline-block}
+html.dk-rail .dk-brand-t{display:none}
+.dk-mark{width:30px;height:30px;border-radius:10px;background:var(--grad-accent);display:inline-block;position:relative;flex:none;box-shadow:0 6px 14px -6px rgba(247,124,30,.8)}
+.dk-mark::after{content:"";position:absolute;left:7px;right:7px;top:14px;height:2.5px;border-radius:2px;background:#fff;box-shadow:0 -5px 0 -.2px rgba(255,255,255,.6),0 5px 0 -.2px rgba(255,255,255,.6)}
+.dk-icon-btn{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer;position:relative;transition:background .15s,color .15s}
+.dk-icon-btn:hover{background:var(--soft);color:var(--ink)}
+.dk-icon-btn svg{width:19px;height:19px}
+.dk-nav .dk-icon-btn{color:var(--nav-muted);width:34px;height:34px;border-radius:10px}
+.dk-nav .dk-icon-btn:hover{background:var(--nav-hover);color:#fff}
+
+.dk-places{display:flex;flex-direction:column;gap:3px;padding:10px 0 8px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.dk-places::-webkit-scrollbar{display:none}
+.dk-nav-sec{margin:12px 10px 4px;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--nav-muted);white-space:nowrap}
+.dk-nav-sec:first-child{margin-top:4px}
+
+.dk-nv{display:flex;align-items:center;gap:12px;flex:none;width:100%;min-height:44px;padding:5px 10px 5px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:var(--t-label);font-weight:500;text-align:left;white-space:normal;line-height:1.25;cursor:pointer;position:relative;transition:background .15s,color .15s,box-shadow .2s}
+.dk-nv .dk-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dk-nv-ico{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:var(--soft);transition:background .15s,transform .2s}
+.dk-nv svg{width:18px;height:18px;flex:none;color:var(--muted);stroke-width:1.8}
+.dk-nv:hover{background:var(--soft)}
+.dk-nv[aria-current]{background:var(--primary-soft);font-weight:700;color:var(--primary-ink)}
+.dk-nv[aria-current] svg{color:var(--primary-ink)}
+/* in the brand panel */
+.dk-nav .dk-nv{color:var(--nav-ink)}
+.dk-nav .dk-nv-ico{background:var(--nav-tile)}
+.dk-nav .dk-nv svg{color:rgba(255,255,255,.82)}
+.dk-nav .dk-nv:hover{background:var(--nav-hover);color:#fff}
+.dk-nav .dk-nv:hover .dk-nv-ico{transform:scale(1.06)}
+.dk-nav .dk-nv[aria-current]{background:var(--nav-active-bg);color:var(--nav-active-ink);box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+.dk-nav .dk-nv[aria-current] .dk-nv-ico{background:var(--grad-accent);box-shadow:0 6px 14px -6px rgba(247,124,30,.85)}
+.dk-nav .dk-nv[aria-current] svg{color:#fff}
+html.dk-ui[data-dk-theme="dark"] .dk-nav .dk-nv[aria-current] .dk-nv-ico{background:rgba(255,255,255,.18);box-shadow:none}
+.dk-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill);background:var(--bad);color:#fff;font-size:var(--t-caption);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+
+.dk-nav-foot{flex:none;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+/* Target progress card in the side navigation */
+.dk-goal{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#fff}
+.dk-goal-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75)}
+.dk-goal-v{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.dk-goal-bar{height:7px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);overflow:hidden;margin:8px 0 6px}
+.dk-goal-bar i{display:block;height:100%;border-radius:inherit;background:var(--grad-accent);box-shadow:0 0 12px rgba(247,124,30,.7)}
+.dk-goal-d{font-size:11.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-nav .dk-nav-foot .dk-nv{min-height:40px}
+
+/* Rail: icons only (desktop). */
+html.dk-ui.dk-rail{--side:76px}
+html.dk-rail .dk-nav{padding:0 10px 12px}
+html.dk-rail .dk-nav-top{flex-direction:column;gap:6px;padding:0}
+html.dk-rail .dk-brand{flex:none;width:auto;justify-content:center;padding:4px;min-height:44px}
+html.dk-rail .dk-nv{justify-content:center;padding:5px 0}
+html.dk-rail .dk-nav-sec{height:1px;margin:10px 14px;background:rgba(255,255,255,.14);font-size:0;overflow:hidden}
+html.dk-rail .dk-goal{display:none}
+html.dk-rail .dk-nv .dk-l{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.dk-rail .dk-nv .dk-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 var(--s1)}
+
+/* Active place: a glowing orange marker on the panel's edge. */
+.dk-nav .dk-nv[aria-current]::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--grad-accent);box-shadow:0 0 12px rgba(247,124,30,.9)}
+html.dk-rail .dk-nav .dk-nv[aria-current]::before{left:-10px}
+
+/* ---------- top bar: full-width glass, edge to edge ---------- */
+.dk-topwrap{position:sticky;top:0;z-index:20;box-sizing:border-box;width:100%;margin:0;padding:0;isolation:isolate;
+  background:var(--bar);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 1px 0 var(--line),0 12px 30px -24px rgba(0,40,100,.45)}
+/* A thin brand-gradient line under the bar, gently flowing. */
+.dk-topwrap::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad-premium);background-size:200% 100%;opacity:.85;animation:dk-flow 12s linear infinite;pointer-events:none}
+@keyframes dk-flow{from{background-position:0% 0}to{background-position:200% 0}}
+.dk-top{display:flex;align-items:center;gap:12px 16px;min-height:var(--bar-h);box-sizing:border-box;padding:10px var(--gut);border-radius:0}
+.dk-title{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
+.dk-title-t{display:flex;flex-direction:column;min-width:0;gap:2px}
+.dk-title-ico{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--grad-primary);color:#fff;
+  box-shadow:0 10px 22px -10px rgba(0,81,172,.85),inset 0 1px 0 rgba(255,255,255,.35)}
+.dk-title-ico::after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--grad-accent);box-shadow:0 0 0 2.5px var(--panel)}
+.dk-title-ico svg{width:21px;height:21px;stroke-width:1.9}
+.dk-title h1{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.dk-def{margin:0;font-size:12.5px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70ch}
+.dk-tag{font-size:var(--t-caption);padding:2px var(--s2);border-radius:var(--r-pill);font-weight:600;white-space:nowrap;background:var(--accent-soft);color:var(--accent-ink)}
+.dk-tag.plain{background:var(--soft);color:var(--muted)}
+.dk-top-acts{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.dk-sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.dk-phone-brand{display:none}
+
+/* page search trigger */
+.dk-search{display:flex;align-items:center;gap:10px;flex:0 1 300px;min-width:0;height:42px;padding:0 8px 0 14px;border:0;border-radius:12px;background:var(--soft);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.dk-search:hover{background:color-mix(in srgb,var(--primary) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 18%,transparent)}
+.dk-search svg{width:17px;height:17px;flex:none}
+.dk-search span{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-kbd{flex:none;font:inherit;font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--panel);color:var(--muted);box-shadow:0 0 0 1px var(--line),0 1px 0 var(--line)}
+
+/* user chip and menu */
+.dk-user-w{position:relative}
+.dk-user{display:flex;align-items:center;gap:10px;height:46px;padding:0 10px 0 4px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;transition:background .15s}
+.dk-user:hover,.dk-user[aria-expanded="true"]{background:var(--soft)}
+.dk-user-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:170px;line-height:1.2}
+.dk-user-t b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dk-user-t small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dk-user>svg{width:16px;height:16px;color:var(--muted);flex:none;transition:transform .2s}
+.dk-user[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.dk-av{position:relative;width:38px;height:38px;border-radius:13px;background:var(--grad-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.02em;flex:none;box-shadow:0 6px 14px -6px rgba(0,81,172,.7)}
+.dk-av.lg{width:52px;height:52px;border-radius:17px;font-size:17px}
+.dk-av .dk-online{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2.5px var(--panel)}
+
+/* Popover menus (user menu, notifications) */
+.dk-pop{background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-radius:12px;box-shadow:var(--lift);color:var(--ink);animation:dk-pop .16s ease-out;transform-origin:top right}
+@keyframes dk-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dk-pop{animation:none}}
+.dk-menu{position:absolute;right:0;top:calc(100% + 10px);width:320px;max-width:calc(100vw - 24px);z-index:50;overflow:hidden}
+.dk-menu-head{position:relative;display:flex;gap:14px;align-items:center;padding:18px 18px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 14%,transparent),color-mix(in srgb,var(--accent) 12%,transparent));border-bottom:1px solid var(--line)}
+.dk-menu-head b{display:block;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.dk-menu-head small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.dk-menu-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.dk-menu-chips span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);background:var(--panel);color:var(--primary-ink);box-shadow:0 0 0 1px var(--line)}
+.dk-menu-chips span.acc{color:var(--accent-ink)}
+.dk-menu-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;padding:14px 18px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.dk-menu-dl dt{color:var(--muted)}
+.dk-menu-dl dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.dk-menu-sec{padding:12px 18px 6px;font-size:12px;font-weight:700;color:var(--muted)}
+.dk-menu-seg{display:flex;gap:4px;margin:0 14px 10px;padding:4px;border-radius:12px;background:var(--soft)}
+.dk-menu-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.dk-menu-seg button svg{width:15px;height:15px}
+.dk-menu-seg button[aria-pressed="true"]{background:var(--panel);color:var(--primary-ink);box-shadow:0 2px 8px -2px rgba(0,0,0,.18)}
+.dk-menu-list{padding:6px 8px 8px;border-top:1px solid var(--line)}
+.dk-menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.dk-menu-item svg{width:17px;height:17px;color:var(--muted);flex:none}
+.dk-menu-item:hover{background:var(--soft)}
+.dk-menu-item.danger{color:var(--bad)}
+.dk-menu-item.danger svg{color:var(--bad)}
+.dk-menu-item.danger:hover{background:var(--bad-soft)}
+
+/* Notification bell in the glass bar */
+.dk-bell-badge{position:absolute;top:3px;right:3px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--r-pill);background:var(--grad-accent);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--panel),0 4px 10px -2px rgba(247,124,30,.7)}
+
+/* Buttons and controls */
+.dk-btn{border:0;background:var(--soft);border-radius:12px;height:40px;padding:0 var(--s4);cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;transition:background .15s,box-shadow .2s,transform .15s}
+.dk-btn:hover{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.dk-btn.primary{background:var(--grad-primary);color:#fff;box-shadow:0 8px 18px -8px rgba(0,81,172,.75)}
+.dk-btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(0,81,172,.85)}
+.dk-btn.accent{background:var(--grad-accent);color:#1d1d1f;box-shadow:0 8px 18px -8px rgba(247,124,30,.75)}
+.dk-btn svg{width:16px;height:16px}
+.dk-seg{display:inline-flex;background:var(--soft);border-radius:var(--r-control);padding:3px}
+.dk-seg button{border:0;background:transparent;color:var(--ink);padding:var(--s1) var(--s3);border-radius:9px;cursor:pointer;font:inherit;font-size:var(--t-label);font-weight:500;white-space:nowrap}
+.dk-seg button[aria-pressed="true"]{background:var(--grad-primary);color:#fff;font-weight:600;box-shadow:0 4px 10px -4px rgba(0,81,172,.6)}
+
+/* Tab row: the pages of the current place, a second row of the top bar. */
+/* Its own row under the top bar, lined up with the page; arrow buttons appear on a side with more tabs. */
+.dk-tabbar{display:flex;align-items:center;gap:8px;min-width:0;padding:16px var(--gut) 0;animation:dk-page .35s cubic-bezier(.2,.8,.2,1) backwards}
+.dk-tabs{display:flex;gap:4px;padding:5px;border-radius:12px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;
+  background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-shadow)}
+.dk-tabbar.at-r .dk-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.dk-tabbar.at-l .dk-tabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.dk-tabbar.at-l.at-r .dk-tabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.dk-tab-arrow{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:12px;cursor:pointer;color:var(--primary-ink);
+  background:var(--glass-strong);box-shadow:var(--glass-shadow);transition:transform .15s,background .15s,color .15s}
+.dk-tab-arrow:hover{background:var(--grad-primary);color:#fff;transform:scale(1.06)}
+.dk-tab-arrow svg{width:18px;height:18px}
+.dk-tabs::-webkit-scrollbar{display:none}
+.dk-tab{display:inline-flex;align-items:center;gap:7px;flex:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:12px;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .2s}
+.dk-tab svg{width:15px;height:15px;flex:none;opacity:.8}
+.dk-tab:hover{background:var(--soft);color:var(--ink)}
+.dk-tab[aria-current="page"]{background:var(--grad-primary);color:#fff;box-shadow:0 8px 18px -8px rgba(0,81,172,.8)}
+.dk-tab[aria-current="page"] svg{opacity:1}
+
+.dk-main{flex:1 1 auto;min-width:0;width:100%}
+.dk-foot{padding:14px var(--s4) calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:var(--t-caption);color:var(--muted)}
+
+/* ---------- page search (command palette) ---------- */
+.dk-pal-scrim{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(5,15,35,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:dk-fade .15s ease-out}
+@keyframes dk-fade{from{opacity:0}to{opacity:1}}
+.dk-pal{width:100%;max-width:600px;max-height:70vh;display:flex;flex-direction:column;overflow:hidden;transform-origin:top center}
+.dk-pal-in{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line)}
+.dk-pal-in svg{width:20px;height:20px;color:var(--primary-ink);flex:none}
+.dk-pal-in input{flex:1;min-width:0;height:60px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:17px}
+html.dk-ui .dk-pal-in input:focus-visible{outline:none}
+.dk-pal-in input::placeholder{color:var(--muted)}
+.dk-pal-list{overflow-y:auto;padding:8px;margin:0;list-style:none}
+.dk-pal-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.dk-pal-item .dk-nv-ico{width:36px;height:36px;background:var(--primary-soft)}
+.dk-pal-item .dk-nv-ico svg{width:18px;height:18px;color:var(--primary-ink)}
+.dk-pal-item b{display:block;font-size:14px;font-weight:700}
+.dk-pal-item small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-pal-item .grow{flex:1;min-width:0}
+.dk-pal-item .dk-tag{flex:none}
+.dk-pal-item[aria-selected="true"]{background:var(--grad-primary);color:#fff}
+.dk-pal-item[aria-selected="true"] small{color:rgba(255,255,255,.8)}
+.dk-pal-item[aria-selected="true"] .dk-nv-ico{background:rgba(255,255,255,.18)}
+.dk-pal-item[aria-selected="true"] .dk-nv-ico svg{color:#fff}
+.dk-pal-item[aria-selected="true"] .dk-tag{background:rgba(255,255,255,.2);color:#fff}
+.dk-pal-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.dk-pal-foot{display:flex;gap:18px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.dk-pal-foot>span{display:inline-flex;align-items:center;gap:7px}
+.dk-pal-foot .dk-kbd{display:inline-flex;align-items:center;gap:2px;padding:3px 6px}
+
+/* ---------- phones and small tablets: floating bottom bar and More sheet ---------- */
+.dk-bar,.dk-scrim,.dk-sheet{display:none}
+@media (max-width:1023px){
+  html.dk-ui{--side:0px;--shell:10px}
+  html.dk-ui.dk-rail{--side:0px}
+  .dk-nav,.dk-fold{display:none}
+  .dk-tabbar{padding-top:12px}
+  .dk-body{margin-left:0;padding-bottom:calc(var(--bar-h) + 24px + env(safe-area-inset-bottom,0px))}
+  .dk-phone-brand{display:inline-flex}
+  .dk-top{padding:8px var(--gut);min-height:60px;gap:10px}
+  .dk-title{gap:10px}
+  .dk-title h1{font-size:17px}
+  .dk-def{font-size:12px}
+  .dk-title-ico{display:none}
+  .dk-search{flex:none;width:42px;padding:0;justify-content:center}
+  .dk-search span,.dk-search .dk-kbd{display:none}
+  .dk-user{padding:0 4px;height:44px}
+  .dk-user-t,.dk-user>svg,.dk-sep{display:none}
+  .dk-bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:35;height:var(--bar-h);padding:0 6px;border-radius:12px;
+    background:var(--glass-strong);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--lift)}
+  .dk-bar-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer;position:relative;padding:6px 0}
+  .dk-bar-i .dk-bar-ico{display:grid;place-items:center;width:44px;height:28px;border-radius:12px;transition:background .2s}
+  .dk-bar-i svg{width:20px;height:20px;stroke-width:1.8}
+  .dk-bar-l{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;padding:0 2px}
+  .dk-bar-i[aria-current]{color:var(--primary-ink)}
+  .dk-bar-i[aria-current] .dk-bar-ico{background:var(--grad-primary);color:#fff;box-shadow:0 6px 14px -6px rgba(0,81,172,.8)}
+  .dk-bar-i .dk-badge{position:absolute;top:2px;left:calc(50% + 6px);height:18px;min-width:18px;padding:0 var(--s1)}
+  .dk-scrim.open{display:block;position:fixed;inset:0;z-index:40;background:rgba(5,15,35,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .dk-sheet.open{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:41;max-height:80dvh;overflow-y:auto;background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-radius:var(--r-sheet);box-shadow:var(--lift);padding:var(--s2) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
+  .dk-sheet .dk-grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:var(--s1) auto var(--s3)}
+  .dk-sheet h3{margin:var(--s3) var(--s2) var(--s1);font-size:12px;font-weight:700;color:var(--muted)}
+  .dk-sheet .dk-me{display:flex;align-items:center;gap:12px;padding:8px 8px 12px;border-bottom:1px solid var(--line)}
+  .dk-sheet .dk-me b{display:block;font-weight:700}
+  .dk-sheet .dk-me small{display:block;font-size:12px;color:var(--muted)}
+}
+@media (max-width:480px){.dk-top-acts .dk-btn span{display:none}.dk-top-acts .dk-btn{padding:0 11px}.dk-def{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px}}
+/* Phones: top-bar popovers span the screen instead of hanging off their button. */
+@media (max-width:600px){.dk-top .dk-pop.absolute,.dk-top .dk-menu{position:fixed;left:10px;right:10px;top:calc(var(--dk-head-h,60px) + 8px);width:auto;max-width:none}}
+@media print{.dk-nav,.dk-fold,.dk-bar,.dk-tabbar,.dk-topwrap{display:none!important}.dk-body{margin-left:0}.dk-app::before{display:none}}
+
+/* ---------- DK pages (Today) ---------- */
+.dk-page{max-width:var(--page-max);margin:0 auto;padding:var(--s5) var(--gut) var(--s7);display:flex;flex-direction:column;gap:var(--s4)}
+.dk-hero h2{font-size:var(--t-title);font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.15}
+.dk-hero p{margin:var(--s1) 0 0;color:var(--muted);font-size:var(--t-label)}
+
+/* KPI / status cards (also used by the module pages: .dkm-kpi in modules/dkm.css shares these rules).
+   Each card carries its status in colour: a gradient top edge, a soft corner glow, a dot by the label and an
+   optional icon tile. The number stays in the ink colour so it always reads. */
+.dk-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px}
+.dk-kpi,.dkm-kpi{--tone:var(--primary);--mx:50%;--my:0%;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;gap:3px;min-width:0;box-sizing:border-box;padding:16px 18px;border:0;border-radius:var(--r-card);
+  background:
+    radial-gradient(160px 130px at 100% 0%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 72%),
+    linear-gradient(180deg,color-mix(in srgb,var(--panel) 40%,transparent),transparent 60%),
+    var(--glass);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);
+  box-shadow:var(--glass-shadow);text-align:left;font:inherit;color:inherit;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;animation:dk-rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+/* Top edge in the status colour. */
+.dk-kpi::before,.dkm-kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:1;background:linear-gradient(90deg,var(--tone),color-mix(in srgb,var(--tone) 0%,transparent) 85%)}
+/* Hover: a gradient rim lights up and a soft spotlight follows the pointer (kit.jsx spotlight sets --mx/--my). */
+.dk-kpi::after,.dkm-kpi::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:radial-gradient(220px circle at var(--mx) var(--my),color-mix(in srgb,var(--tone) 16%,transparent),transparent 70%)}
+.dk-kpi:hover::after,.dkm-kpi:hover::after{opacity:1}
+.dk-kpi:hover,.dkm-kpi:hover{transform:translateY(-4px);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tone) 45%,transparent),inset 0 1px 0 var(--glass-edge),0 22px 40px -20px color-mix(in srgb,var(--tone) 75%,transparent),0 6px 14px -8px rgba(0,30,80,.25)}
+.dk-kpi:hover .ico,.dkm-kpi:hover .ico{transform:scale(1.08) rotate(-4deg);background:var(--tone);color:#fff;box-shadow:0 8px 16px -8px var(--tone)}
+@keyframes dk-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dk-strip>:nth-child(2),.dkm-strip>:nth-child(2){animation-delay:.05s}
+.dk-strip>:nth-child(3),.dkm-strip>:nth-child(3){animation-delay:.1s}
+.dk-strip>:nth-child(4),.dkm-strip>:nth-child(4){animation-delay:.15s}
+.dk-strip>:nth-child(5),.dkm-strip>:nth-child(5){animation-delay:.2s}
+.dk-strip>:nth-child(6),.dkm-strip>:nth-child(6){animation-delay:.25s}
+.dk-strip>:nth-child(n+7),.dkm-strip>:nth-child(n+7){animation-delay:.3s}
+.dk-kpi[data-tone="good"],.dk-kpi[data-tone="green"],.dkm-kpi[data-tone="good"],.dkm-kpi[data-tone="green"]{--tone:var(--good)}
+.dk-kpi[data-tone="warn"],.dk-kpi[data-tone="amber"],.dkm-kpi[data-tone="warn"],.dkm-kpi[data-tone="amber"]{--tone:var(--warn)}
+.dk-kpi[data-tone="bad"],.dk-kpi[data-tone="red"],.dkm-kpi[data-tone="bad"],.dkm-kpi[data-tone="red"]{--tone:var(--bad)}
+.dk-kpi[data-tone="accent"],.dkm-kpi[data-tone="accent"]{--tone:var(--accent)}
+/* Labels are Title Case (set in the markup), never shouted; they shorten with an ellipsis, never spill. */
+.dk-kpi .l,.dkm-kpi .l{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-kpi .l>span,.dkm-kpi .l>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dk-kpi .l::before,.dkm-kpi .l::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 18%,transparent)}
+/* The number scales with the card's own width, so long values fit narrow cards. */
+.dk-kpi .v,.dkm-kpi .v{font-family:var(--display);font-size:clamp(19px,15cqi,30px);font-weight:700;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-kpi .v,.dk-kpi .v.bad,.dk-kpi .v.good,.dk-kpi .v.warn,.dkm-kpi .v,.dkm-kpi .v.bad,.dkm-kpi .v.good,.dkm-kpi .v.warn{color:var(--ink)}
+.dk-kpi .d,.dkm-kpi .d{font-size:var(--t-caption);line-height:1.4;color:var(--muted);min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dk-kpi .ico,.dkm-kpi .ico{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--tone) 14%,transparent);color:var(--tone);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 18%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s,color .25s,box-shadow .25s}
+.dk-kpi .ico svg,.dkm-kpi .ico svg{width:18px;height:18px}
+.dk-kpi.has-ico .l,.dkm-kpi.has-ico .l{padding-right:44px}
+button.dk-kpi{cursor:pointer}
+button.dk-kpi:active{transform:translateY(-1px)}
+@container (max-width:150px){.dk-kpi .ico,.dkm-kpi .ico{display:none}.dk-kpi.has-ico .l,.dkm-kpi.has-ico .l{padding-right:0}}
+@media (max-width:600px){.dk-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dk-kpi{padding:13px 14px}.dk-kpi .ico{display:none}.dk-kpi.has-ico .l{padding-right:0}}
+@media (hover:none){.dk-kpi:hover,.dkm-kpi:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.dk-kpi,.dkm-kpi{transition:none;animation:none}.dk-kpi:hover,.dkm-kpi:hover{transform:none}.dk-kpi:hover .ico,.dkm-kpi:hover .ico{transform:none}.dk-topwrap::after{animation:none}}
+
+.dk-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+@media (min-width:1024px){.dk-cols{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.dk-card{background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);border-radius:var(--r-card);box-shadow:var(--glass-shadow);padding:18px var(--s5)}
+.dk-card h3{font-size:var(--t-body);font-weight:700;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.dk-card h3 small{font-family:var(--body);font-size:11.5px;font-weight:700;color:var(--primary-ink);background:var(--primary-soft);padding:2px 9px;border-radius:var(--r-pill)}
+.dk-list{list-style:none;margin:0;padding:0}
+.dk-row{display:flex;align-items:center;gap:var(--s3);padding:11px 8px;border-bottom:1px solid var(--line);font-size:var(--t-label);min-width:0}
+.dk-row:last-child{border-bottom:0}
+button.dk-row{width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:12px;transition:background .15s}
+.dk-list li:last-child button.dk-row{border-bottom:0}
+button.dk-row:hover{background:var(--primary-soft)}
+.dk-row .grow{flex:1;min-width:0}
+.dk-row .grow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-row .grow span{display:block;font-size:var(--t-caption);color:var(--muted)}
+.dk-row svg{width:18px;height:18px;color:var(--muted);flex:none}
+.dk-pill{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--t-caption);font-weight:700;padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.dk-pill.red{background:var(--bad-soft);color:var(--bad)} .dk-pill.amber{background:var(--warn-soft);color:var(--warn-ink)} .dk-pill.green{background:var(--good-soft);color:var(--good)} .dk-pill.none{background:var(--soft);color:var(--muted)}
+.dk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dk-chip{font-size:var(--t-caption);font-weight:700;padding:5px 12px;border-radius:var(--r-pill);background:var(--primary-soft);color:var(--primary-ink);border:0;font-family:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.dk-chip:hover{background:color-mix(in srgb,var(--primary) 18%,transparent);transform:translateY(-1px)}
+.dk-empty{color:var(--muted);font-size:var(--t-label);padding:var(--s2) 0}
+.dk-err{padding:var(--s3) var(--s4);border-radius:var(--r-row);background:var(--bad-soft);color:var(--bad);font-size:var(--t-label);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 20%,transparent)}
+.dk-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s3)}
+.dk-link{display:flex;align-items:center;gap:var(--s3);padding:14px var(--s4);background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));border-radius:var(--r-row);box-shadow:var(--glass-shadow);border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .15s}
+.dk-link:hover{transform:translateY(-2px)}
+.dk-link svg{width:20px;height:20px;color:var(--primary-ink);flex:none}
+.dk-link b{display:block;font-size:var(--t-label);font-weight:600}
+.dk-link span{display:block;font-size:var(--t-caption);color:var(--muted)}
+.dk-goto{display:flex;flex-direction:column}
+.dk-goto-group{display:grid;grid-template-columns:130px 1fr;align-items:start;gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}
+.dk-goto-group:first-child{border-top:0;padding-top:0}
+.dk-goto-group h4{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dk-goto-grid{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){.dk-goto-group{grid-template-columns:1fr;gap:6px}.dk-goto-group h4{margin:0}}
+.dk-goto-item{display:inline-flex;max-width:100%;align-items:center;gap:8px;min-width:0;padding:7px 12px 7px 8px;background:var(--glass-strong);border:0;border-radius:12px;box-shadow:0 0 0 1px var(--line);font:inherit;font-size:13px;font-weight:600;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s,transform .15s}
+.dk-goto-item:hover{background:var(--primary-soft);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 30%,transparent);transform:translateY(-1px)}
+.dk-goto-item svg{width:15px;height:15px;color:var(--primary-ink);flex:none}
+.dk-goto-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-skeleton{opacity:.55}
+
+/* ---------- the existing modules, drawn in the DK palette ----------
+   The modules are written with Tailwind in the default Genus palette. Inside .dk-skin those utilities
+   resolve to DK tokens, so the same component reads as DK in light and dark without a second copy. */
+html.dk-ui .dk-skin{font-family:var(--body);color:var(--ink)}
+html.dk-ui .dk-skin .font-sans{font-family:var(--body)}
+html.dk-ui .dk-skin .font-brand{font-family:var(--display)}
+html.dk-ui .dk-skin .font-mono{font-family:var(--body);font-variant-numeric:tabular-nums}
+/* text */
+html.dk-ui .dk-skin .text-\[\#0d2a44\],html.dk-ui .dk-skin .text-\[\#0f2e4a\],html.dk-ui .dk-skin .text-\[\#2d4053\],
+html.dk-ui .dk-skin .text-\[\#0b3558\],html.dk-ui .dk-skin .text-slate-950,html.dk-ui .dk-skin .text-slate-900,
+html.dk-ui .dk-skin .text-slate-800,html.dk-ui .dk-skin .text-slate-700,html.dk-ui .dk-skin .text-gray-900,html.dk-ui .dk-skin .text-gray-800{color:var(--ink)}
+html.dk-ui .dk-skin .text-slate-600,html.dk-ui .dk-skin .text-slate-500,html.dk-ui .dk-skin .text-slate-400,html.dk-ui .dk-skin .text-\[\#5c6e80\],
+html.dk-ui .dk-skin .text-gray-600,html.dk-ui .dk-skin .text-gray-500,html.dk-ui .dk-skin .text-gray-400{color:var(--muted)}
+html.dk-ui .dk-skin .text-\[\#f26522\],html.dk-ui .dk-skin .text-orange-600,html.dk-ui .dk-skin .text-orange-500{color:var(--accent-ink)}
+html.dk-ui .dk-skin .text-\[\#195584\],html.dk-ui .dk-skin .text-\[\#026bb3\]{color:var(--primary-ink)}
+html.dk-ui .dk-skin .hover\:text-\[\#f26522\]:hover{color:var(--accent-ink)}
+html.dk-ui .dk-skin .hover\:text-\[\#0d2a44\]:hover,html.dk-ui .dk-skin .hover\:text-\[\#0b3558\]:hover,html.dk-ui .dk-skin .hover\:text-slate-600:hover,html.dk-ui .dk-skin .hover\:text-slate-700:hover{color:var(--ink)}
+/* surfaces: white panels become glass; card-shaped ones also blur what is behind them */
+html.dk-ui .dk-skin .bg-white{background-color:var(--glass-strong)}
+html.dk-ui .dk-skin .bg-white.rounded-xl,html.dk-ui .dk-skin .bg-white.rounded-2xl{background-color:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%)}
+html.dk-ui .dk-skin .bg-white.shadow-xl,html.dk-ui .dk-skin .bg-white.shadow-2xl,html.dk-ui .dk-skin .bg-white.shadow-lg{background-color:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+html.dk-ui .dk-skin .bg-slate-50,html.dk-ui .dk-skin .bg-\[\#f8fafd\],html.dk-ui .dk-skin .bg-\[\#fbfcfd\],html.dk-ui .dk-skin .bg-gray-50{background-color:var(--panel2)}
+html.dk-ui .dk-skin .bg-slate-50\/50{background-color:color-mix(in srgb,var(--panel2) 60%,transparent)}
+html.dk-ui .dk-skin .bg-slate-100,html.dk-ui .dk-skin .bg-gray-100{background-color:var(--soft)}
+html.dk-ui .dk-skin .bg-slate-200{background-color:var(--line)}
+html.dk-ui .dk-skin .hover\:bg-slate-50:hover,html.dk-ui .dk-skin .hover\:bg-gray-50:hover{background-color:var(--primary-soft)}
+html.dk-ui .dk-skin .hover\:bg-slate-100:hover,html.dk-ui .dk-skin .hover\:bg-slate-200:hover{background-color:var(--soft)}
+/* the navy blocks of the Genus palette become the brand gradient */
+html.dk-ui .dk-skin .bg-\[\#0d2a44\],html.dk-ui .dk-skin .bg-\[\#0b3558\],html.dk-ui .dk-skin .bg-\[\#07243c\],html.dk-ui .dk-skin .bg-\[\#051726\],
+html.dk-ui .dk-skin .bg-\[\#061e32\],html.dk-ui .dk-skin .bg-\[\#082742\],html.dk-ui .dk-skin .bg-\[\#0e4470\],html.dk-ui .dk-skin .bg-\[\#195584\],
+html.dk-ui .dk-skin .bg-slate-900,html.dk-ui .dk-skin .bg-slate-800{background-color:var(--fill-strong);background-image:var(--grad-brand)}
+html.dk-ui .dk-skin .hover\:bg-\[\#0d2a44\]:hover,html.dk-ui .dk-skin .hover\:bg-\[\#195584\]:hover,html.dk-ui .dk-skin .hover\:bg-\[\#155386\]:hover,
+html.dk-ui .dk-skin .hover\:bg-\[\#0c3355\]:hover,html.dk-ui .dk-skin .hover\:bg-slate-800:hover{background-color:var(--fill-strong-2);background-image:var(--grad-primary)}
+html.dk-ui .dk-skin .from-\[\#0d2a44\]{--tw-gradient-from:var(--fill-strong) var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+html.dk-ui .dk-skin .via-\[\#1d4f7a\]{--tw-gradient-stops:var(--tw-gradient-from),var(--fill-strong-2) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+html.dk-ui .dk-skin .to-\[\#f26522\]{--tw-gradient-to:var(--accent) var(--tw-gradient-to-position)}
+/* the accent: fills carry dark text so small labels stay readable on orange */
+html.dk-ui .dk-skin .bg-\[\#f26522\],html.dk-ui .dk-skin .bg-orange-500,html.dk-ui .dk-skin .bg-orange-600{background-color:var(--accent);background-image:var(--grad-accent);color:var(--on-accent)}
+html.dk-ui .dk-skin .bg-\[\#f26522\].text-white,html.dk-ui .dk-skin .bg-\[\#f26522\] .text-white,
+html.dk-ui .dk-skin .bg-orange-500.text-white,html.dk-ui .dk-skin .bg-orange-600.text-white{color:var(--on-accent)}
+html.dk-ui .dk-skin .hover\:bg-\[\#d9551a\]:hover,html.dk-ui .dk-skin .hover\:bg-\[\#d95314\]:hover,html.dk-ui .dk-skin .hover\:bg-orange-600:hover{background-color:color-mix(in srgb,var(--accent) 86%,#000);background-image:none}
+html.dk-ui .dk-skin .bg-orange-50,html.dk-ui .dk-skin .bg-orange-100{background-color:var(--accent-soft)}
+/* lines */
+html.dk-ui .dk-skin .border-slate-100,html.dk-ui .dk-skin .border-slate-200,html.dk-ui .dk-skin .border-\[\#d8e2ec\],html.dk-ui .dk-skin .border-gray-200{border-color:var(--line)}
+html.dk-ui .dk-skin .border-slate-300{border-color:var(--field-line)}
+html.dk-ui .dk-skin .divide-slate-100>:not([hidden])~:not([hidden]),html.dk-ui .dk-skin .divide-slate-200>:not([hidden])~:not([hidden]){border-color:var(--line)}
+html.dk-ui .dk-skin .border-\[\#f26522\],html.dk-ui .dk-skin .border-\[\#f26522\]\/50{border-color:var(--accent)}
+html.dk-ui .dk-skin .border-\[\#0d2a44\],html.dk-ui .dk-skin .border-\[\#0b3558\]{border-color:var(--primary)}
+html.dk-ui .dk-skin .ring-\[\#f26522\],html.dk-ui .dk-skin .ring-\[\#f26522\]\/50,html.dk-ui .dk-skin .ring-\[\#f26522\]\/60,
+html.dk-ui .dk-skin .focus\:ring-\[\#f26522\]\/50:focus{--tw-ring-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+html.dk-ui .dk-skin .ring-\[\#0d2a44\]\/20{--tw-ring-color:color-mix(in srgb,var(--ink) 20%,transparent)}
+/* shape: cards are glass with the DK radius; only sheets lift */
+html.dk-ui .dk-skin .rounded-xl{border-radius:var(--r-card)}
+html.dk-ui .dk-skin .rounded-2xl{border-radius:var(--r-sheet)}
+html.dk-ui .dk-skin .rounded-lg{border-radius:var(--r-control)}
+html.dk-ui .dk-skin .rounded-md{border-radius:var(--r-chip)}
+html.dk-ui .dk-skin .shadow-xs,html.dk-ui .dk-skin .shadow-sm,html.dk-ui .dk-skin .shadow{box-shadow:var(--glass-shadow)}
+html.dk-ui .dk-skin .shadow-xl,html.dk-ui .dk-skin .shadow-2xl,html.dk-ui .dk-skin .shadow-lg{box-shadow:var(--lift)}
+/* form fields follow the theme */
+html.dk-ui .dk-skin input:not([type=checkbox]):not([type=radio]):not([type=range]),html.dk-ui .dk-skin select,html.dk-ui .dk-skin textarea{background-color:var(--panel);color:var(--ink)}
+html.dk-ui .dk-skin input::placeholder,html.dk-ui .dk-skin textarea::placeholder{color:var(--muted)}
+html.dk-ui .dk-skin input[type=checkbox],html.dk-ui .dk-skin input[type=radio]{accent-color:var(--primary)}
+/* dark theme: Tailwind's pale status chips keep readable text */
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-emerald-50"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-green-50"]{background-color:var(--good-soft)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-rose-50"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-red-50"]{background-color:var(--bad-soft)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-amber-50"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-yellow-50"]{background-color:var(--warn-soft)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-sky-50"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-blue-50"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="bg-indigo-50"]{background-color:var(--info-soft)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-emerald-7"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-emerald-8"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-green-7"]{color:var(--good)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-rose-7"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-rose-8"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-red-7"]{color:var(--bad)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-amber-7"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-amber-8"]{color:var(--warn-ink)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-sky-7"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-blue-7"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="text-indigo-7"]{color:var(--info)}
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="border-emerald-2"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="border-rose-2"],
+html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="border-amber-2"],html.dk-ui[data-dk-theme="dark"] .dk-skin [class*="border-sky-2"]{border-color:var(--line)}
+/* THE page layout, set once for the whole application (DkShell .dk-frame): every page, DK or older, gets the
+   same gutter (--gut), the same space above and below, and the same width (--page-max), centred, lined up with
+   the floating top bar (.dk-topwrap uses the same width and gutter). A page's own outer padding, margin and
+   width are switched off so nothing is doubled or missing. */
+html.dk-ui .dk-frame{box-sizing:border-box;width:100%;max-width:var(--page-max);margin:0 auto;padding:var(--s4) var(--gut) var(--s7);min-width:0}
+html.dk-ui .dk-frame>:not(.fixed){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;max-width:none!important}
+html.dk-ui .dk-frame>:first-child:not(.fixed){margin-top:0!important;padding-top:0!important}
+html.dk-ui .dk-frame>.dk-page,html.dk-ui .dk-frame>.dkm-page{padding:0!important}
+
+/* ---------- tables: light grey heading row, Title Case, roomy rows, never wider than their card ---------- */
+html.dk-ui .dk-skin table thead th,html.dk-ui .dk-skin .app-table .p-datatable-thead>tr>th{background:var(--th-bg)!important;color:var(--th-ink)!important;
+  font-size:12.5px;font-weight:700;letter-spacing:0!important;text-transform:none!important;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+html.dk-ui .dk-skin table thead th:first-child{border-top-left-radius:12px}
+html.dk-ui .dk-skin table thead th:last-child{border-top-right-radius:12px}
+html.dk-ui .dk-skin table thead tr:not(:first-child) th{border-radius:0}
+html.dk-ui .dk-skin .app-table .p-datatable-thead>tr>th.p-sortable-column:hover,html.dk-ui .dk-skin .app-table .p-sortable-column.p-highlight{background:var(--th-bg-hover)!important;color:var(--ink)!important}
+html.dk-ui .dk-skin .app-table .p-sortable-column.p-highlight .p-sortable-column-icon{color:var(--accent)}
+html.dk-ui .dk-skin .app-table.p-datatable{font-size:13px;color:var(--ink)}
+html.dk-ui .dk-skin .app-table .p-datatable-wrapper{border-radius:12px;box-shadow:0 0 0 1px var(--line);max-width:100%}
+html.dk-ui .dk-skin .app-table .p-datatable-tbody>tr>td{padding:10px 12px;border-bottom:1px solid var(--line)}
+html.dk-ui .dk-skin .app-table .p-datatable-tbody>tr:last-child>td{border-bottom:0}
+html.dk-ui .dk-skin table tbody tr{transition:background .15s}
+html.dk-ui .dk-skin table tbody tr:hover,html.dk-ui .dk-skin .app-table .p-datatable-tbody>tr:hover{background:var(--row-hover)!important}
+html.dk-ui .dk-skin .app-table .p-datatable-tfoot>tr>td{background:var(--th-bg);color:var(--ink);border-top:1px solid var(--line)}
+html.dk-ui .dk-skin .app-table .p-paginator{background:transparent;border-top:0}
+html.dk-ui .dk-skin .overflow-x-auto{max-width:100%}
+
+/* ---------- nothing spills out of a card ---------- */
+html.dk-ui .dk-skin .rounded-xl,html.dk-ui .dk-skin .rounded-2xl{min-width:0;overflow-wrap:anywhere}
+html.dk-ui .dk-card,html.dk-ui .dkm-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+html.dk-ui .dk-skin .grid>*{min-width:0}
+html.dk-ui .dk-skin .rounded-3xl{border-radius:12px}
+
+/* ---------- premium touches ---------- */
+/* Each page arrives with a short rise (pages remount on every route change). */
+html.dk-ui .dk-frame>*{animation:dk-page .42s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes dk-page{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Cards lift a little on hover and gain a fine brand rim. */
+html.dk-ui .dk-card,html.dk-ui .dkm-card{transition:box-shadow .25s ease,transform .25s ease}
+html.dk-ui .dk-card:hover,html.dk-ui .dkm-card:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 var(--glass-edge),0 18px 40px -22px rgba(0,45,110,.45)}
+@media (prefers-reduced-motion:reduce){html.dk-ui .dk-frame>*{animation:none}}
+/* Fold / unfold handle: a round button on the side panel's edge, halfway down. */
+/* Sits on the line under the logo: the brand header is --brand-h tall (104px) from the top of the screen. */
+.dk-fold{position:fixed;top:103.5px;left:var(--side);z-index:32;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  transform:translate(-50%,-50%);color:var(--primary);background:#fff;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 16%,transparent),0 6px 16px -4px rgba(0,40,100,.45);
+  transition:left .25s ease,transform .2s ease,background .2s,color .2s,box-shadow .2s}
+.dk-fold svg{width:16px;height:16px;stroke-width:2.6}
+.dk-fold:hover{background:var(--grad-accent);color:#fff;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 5px rgba(247,124,30,.22),0 8px 20px -4px rgba(247,124,30,.6)}
+html.dk-ui[data-dk-theme="dark"] .dk-fold{background:#1b2a44;color:#cfe0ff}
+html.dk-rail .dk-logo-plate{display:none}
+/* ---------- KPI cards, premium layer (overrides the base card above) ----------
+   Resting: glass with a status-coloured corner glow, two faint rings in the corner, a gradient hairline rim,
+   a short status bar at the foot and a number with a soft tone sheen.
+   Hover: lifts, the rim lights up, the foot bar runs the full width, the dot pulses and a spotlight follows the pointer. */
+@property --kbar{syntax:'<percentage>';inherits:false;initial-value:30%}
+.dk-kpi,.dkm-kpi{--kbar:30%;padding:18px 18px 20px;
+  background:
+    radial-gradient(circle at 100% 100%,transparent 0 44px,color-mix(in srgb,var(--tone) 13%,transparent) 45px 46px,transparent 47px 64px,color-mix(in srgb,var(--tone) 8%,transparent) 65px 66px,transparent 67px),
+    radial-gradient(190px 140px at 100% 0%,color-mix(in srgb,var(--tone) 24%,transparent),transparent 70%),
+    linear-gradient(90deg,var(--tone),color-mix(in srgb,var(--tone) 20%,transparent)) 0 100% / var(--kbar) 3px no-repeat,
+    linear-gradient(160deg,color-mix(in srgb,var(--panel) 60%,transparent),transparent 55%),
+    var(--glass);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,--kbar .55s cubic-bezier(.2,.8,.2,1)}
+.dk-kpi::before,.dkm-kpi::before{inset:0;height:auto;padding:1.5px;border-radius:inherit;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,var(--tone),transparent 38%,transparent 62%,color-mix(in srgb,var(--accent) 75%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.4;transition:opacity .3s ease}
+.dk-kpi:hover,.dkm-kpi:hover{--kbar:100%;transform:translateY(-5px)}
+.dk-kpi:hover::before,.dkm-kpi:hover::before{opacity:1}
+.dk-kpi .v,.dkm-kpi .v{background:linear-gradient(120deg,var(--ink) 35%,color-mix(in srgb,var(--tone) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  font-size:clamp(20px,16cqi,32px);margin-top:10px;padding-bottom:2px}
+.dk-kpi .l::before,.dkm-kpi .l::before{transition:box-shadow .3s ease}
+.dk-kpi:hover .l::before,.dkm-kpi:hover .l::before{animation:dk-dot 1.4s ease-out infinite}
+@keyframes dk-dot{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tone) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.dk-kpi:hover .l,.dkm-kpi:hover .l{color:var(--ink)}
+.dk-kpi .d,.dkm-kpi .d{margin-top:2px}
+html.dk-ui[data-dk-theme="dark"] .dk-kpi .v,html.dk-ui[data-dk-theme="dark"] .dkm-kpi .v{background:linear-gradient(120deg,#fff 35%,color-mix(in srgb,var(--tone) 65%,#fff));-webkit-background-clip:text;background-clip:text}
+@media (prefers-reduced-motion:reduce){.dk-kpi,.dkm-kpi{transition:none}.dk-kpi:hover .l::before,.dkm-kpi:hover .l::before{animation:none}}
+@media (max-width:1023px){.dk-fold{display:none}}
+/* KPI cards: 12px padding and 12px corners. The label row gets 5px of breathing room (padding offset by a
+   negative margin, so the layout does not move) so the status dot and its halo are never clipped. */
+.dk-kpi,.dkm-kpi{padding:12px 12px 14px;border-radius:12px}
+.dk-kpi .l,.dkm-kpi .l{padding:5px 0 5px 5px;margin:-5px 0 -5px -5px;gap:8px}
+.dk-kpi .l::before,.dkm-kpi .l::before{width:8px;height:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 22%,transparent)}
+.dk-kpi .v,.dkm-kpi .v{margin-top:8px}
+.dk-kpi .ico,.dkm-kpi .ico{top:10px;right:10px}
+.dk-kpi.has-ico .l,.dkm-kpi.has-ico .l{padding-right:42px}
+/* Today (and every .dk-strip): at most six cards in a row; fewer, wider ones on smaller screens. */
+.dk-strip{grid-template-columns:repeat(auto-fit,minmax(max(160px,calc((100% - 5 * 14px) / 6)),1fr))}
+@media (max-width:600px){.dk-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Buttons: the shell's own (.dk-btn) and the older modules' hand-made ones lift and glow on hover. */
+.dk-btn{position:relative;overflow:hidden;isolation:isolate}
+.dk-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px -10px rgba(0,45,110,.45)}
+.dk-btn:active{transform:translateY(0) scale(.98)}
+.dk-btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-120%);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%)}
+.dk-btn:hover::after{transform:translateX(120%);transition:transform .6s ease}
+html.dk-ui .dk-skin button:is([class*="bg-[#f26522]"],[class*="bg-orange-"],[class*="bg-[#0b3558]"],[class*="bg-[#0d2a44]"],[class*="bg-[#195584]"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):not(:disabled):not(.app-btn){transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s}
+html.dk-ui .dk-skin button:is([class*="bg-[#f26522]"],[class*="bg-orange-"],[class*="bg-[#0b3558]"],[class*="bg-[#0d2a44]"],[class*="bg-[#195584]"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):not(:disabled):not(.app-btn):hover{transform:translateY(-2px);box-shadow:0 10px 20px -10px rgba(0,45,110,.55);filter:brightness(1.05)}
+html.dk-ui .dk-skin button.border:is([class*="bg-white"],[class*="border-slate"]):not(:disabled):not(.app-btn):not([role="tab"]):hover{border-color:var(--primary);color:var(--primary-ink);box-shadow:0 6px 14px -8px rgba(0,45,110,.45)}
+html.dk-ui .app-btn-secondary:not(:disabled):hover{border-color:var(--primary);color:var(--primary-ink)}
+@media (prefers-reduced-motion:reduce){.dk-btn:hover,html.dk-ui .dk-skin button:hover{transform:none!important}.dk-btn::after{display:none}}
+html.dk-ui .dk-skin .app-btn:not(:disabled):hover{box-shadow:0 10px 20px -10px rgba(0,45,110,.5),0 0 0 1px color-mix(in srgb,var(--primary) 18%,transparent)}
+html.dk-ui .dk-skin .app-btn-primary:not(:disabled):hover{box-shadow:0 12px 24px -10px rgba(247,124,30,.8)}
+html.dk-ui .dk-skin :is(.app-btn-navy,.app-btn-dark,.app-btn-lightNavy):not(:disabled):hover{box-shadow:0 12px 24px -10px rgba(0,81,172,.8)}
+html.dk-ui .dk-skin .app-btn-danger:not(:disabled):hover{box-shadow:0 12px 24px -10px rgba(225,29,72,.7)}
+html.dk-ui .dk-skin .app-btn-ghost:not(:disabled):hover{box-shadow:none}
+
+/* ---------- StatCard (components/ui/StatCard.jsx): the KPI card plus a % chip, a KPI-code chip and a filter state ---------- */
+.dk-kpi[data-tone="teal"],.dkm-kpi[data-tone="teal"]{--tone:var(--teal)}
+.dk-kpi[data-tone="violet"],.dkm-kpi[data-tone="violet"]{--tone:var(--violet)}
+.dk-kpi[data-tone="primary"],.dkm-kpi[data-tone="primary"]{--tone:var(--primary)}
+.stat-card{width:100%;min-height:104px}
+button.stat-card{cursor:pointer}
+.stat-vrow{display:flex;align-items:baseline;gap:8px;min-width:0}
+.stat-vrow .v{flex:0 1 auto}
+.stat-pct{flex:none;font-size:12px;font-weight:800;padding:3px 8px;border-radius:12px;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--tone) 14%,transparent);color:color-mix(in srgb,var(--tone) 80%,var(--ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 22%,transparent)}
+.stat-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;min-width:0}
+.stat-code{font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:12px;background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+.stat-sub{font-size:var(--t-caption);color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.stat-card.is-on{box-shadow:inset 0 0 0 2px var(--tone),0 14px 30px -18px color-mix(in srgb,var(--tone) 85%,transparent)}
+.stat-card.is-on::before{opacity:1}
+.stat-card.is-on .l{color:var(--ink)}
+/* Cards in a row: auto-fitting, never narrower than 180px, wrap on small screens. */
+.stat-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.stat-grid>:nth-child(2){animation-delay:.05s}.stat-grid>:nth-child(3){animation-delay:.1s}.stat-grid>:nth-child(4){animation-delay:.15s}.stat-grid>:nth-child(5){animation-delay:.2s}.stat-grid>:nth-child(n+6){animation-delay:.25s}
+@media (max-width:600px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card .ico{display:none}.stat-card.has-ico .l{padding-right:0}}
+
+/* Facts card (Location Master: tender, discom, zone) in the same family as the stat cards. */
+.fact-card{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:12px 14px;border-radius:12px;
+  background:radial-gradient(160px 120px at 100% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--glass);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-shadow)}
+.fact-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:13px}
+.fact-card dt{color:var(--muted);font-weight:600}
+.fact-card dd{margin:0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+
+/* ---------- Employee Master: Active by Designation ---------- */
+.desig-card{padding:14px 16px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-shadow)}
+.desig-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.desig-head h3{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.desig-head h3 .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--grad-primary);color:#fff;box-shadow:0 6px 14px -6px rgba(0,81,172,.7)}
+.desig-head h3 .ic svg{width:16px;height:16px}
+.desig-head small{font-size:12px;color:var(--muted)}
+.desig-clear{border:0;background:var(--soft);color:var(--primary-ink);font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;cursor:pointer}
+.desig-clear:hover{background:var(--primary-soft)}
+.desig-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.desig-item{--c:var(--primary);position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px 11px 10px;border:0;border-radius:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+  background:var(--glass-strong);box-shadow:inset 0 0 0 1px var(--line);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+.desig-item:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent),0 10px 20px -12px color-mix(in srgb,var(--c) 70%,transparent)}
+.desig-item[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 10%,var(--glass-strong));box-shadow:inset 0 0 0 2px var(--c),0 10px 22px -12px color-mix(in srgb,var(--c) 80%,transparent)}
+.desig-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.desig-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:700}
+.desig-name i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
+.desig-name span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desig-n{flex:none;font-family:var(--display);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.desig-bar{height:5px;border-radius:12px;background:var(--soft);overflow:hidden}
+.desig-bar b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.desig-pct{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}

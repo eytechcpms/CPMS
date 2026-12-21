@@ -1,0 +1,21 @@
+﻿/* Scorecards: the seats list on the left, the open card (laid out as My card) on the right */
+.sx-tools{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.sx-sum{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:flex-end;font-size:var(--t-label);margin-bottom:var(--s3)}
+.sx-band{border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:var(--t-caption);font-weight:600;cursor:pointer;background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.sx-band.green{background:#e6f6ec;color:#15803d}.sx-band.amber{background:#fdecc8;color:#b45309}.sx-band.red{background:#fde2e2;color:#b91c1c}
+.sx-band.on{box-shadow:0 0 0 2px currentColor}
+.sx{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:var(--s4);align-items:start}
+@media (max-width:900px){.sx{grid-template-columns:minmax(0,1fr)}}
+.sx-card{min-width:0}
+.sx-list{display:grid;gap:var(--s2);max-height:78vh;overflow:auto;position:sticky;top:var(--s3)}
+.sx-find{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:inherit}
+.sx-act{display:flex;gap:var(--s3)}
+.sx-act button{border:0;background:none;color:var(--muted);font:inherit;font-size:var(--t-caption);cursor:pointer;padding:0}
+.sx-gh{padding:var(--s2) 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.sx-gh small{color:var(--muted);font-size:var(--t-caption)}
+.sx-p{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);width:100%;text-align:left;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);padding:8px;font:inherit;cursor:pointer}
+.sx-p:hover{background:var(--glass)}
+.sx-p.on{border-color:var(--line);background:var(--glass);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sx-p .nm{display:grid;min-width:0}.sx-p .nm small{color:var(--muted);font-size:var(--t-caption);overflow-wrap:anywhere}
+.sx-p .rt{display:grid;justify-items:end;gap:2px;font-variant-numeric:tabular-nums}
+.sx-p .rt b{font-size:18px}

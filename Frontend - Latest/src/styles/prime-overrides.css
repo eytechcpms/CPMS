@@ -1,0 +1,170 @@
+/* House look for PrimeReact. Loaded into the app-prime layer (see index.css): above the theme, below Tailwind classes. */
+
+.p-component { font-family: inherit; }
+
+/* ---------- Searchable drop-down (ui/Select.jsx) ---------- */
+.app-select.p-dropdown {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: 0.875rem;
+  color: #1e293b;
+  box-shadow: none;
+  transition: box-shadow .15s, border-color .15s;
+}
+.app-select.p-dropdown:not(.p-disabled):hover { border-color: #94a3b8; }
+.app-select.p-dropdown:not(.p-disabled).p-focus { border-color: transparent; box-shadow: 0 0 0 2px rgba(242, 101, 34, .5); }
+.app-select.p-dropdown.p-disabled { background: #f1f5f9; opacity: 1; color: #64748b; }
+.app-select .p-dropdown-label {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-select .p-dropdown-label.p-placeholder { color: inherit; }
+.app-select .p-dropdown-trigger { width: 1.5rem; color: #64748b; background: transparent; }
+.app-select .p-dropdown-trigger svg { width: 0.75rem; height: 0.75rem; }
+
+.app-select-panel.p-dropdown-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px -5px rgba(15, 46, 74, .18);
+  font-size: 0.8125rem;
+  min-width: 12rem;
+}
+.app-select-panel .p-dropdown-header { padding: 0.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.app-select-panel .p-dropdown-filter { padding: 0.4rem 1.9rem 0.4rem 0.6rem; font-size: 0.8125rem; border-radius: 0.375rem; border-color: #cbd5e1; }
+.app-select-panel .p-dropdown-filter:focus { border-color: #f26522; box-shadow: 0 0 0 2px rgba(242, 101, 34, .25); }
+.app-select-panel .p-dropdown-items { padding: 0.25rem 0; }
+.app-select-panel .p-dropdown-items .p-dropdown-item { padding: 0.45rem 0.75rem; color: #1e293b; }
+.app-select-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled).p-focus { background: #f1f5f9; color: #0d2a44; }
+.app-select-panel .p-dropdown-items .p-dropdown-item.p-highlight { background: #fff1e8; color: #c2410c; font-weight: 600; }
+.app-select-panel .p-dropdown-items .p-dropdown-item.p-highlight.p-focus { background: #ffe4d1; }
+.app-select-panel .p-dropdown-items .p-dropdown-item-group { padding: 0.45rem 0.75rem 0.2rem; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; background: transparent; }
+.app-select-panel .p-dropdown-empty-message { padding: 0.5rem 0.75rem; color: #64748b; }
+
+/* ---------- Tables (ui/DataTable.jsx, ui/sortable.jsx) ---------- */
+.app-table.p-datatable { font-size: 0.75rem; color: #1e293b; }
+.app-table .p-datatable-wrapper { overflow-x: auto; }
+.app-table .p-datatable-table { width: 100%; }
+.app-table .p-datatable-thead > tr > th {
+  background: #eef2f7;
+  color: #34445b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+.app-table .p-datatable-tbody > tr { background: transparent; color: inherit; }
+.app-table .p-datatable-tbody > tr > td { padding: 0.4rem 0.5rem; border: 0; border-bottom: 1px solid #f1f5f9; }
+/* Column widths follow their content. Cards set overflow-wrap:anywhere (dk.css), which lets a table squeeze a
+   column to one character and break numbers mid-digit ("3,40,00 / 0"): tables wrap only at spaces, break a word
+   only if it alone is wider than the column, and never break numbers, badges or dates. */
+.app-table, table { overflow-wrap: normal; word-break: normal; }
+.app-table .p-datatable-tbody > tr > td { overflow-wrap: break-word; min-width: 4.5rem; }
+.app-table td.text-right, .app-table td.tabular-nums, .app-table td .tabular-nums,
+.app-table td.whitespace-nowrap, .app-table td [class*="rounded-full"] { white-space: nowrap; }
+table th, table td.text-right, table td.tabular-nums { white-space: nowrap; }
+.app-table .p-datatable-tbody > tr:hover { background: #f8fafc; }
+.app-table .p-datatable-tbody > tr.p-datatable-emptymessage > td { padding: 1rem; text-align: center; color: #64748b; }
+.app-table .p-datatable-tfoot > tr > td { background: #f8fafc; font-weight: 700; padding: 0.4rem 0.5rem; border: 0; border-top: 1px solid #e2e8f0; }
+
+.app-table .p-sortable-column { cursor: pointer; user-select: none; }
+.app-table .p-sortable-column:not(.p-highlight):hover { background: #f1f5f9; color: #0d2a44; }
+.app-table .p-sortable-column.p-highlight { background: #f1f5f9; color: #0d2a44; }
+.app-table .p-sortable-column.p-highlight:hover { background: #e2e8f0; color: #0d2a44; }
+.app-table .p-sortable-column:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(242, 101, 34, .5); }
+.app-table .p-sortable-column .p-sortable-column-icon { width: 0.7rem; height: 0.7rem; margin-left: 0.3rem; color: #94a3b8; }
+.app-table .p-sortable-column.p-highlight .p-sortable-column-icon { color: #f26522; }
+.app-table .p-sortable-column-badge { display: none; }
+.app-table .p-column-header-content { display: inline-flex; align-items: center; }
+
+.app-table .p-paginator {
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+  font-size: 0.75rem;
+}
+.app-table .p-paginator .p-paginator-current { margin-right: auto; color: #64748b; height: auto; padding: 0; font-variant-numeric: tabular-nums; }
+.app-table .p-paginator .p-paginator-pages .p-paginator-page,
+.app-table .p-paginator .p-paginator-prev,
+.app-table .p-paginator .p-paginator-next {
+  min-width: 2rem;
+  height: 2rem;
+  margin: 0 0.125rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+}
+.app-table .p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover,
+.app-table .p-paginator .p-paginator-prev:not(.p-disabled):hover,
+.app-table .p-paginator .p-paginator-next:not(.p-disabled):hover { background: #f8fafc; border-color: #e2e8f0; color: #0d2a44; }
+.app-table .p-paginator .p-paginator-pages .p-paginator-page.p-highlight { background: #0d2a44; border-color: #0d2a44; color: #fff; }
+.app-table .p-paginator .p-paginator-page:focus-visible,
+.app-table .p-paginator .p-paginator-prev:focus-visible,
+.app-table .p-paginator .p-paginator-next:focus-visible { box-shadow: 0 0 0 2px rgba(242, 101, 34, .5); }
+
+/* ---------- Section tabs inside a page (role="tablist"): a segmented glass bar ----------
+   <div class="app-tabs-row"><div class="app-tabs" role="tablist">…<button class="app-tab" role="tab" aria-selected>…</div><div class="app-tabs-acts">buttons</div></div>
+   Uses the DK tokens when present, the brand colours otherwise. */
+.app-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-width: 0; }
+.app-tabs-row > .app-tabs { flex: 0 1 auto; }
+.app-tabs-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.app-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; min-width: 0; max-width: 100%; width: fit-content; overflow-x: auto; scrollbar-width: none;
+  border-radius: 12px; background: var(--glass, rgba(255,255,255,.7));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(160%); backdrop-filter: blur(var(--glass-blur, 16px)) saturate(160%);
+  box-shadow: var(--glass-shadow, 0 0 0 1px rgba(11,27,51,.08), 0 8px 24px -16px rgba(0,45,110,.3));
+}
+.app-tabs::-webkit-scrollbar { display: none; }
+.app-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap;
+  padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted, #5a6a82);
+  transition: background .18s, color .18s, box-shadow .2s, transform .15s;
+}
+.app-tab svg { width: 16px; height: 16px; flex: none; opacity: .85; }
+.app-tab:hover { background: var(--soft, rgba(0,81,172,.07)); color: var(--ink, #0b1b33); }
+.app-tab[aria-selected="true"] {
+  background: var(--grad-primary, linear-gradient(135deg,#0051ac,#1f7ae0)); color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(0,81,172,.8), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.app-tab[aria-selected="true"] svg { opacity: 1; }
+.app-tab:focus-visible { outline: 3px solid rgba(0,81,172,.35); outline-offset: 1px; }
+.app-tab-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; font-size: 11px; font-weight: 800; background: var(--soft, rgba(0,81,172,.08)); color: inherit; }
+.app-tab[aria-selected="true"] .app-tab-n { background: rgba(255,255,255,.22); }
+.app-tab-n.hot { background: var(--grad-accent, linear-gradient(135deg,#f77c1e,#ffa45c)); color: #1d1d1f; }
+@media (max-width: 600px) { .app-tabs-row > .app-tabs { width: 100%; } .app-tabs-acts { width: 100%; } }
+
+/* ---------- Buttons: hover lift, glow and a light sheen (ui/Button.jsx, kpilib Btn: class "app-btn app-btn-<kind>") ---------- */
+.app-btn { position: relative; overflow: hidden; isolation: isolate; transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .2s, border-color .2s, color .2s, filter .2s; }
+.app-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(0,45,110,.45), 0 0 0 1px rgba(0,81,172,.12); }
+.app-btn:not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: 0 4px 10px -6px rgba(0,45,110,.4); }
+.app-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); }
+.app-btn:not(:disabled):hover::after { transform: translateX(120%); transition: transform .6s ease; }
+.app-btn-primary:not(:disabled):hover { box-shadow: 0 12px 22px -10px rgba(247,124,30,.75); filter: saturate(1.08); }
+.app-btn-navy:not(:disabled):hover, .app-btn-dark:not(:disabled):hover, .app-btn-lightNavy:not(:disabled):hover { box-shadow: 0 12px 22px -10px rgba(0,81,172,.75); }
+.app-btn-danger:not(:disabled):hover { box-shadow: 0 12px 22px -10px rgba(225,29,72,.7); }
+.app-btn-success:not(:disabled):hover { box-shadow: 0 12px 22px -10px rgba(5,150,105,.7); }
+.app-btn-secondary:not(:disabled):hover { border-color: #0051ac; color: #0051ac; }
+.app-btn-ghost:not(:disabled):hover { box-shadow: none; transform: none; }
+.app-btn-ghost::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .app-btn, .app-btn::after { transition: none; } .app-btn:not(:disabled):hover { transform: none; } }

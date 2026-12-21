@@ -1,0 +1,172 @@
+/* DK's Today (Genus_dk public/cc: nudge.css, scoreboard.css, me.css, cc.css .ui-four / .pill /
+   .ui-status / .ui-empty), drawn in the glass theme. Scoped to .dk-today so nothing else changes.
+   Uses the DK tokens of dk.css only. The content and order stay in step with Genus_dk. */
+.dk-today{display:flex;flex-direction:column;gap:var(--s4);min-width:0;width:100%}
+.dk-today *{box-sizing:border-box}
+
+/* parts */
+.dk-today .pill{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--t-caption);font-weight:700;padding:3px 10px;border-radius:var(--r-pill)}
+.dk-today .pill.green{background:var(--good-soft);color:var(--good)}
+.dk-today .pill.sample{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.dk-today .ui-status{display:inline-flex;align-items:center;gap:7px;font-size:var(--t-label);font-weight:600;color:var(--ink);white-space:nowrap}
+.dk-today .ui-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--none);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--none) 22%,transparent)}
+.dk-today .ui-status.good::before{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.dk-today .ui-status.warn::before{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.dk-today .ui-status.bad::before{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.dk-today .ui-empty{padding:var(--s5);border-radius:var(--r-row);background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));box-shadow:var(--glass-shadow);color:var(--muted);font-size:var(--t-label)}
+.dk-today .ui-empty b{display:block;color:var(--ink);font-weight:700;margin-bottom:var(--s1)}
+.dk-today .me-note{margin:0;font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dk-today .me-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:0}
+.dk-today .me-h h2{font-family:var(--display);font-size:var(--t-heading);font-weight:700;letter-spacing:-.02em;margin:0}
+
+/* headline: the brand gradient with two soft glows */
+.dk-today .me-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--grad-brand);color:#fff;border-radius:12px;padding:28px 30px;display:flex;flex-direction:column;gap:var(--s2);min-width:0;
+  box-shadow:0 28px 56px -26px rgba(0,61,140,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+.dk-today .me-hero::before{content:"";position:absolute;width:420px;height:420px;right:-120px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(247,124,30,.55),transparent 65%);z-index:-1;pointer-events:none}
+.dk-today .me-hero::after{content:"";position:absolute;width:320px;height:320px;left:-110px;bottom:-200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);z-index:-1;pointer-events:none}
+.dk-today .me-hero-k{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
+.dk-today .me-hero-v{font-family:var(--display);font-size:clamp(44px,15vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dk-today .me-hero-v small{font-family:var(--body);font-size:var(--t-body);font-weight:500;letter-spacing:0;color:rgba(255,255,255,.78);margin-left:var(--s2)}
+.dk-today .me-hero-s{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:var(--t-label);font-weight:700;padding:5px 12px;border-radius:var(--r-pill);background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow-wrap:anywhere}
+.dk-today .me-hero-d{font-size:var(--t-label);color:rgba(255,255,255,.78);overflow-wrap:anywhere}
+.dk-today .me-hero .pill{background:rgba(255,255,255,.18);color:#fff}
+.dk-today .me-bar{display:block;height:8px;border-radius:var(--r-pill);background:var(--soft);overflow:hidden}
+.dk-today .me-bar i{display:block;height:100%;border-radius:var(--r-pill);background:var(--grad-primary);transition:width .4s ease}
+.dk-today .me-bar.good i{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 70%,#fff),var(--good))}
+
+/* period buttons */
+.dk-today .me-seg{display:flex;padding:4px;gap:3px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));box-shadow:var(--glass-shadow)}
+.dk-today .me-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:12px;cursor:pointer;font:inherit;font-size:var(--t-label);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s}
+.dk-today .me-seg button:hover{color:var(--ink);background:var(--soft)}
+.dk-today .me-seg button[aria-pressed="true"]{background:var(--grad-primary);color:#fff;box-shadow:0 8px 18px -8px rgba(0,81,172,.8)}
+
+/* figure cards: Plan, Actual, Current rate, Ask rate; and the facts (Streak, Best ever, Closed today).
+   Each is a status card in its own colour, like the KPI cards in dk.css. */
+.dk-today .ui-four-i,.dk-today .me-fact{--tone:var(--primary);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:3px;min-width:0;margin:0;padding:15px 18px;border:0;border-radius:var(--r-card);
+  background:radial-gradient(140px 110px at 100% 0%,color-mix(in srgb,var(--tone) 20%,transparent),transparent 72%),var(--glass);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-shadow);color:inherit;font:inherit;text-align:left}
+.dk-today .ui-four-i::before,.dk-today .me-fact::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--tone),color-mix(in srgb,var(--tone) 0%,transparent) 85%)}
+.dk-today .ui-four-i[data-figure="plan"]{--tone:var(--primary)}
+.dk-today .ui-four-i[data-figure="actual"]{--tone:var(--accent)}
+.dk-today .ui-four-i[data-figure="current"]{--tone:var(--teal)}
+.dk-today .ui-four-i[data-figure="ask"]{--tone:var(--violet)}
+.dk-today .me-fact[data-tone="accent"]{--tone:var(--accent)}
+.dk-today .me-fact[data-tone="warn"]{--tone:var(--warn)}
+.dk-today .me-fact[data-tone="good"]{--tone:var(--good)}
+
+/* facts */
+.dk-today .me-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dk-today .me-fact-l{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.dk-today .me-fact-l svg{width:15px;height:15px;color:var(--tone);flex:none}
+.dk-today .me-fact-v{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:4px}
+.dk-today .me-fact-d{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:520px){.dk-today .me-facts{grid-template-columns:minmax(0,1fr)}}
+
+/* lists */
+.dk-today .me-list{background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);border-radius:var(--r-card);box-shadow:var(--glass-shadow);overflow:hidden;display:flex;flex-direction:column}
+.dk-today .me-row{display:flex;align-items:center;gap:var(--s3);padding:14px var(--s4);border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none;min-width:0;width:100%;transition:background .15s}
+.dk-today .me-row:first-child{border-top:0}
+.dk-today button.me-row{cursor:pointer}
+.dk-today button.me-row:hover{background:var(--primary-soft)}
+.dk-today button.me-row:hover .me-row-c{color:var(--primary-ink);transform:translateX(2px)}
+.dk-today .me-row-m{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dk-today .me-row-t{font-weight:600;overflow-wrap:anywhere}
+.dk-today .me-row-s{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+.dk-today .me-row-v{flex:none;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;max-width:45%;overflow-wrap:anywhere;font-size:13px;padding:3px 10px;border-radius:var(--r-pill);background:var(--soft)}
+.dk-today .me-row-c{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s,color .15s}
+.dk-today .me-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dk-today .me-dot.good{background:var(--good);box-shadow:0 0 0 4px var(--good-soft)}
+.dk-today .me-dot.warn{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.dk-today .me-dot.bad{background:var(--bad);box-shadow:0 0 0 4px var(--bad-soft)}
+.dk-today .me-dot.none{background:var(--none)}
+.dk-today .me-more{background:var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);border-radius:var(--r-card);box-shadow:var(--glass-shadow);overflow:hidden}
+.dk-today .me-more>button{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;padding:14px var(--s4);border:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.dk-today .me-more>button:hover{background:var(--panel2)}
+.dk-today .me-more>button svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.dk-today .me-more>button[aria-expanded="true"] svg{transform:rotate(90deg)}
+.dk-today .me-more-b{padding:0 var(--s4) var(--s4);display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.dk-today .me-more-b .me-list{box-shadow:none;border-radius:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dk-today .me-more-b .me-row{padding-left:0;padding-right:0}
+
+/* four figures */
+.dk-today .ui-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.dk-today .ui-four{grid-template-columns:repeat(4,minmax(0,1fr))}.dk-today .ui-four.ui-two{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-today .ui-four.ui-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.dk-today .ui-four.ui-five{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:1099px){.dk-today .ui-four.ui-five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.dk-today .ui-four.ui-three{grid-template-columns:minmax(0,1fr)}}
+.dk-today .ui-four-l{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.dk-today .ui-four-l::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 18%,transparent)}
+.dk-today .ui-four-v{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:4px}
+.dk-today .ui-four-d{font-size:var(--t-caption);color:var(--muted);overflow-wrap:anywhere}
+
+/* scoreboard */
+.dk-today .sb,.dk-today .sb-body,.dk-today .sb-close{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.dk-today .sb-body{gap:14px}
+.dk-today .sb-hero{flex-direction:row;align-items:center;gap:28px}
+.dk-today .sb-hero-t{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto}
+.dk-today .sb-hero .me-hero-v{font-size:clamp(38px,11vw,60px)}
+.dk-today .sb-ring-w{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:124px}
+.dk-today .sb-ring{width:116px;height:116px;display:block;overflow:visible}
+.dk-today .sb-ring-b{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.18);stroke-width:8}
+.dk-today .sb-ring-a{fill:none;stroke:#ff9a4a;stroke-width:8;stroke-linecap:round;transition:stroke-dasharray .6s ease;filter:drop-shadow(0 0 6px rgba(247,124,30,.85))}
+.dk-today .sb-ring.met .sb-ring-a{stroke:#4ade80;filter:drop-shadow(0 0 6px rgba(74,222,128,.8))}
+.dk-today .sb-ring-t{fill:#fff;font-family:var(--display);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.dk-today .sb-ring-c{font-size:var(--t-caption);font-weight:600;color:rgba(255,255,255,.78);text-align:center;overflow-wrap:anywhere}
+.dk-today .sb-marks{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.dk-today .sb-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);min-width:0}
+.dk-today .sb-top>.me-seg{flex:1 1 280px;min-width:0;max-width:520px}
+.dk-today .sb-asof{display:inline-flex;align-items:center;gap:7px;font-size:var(--t-caption);font-weight:700;color:var(--primary-ink);padding:7px 12px;border-radius:var(--r-pill);background:var(--primary-soft)}
+.dk-today .sb-asof::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22);animation:dk-live 2s ease-in-out infinite}
+@keyframes dk-live{50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.dk-today .sb-asof::before{animation:none}}
+.dk-today .sb-fold{display:inline-flex;align-items:center;gap:var(--s2);border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+.dk-today .sb-fold svg{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.dk-today .sb-fold[aria-expanded="true"] svg{transform:rotate(90deg)}
+@media (max-width:480px){.dk-today .me-hero{padding:22px}.dk-today .sb-hero{flex-direction:column;align-items:flex-start;gap:16px}.dk-today .sb-ring-w{flex-direction:row;width:auto;gap:var(--s3)}.dk-today .sb-ring{width:88px;height:88px}}
+
+/* Next for you: a highlighted call to action */
+.dk-today .ng{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.dk-today .ng-h{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.dk-today .ng-lead{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);min-width:0;width:100%;padding:20px 22px 20px 26px;border:0;border-radius:var(--r-card);
+  background:radial-gradient(260px 160px at 100% 0%,var(--accent-soft),transparent 70%),var(--glass);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);backdrop-filter:blur(var(--glass-blur)) saturate(160%);
+  box-shadow:var(--glass-shadow);color:inherit;font:inherit;text-align:left;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.dk-today .ng-lead::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--accent),var(--primary))}
+.dk-today button.ng-lead{cursor:pointer}
+.dk-today button.ng-lead:hover{transform:translateY(-2px);box-shadow:var(--glass-shadow),0 20px 36px -18px rgba(247,124,30,.55)}
+.dk-today .ng-k{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);font-size:var(--t-label)}
+.dk-today .ng-t{font-family:var(--display);font-size:var(--t-heading);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.dk-today .ng-go{display:inline-flex;align-items:center;margin-top:4px;font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);background:var(--grad-accent);color:#1d1d1f;box-shadow:0 6px 14px -6px rgba(247,124,30,.8)}
+.dk-today .ng .me-more-b .me-list{box-shadow:none;border-radius:0;background:transparent}
+
+/* Filters on top: period + "As of" day */
+.dk-today .sb-filters{position:sticky;top:var(--dk-head-h,60px);z-index:19;padding:8px 0;background:var(--bg,#eef3fb);box-shadow:0 8px 10px -8px rgba(15,40,80,.18)}
+.dk-today .sb-date{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dk-today .sb-date label{font-size:var(--t-caption);font-weight:700;color:var(--muted)}
+.dk-today .sb-week{display:flex;align-items:center;gap:8px}
+.dk-today .sb-week label{font-size:var(--t-caption);font-weight:700;color:var(--muted)}
+.dk-today .sb-week select{font:inherit;font-size:var(--t-label);padding:7px 10px;border-radius:10px;border:1px solid var(--field-line,#dbe3ee);background:var(--panel,#fff);color:var(--ink);color-scheme:inherit}
+.dk-today .sb-date input{font:inherit;font-size:var(--t-label);padding:7px 10px;border-radius:10px;border:1px solid var(--field-line,#dbe3ee);background:var(--panel,#fff);color:var(--ink);color-scheme:inherit}
+html.dk-ui[data-dk-theme="dark"] .dk-today .sb-filters{box-shadow:0 8px 10px -8px rgba(0,0,0,.6)}
+html.dk-ui[data-dk-theme="dark"] .dk-today .me-seg button[aria-pressed="true"]{box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}
+html.dk-ui[data-dk-theme="dark"] .dk-today .me-hero{box-shadow:0 28px 56px -26px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+html.dk-ui[data-dk-theme="dark"] .dk-today .ui-four-i,html.dk-ui[data-dk-theme="dark"] .dk-today .me-fact{background:radial-gradient(140px 110px at 100% 0%,color-mix(in srgb,var(--tone) 28%,transparent),transparent 72%),var(--glass)}
+html.dk-ui[data-dk-theme="dark"] .dk-today .me-row-v{background:var(--soft);color:var(--ink)}
+html.dk-ui[data-dk-theme="dark"] .dk-today .sb-asof{color:var(--primary-ink)}
+/* Today's greeting in the page header: larger than the other pages' titles */
+.dk-title h1.dk-greeting{font-size:30px;letter-spacing:-.025em}
+@media (max-width:600px){.dk-title h1.dk-greeting{font-size:22px}}
+.dk-today .sb-date{row-gap:6px}
+.dk-today .sb-date-x{border:0;cursor:pointer;font:inherit;font-size:var(--t-caption);font-weight:700;color:var(--primary-ink);padding:7px 12px;border-radius:var(--r-pill);background:var(--primary-soft)}
+/* Blue panel in two columns: figures left, "Next for You" right */
+.dk-today .sb-hero-main{display:flex;align-items:center;gap:28px;min-width:0;flex:1 1 0}
+.dk-today .sb-hero.has-aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:28px}
+.dk-today .sb-hero-ng{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;min-width:0;text-align:left;padding:18px 20px;border:0;border-radius:12px;color:#fff;font:inherit;
+  background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.20)}
+.dk-today button.sb-hero-ng{cursor:pointer;transition:background .15s}
+.dk-today button.sb-hero-ng:hover{background:rgba(255,255,255,.16)}
+.dk-today .sb-hero-ng-h{font-size:var(--t-caption);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.75)}
+.dk-today .sb-hero-ng-t{font-family:var(--display);font-size:var(--t-heading);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.dk-today .sb-hero-ng .ui-status{background:rgba(255,255,255,.92)}
+.dk-today .sb-body>.sb-hero-ng{background:var(--grad-brand)}
+@media (max-width:900px){.dk-today .sb-hero.has-aside{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.dk-today .sb-hero-main{flex-direction:column;align-items:flex-start;gap:16px}}
