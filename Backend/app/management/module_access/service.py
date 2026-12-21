@@ -9,8 +9,9 @@ from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.entities import Employee, EmployeeRole, ModuleMaster, Permission, Role, RoleModule, RolePermission
-from app.models.module_access import ModuleAccessAudit
+from app.models.module_access import ModuleAccessAudit, UserAccessOverride
 from app.services.access_control import effective_roles, OVERRIDING_ROLES, BASE_ROLE
+from app.services.user_access import load_overrides
 
 COLUMNS = [
     ('view', 'View'), ('create', 'Create'), ('edit', 'Edit'), ('delete', 'Delete'),
@@ -225,7 +226,14 @@ class ModuleAccessService:
         for eid, name, code, desig, rcode, rname in rows:
             p = out.setdefault(eid, {'id': eid, 'name': name, 'employee_code': code, 'designation': desig, 'roles': []})
             p['roles'].append({'code': rcode, 'name': rname})
+        try:
+            counts = dict((await self.db.execute(
+                select(UserAccessOverride.employee_id, func.count()).group_by(UserAccessOverride.employee_id))).all())
+        except Exception:
+            await self.db.rollback()
+            counts = {}
         for p in out.values():
+            p['overrides'] = counts.get(p['id'], 0)
             admin = any(r['code'] in OVERRIDING_ROLES for r in p['roles'])
             for r in p['roles']:
                 r['ignored'] = admin and r['code'] == BASE_ROLE
@@ -244,18 +252,26 @@ class ModuleAccessService:
         states = {r.code: (r, await self._state(r, modules)) for r in eff}
         prof = await build_user_profile_from_db(self.db, emp)
         menu = set(prof['allowed_modules'])
+        is_admin = any(r.code in LOCKED_ROLES for r in eff)
+        over = await self._overrides(emp.id)
         rows = []
         for code, m in modules.items():
             caps = {}
             for r, st in states.values():
                 for c in (list(caps_of(code)) if r.code in LOCKED_ROLES else st[code]):
                     caps.setdefault(c, []).append(r.name)
-            via_designation = code in menu and not caps
-            if not caps and not via_designation:
-                continue
+            grant = sorted(c for (mc, c), e in over.items() if mc == code and e == 'grant')
+            deny = sorted(c for (mc, c), e in over.items() if mc == code and e == 'deny')
+            effective = (set(caps) | set(grant)) - set(deny)
+            if 'view' not in effective:
+                effective = set()
+            via_designation = code in menu and not effective
             rows.append({**self._module_out(m), 'in_menu': code in menu, 'granted': caps,
+                         'grant': grant, 'deny': deny, 'effective': sorted(effective),
                          'via_designation': via_designation})
         return {
+            'editable': not is_admin,
+            'overrides': len(over),
             'id': emp.id, 'name': emp.full_name, 'employee_code': emp.employee_code,
             'designation': emp.designation_code,
             'roles': [{'code': r.code, 'name': r.name, 'ignored': r not in eff} for r in assigned],
@@ -263,6 +279,88 @@ class ModuleAccessService:
             'note': (f'{", ".join(r.name for r in assigned if r not in eff)} role is ignored because this person has an admin role.'
                      if len(eff) < len(assigned) else None),
         }
+
+    async def _overrides(self, emp_id: str) -> dict[tuple[str, str], str]:
+        return {(m, c): e for m, c, e in await load_overrides(self.db, emp_id)}
+
+    @staticmethod
+    def _group(code: str, cap: str) -> set[str]:
+        """The capability plus those sharing exactly its permissions (granted or denied together)."""
+        caps = caps_of(code)
+        perms = caps[cap][0]
+        return {cap} | ({k for k, (p, _) in caps.items() if sorted(p) == sorted(perms)} if perms else set())
+
+    async def save_person(self, emp_id: str, modules_in: dict[str, dict[str, list[str]]]):
+        """Replace one person's exceptions for the listed modules: {module: {'grant': [caps], 'deny': [caps]}}.
+        An empty entry removes that module's exceptions."""
+        emp = await self.db.get(Employee, emp_id)
+        if not emp or not emp.is_active:
+            raise HTTPException(404, 'Employee not found.')
+        assigned = list((await self.db.scalars(
+            select(Role).join(EmployeeRole, EmployeeRole.role_id == Role.id)
+            .where(EmployeeRole.employee_id == emp.id, Role.is_active == True))).all())
+        eff = effective_roles(assigned)
+        if any(r.code in LOCKED_ROLES for r in eff):
+            raise HTTPException(422, 'This person is an Admin, who always has full access. Personal changes do not apply.')
+        modules = await self._managed()
+        unknown = [c for c in modules_in if c not in modules]
+        if unknown:
+            raise HTTPException(422, f'Unknown or protected module(s): {", ".join(unknown)}.')
+
+        base: dict[str, set[str]] = {code: set() for code in modules}
+        for r in eff:
+            st = await self._state(r, modules)
+            for code in modules:
+                base[code] |= set(st[code])
+
+        before = await self._overrides(emp.id)
+        new: dict[tuple[str, str], str] = {}
+        errors = []
+        for code, body in modules_in.items():
+            allowed = caps_of(code)
+            grant_in, deny_in = set(body.get('grant') or []), set(body.get('deny') or [])
+            bad = [c for c in grant_in | deny_in if c not in allowed]
+            if bad:
+                errors.append(f'{modules[code].name}: {", ".join(bad)} is not available'); continue
+            if grant_in & deny_in:
+                errors.append(f'{modules[code].name}: a right cannot be both granted and denied'); continue
+            deny = set().union(*[self._group(code, c) for c in deny_in]) if deny_in else set()
+            if 'view' in deny:
+                deny = set(allowed)
+            deny &= base[code]  # only rights the roles give can be taken away
+            grant = set().union(*[self._group(code, c) for c in grant_in]) if grant_in else set()
+            grant -= deny
+            if grant and 'view' not in (base[code] | grant) - deny:
+                grant |= self._group(code, 'view')
+            grant -= base[code]  # already given by a role
+            for c in grant:
+                new[(code, c)] = 'grant'
+            for c in deny:
+                new[(code, c)] = 'deny'
+        if errors:
+            raise HTTPException(422, '; '.join(errors) + '.')
+
+        for code in modules_in:
+            await self.db.execute(delete(UserAccessOverride).where(
+                UserAccessOverride.employee_id == emp.id, UserAccessOverride.module_code == code))
+        for (code, c), eff_ in new.items():
+            self.db.add(UserAccessOverride(employee_id=emp.id, module_code=code, capability=c, effect=eff_,
+                                           updated_by=self.me.full_name))
+        changes = []
+        for code in modules_in:
+            b = {c: e for (m, c), e in before.items() if m == code}
+            a = {c: e for (m, c), e in new.items() if m == code}
+            for c in sorted(set(a) | set(b)):
+                if a.get(c) != b.get(c):
+                    word = {'grant': 'granted', 'deny': 'denied', None: 'back to role default'}[a.get(c)]
+                    changes.append(f'{"+" if a.get(c) == "grant" else "−"} {modules[code].name}: {label(c)} {word}')
+        if changes:
+            self.db.add(ModuleAccessAudit(actor=self.me.full_name, role_code=f'USER {emp.employee_code}'[:50],
+                                          detail='\n'.join(changes)))
+        await self.db.commit()
+        out = await self.person(emp.id)
+        out['saved'] = {'changes': len(changes)}
+        return out
 
     async def audit(self):
         rows = (await self.db.scalars(

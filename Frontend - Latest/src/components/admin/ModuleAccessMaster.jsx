@@ -219,17 +219,58 @@ function OverviewTab({ data, onPick }) {
 }
 
 // ---------------------------------------------------------------- effective access per person
-function PeopleTab() {
+/** One person's draft exception for a module after ticking / unticking `key` (roles are the baseline). */
+function toggleOverride(mod, cur, key, on) {
+  const role = new Set(Object.keys(mod.granted));
+  const grant = new Set(cur.grant);
+  const deny = new Set(cur.deny);
+  const group = [key, ...linkedCaps(mod, key)];
+  if (on) {
+    [...group, 'view', ...linkedCaps(mod, 'view')].forEach((c) => { deny.delete(c); if (!role.has(c)) grant.add(c); });
+  } else if (group.includes('view')) {
+    grant.clear();
+    Object.keys(mod.caps).forEach((c) => { if (role.has(c)) deny.add(c); });
+  } else {
+    group.forEach((c) => { grant.delete(c); if (role.has(c)) deny.add(c); });
+  }
+  return { grant: [...grant], deny: [...deny] };
+}
+const effectiveOf = (mod, cur) => {
+  const eff = new Set([...Object.keys(mod.granted), ...cur.grant].filter((c) => !cur.deny.includes(c)));
+  return eff.has('view') ? eff : new Set();
+};
+
+function PeopleTab({ toast }) {
   const [people, setPeople] = useState(null);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(null);
   const [detail, setDetail] = useState(null);
-  useEffect(() => { api.req('GET', '/module-access/people').then(setPeople).catch(() => setPeople([])); }, []);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({});
+  const [mq, setMq] = useState('');
+  const [busy, setBusy] = useState(false);
+  const loadPeople = () => api.req('GET', '/module-access/people').then(setPeople).catch(() => setPeople([]));
+  useEffect(() => { loadPeople(); }, []);
   useEffect(() => {
     if (!sel) return;
-    setDetail(null);
+    setDetail(null); setEditing(false); setDraft({}); setMq('');
     api.req('GET', `/module-access/people/${sel}`).then(setDetail).catch(() => setDetail({ error: true }));
   }, [sel]);
+  const cur = (m) => draft[m.code] || { grant: m.grant, deny: m.deny };
+  const changed = (detail?.modules || []).filter((m) => draft[m.code] && (!sameList(draft[m.code].grant, m.grant) || !sameList(draft[m.code].deny, m.deny)));
+  const rowsShown = (detail?.modules || [])
+    .filter((m) => (editing ? `${m.name} ${m.code} ${m.category}`.toLowerCase().includes(mq.toLowerCase())
+      : (m.effective.length || m.via_designation || m.grant.length || m.deny.length)))
+    .map((m) => ({ ...m, _k: `${m.code}|${editing}|${JSON.stringify(cur(m))}` }));
+  const save = async () => {
+    setBusy(true);
+    try {
+      const body = { modules: Object.fromEntries(changed.map((m) => [m.code, cur(m)])) };
+      const r = await api.req('PUT', `/module-access/people/${sel}`, body);
+      setDetail(r); setDraft({}); setEditing(false); loadPeople();
+      toast('success', `${r.name}: access saved`, `${r.saved.changes} change(s). They get it on their next page load or sign-in.`);
+    } catch (e) { toast('error', 'Not saved', e.message); } finally { setBusy(false); }
+  };
   const list = (people || []).filter((p) => `${p.name} ${p.employee_code} ${p.designation || ''} ${p.roles.map((r) => r.name).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
   const RoleChip = ({ r }) => (
     <span title={r.ignored ? 'Ignored: this person has an admin role' : undefined}
@@ -251,7 +292,8 @@ function PeopleTab() {
               <button onClick={() => setSel(p.id)} className={`w-full text-left px-4 py-2.5 border-l-4 ${sel === p.id ? 'border-[#f26522] bg-orange-50/60' : 'border-transparent hover:bg-slate-50'}`}>
                 <p className="text-sm font-bold text-slate-800 break-words">{p.name}</p>
                 <p className="text-[10px] font-mono text-slate-400">{p.employee_code}{p.designation ? ` · ${desigCode(p.designation)}` : ''}</p>
-                <div className="flex flex-wrap gap-1 mt-1">{p.roles.map((r) => <RoleChip key={r.code} r={r} />)}</div>
+                <div className="flex flex-wrap gap-1 mt-1">{p.roles.map((r) => <RoleChip key={r.code} r={r} />)}
+                  {p.overrides > 0 && <span className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-sky-50 text-sky-700 border-sky-200" title="Personal exceptions to the roles">{p.overrides} personal</span>}</div>
               </button>
             </li>
           ))}
@@ -264,8 +306,30 @@ function PeopleTab() {
             <>
               <div className="flex flex-wrap items-center gap-1.5 mb-2"><span className="text-xs text-slate-500">Roles:</span>{detail.roles.map((r) => <RoleChip key={r.code} r={r} />)}</div>
               {detail.note && <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"><Info className="w-4 h-4 shrink-0" />{detail.note}</p>}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                {detail.editable ? (
+                  <>
+                    {!editing
+                      ? <Btn small icon={ShieldCheck} onClick={() => setEditing(true)}>Edit Personal Access</Btn>
+                      : <>
+                        <Btn small icon={RotateCcw} onClick={() => { setDraft({}); setEditing(false); }}>Discard</Btn>
+                        <Btn small kind="primary" icon={Save} busy={busy} disabled={!changed.length} onClick={save}>Save Access{changed.length ? ` (${changed.length})` : ''}</Btn>
+                        <div className="relative">
+                          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input value={mq} onChange={(e) => setMq(e.target.value)} placeholder="Search module…" aria-label="Search modules"
+                                 className="rounded-md border border-slate-300 pl-9 pr-3 py-1.5 text-sm" />
+                        </div>
+                      </>}
+                    <span className="text-[11px] text-slate-500">
+                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1" />from role
+                      <span className="inline-block w-2 h-2 rounded-full bg-sky-500 ml-3 mr-1" />granted to this person
+                      <span className="inline-block w-2 h-2 rounded-full bg-rose-500 ml-3 mr-1" />taken away from this person
+                    </span>
+                  </>
+                ) : <p className="text-xs text-slate-500 flex items-center gap-1"><Lock className="w-3 h-3" />Admins always have full access, so personal changes do not apply.</p>}
+              </div>
               <div className="overflow-auto rounded-lg border border-slate-200">
-                <DataTable value={detail.modules} dataKey="code" label="modules" tableClassName="text-sm min-w-full"
+                <DataTable value={rowsShown} dataKey="_k" label="modules" tableClassName="text-sm min-w-full"
                            emptyMessage={<p className="px-3 py-6 text-center text-xs text-slate-400">No module access.</p>}>
                   <Column header="Module" field="name" sortable headerClassName="px-3 py-2 text-left" bodyClassName="px-3 py-2"
                           body={(m) => <><p className="font-semibold text-slate-800">{m.name}</p><p className="text-[10px] text-slate-400">{m.category}</p></>} />
@@ -274,15 +338,44 @@ function PeopleTab() {
                           body={(m) => (m.in_menu ? <Check className="w-4 h-4 text-emerald-600" /> : <span className="text-[10px] text-slate-400" title={m.requires_direct_reports ? 'Shown only to people with direct reports' : 'Hidden'}>{m.requires_direct_reports ? 'Needs Direct Reports' : 'Hidden'}</span>)} />
                   <Column header="Rights (Hover to See the Granting Role)" sortable sortField="granted" headerClassName="px-3 py-2 text-left" bodyClassName="px-3 py-2"
                           sortFunction={(e) => naturalSort({ data: e.data, field: (m) => (m.via_designation ? 1 : Object.keys(m.granted).length), order: e.order })}
-                          body={(m) => (
-                            <div className="flex flex-wrap gap-1">
-                              {m.via_designation
-                                ? <span className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-violet-50 text-violet-700 border-violet-200">View · from designation {desigCode(detail.designation)}</span>
-                                : Object.entries(m.granted).map(([k, by]) => (
-                                  <span key={k} title={`Given by: ${by.join(', ')}`} className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-emerald-50 text-emerald-700 border-emerald-200">{m.caps[k]?.label || k}</span>
+                          body={(m) => {
+                            const c = cur(m);
+                            if (editing) {
+                              const eff = effectiveOf(m, c);
+                              return (
+                                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                                  {Object.entries(m.caps).map(([k, cap]) => {
+                                    const fromRole = !!m.granted[k];
+                                    const tone = c.deny.includes(k) ? 'text-rose-700' : c.grant.includes(k) ? 'text-sky-700' : fromRole ? 'text-emerald-700' : 'text-slate-500';
+                                    return (
+                                      <label key={k} title={`${cap.hint}${fromRole ? ` · from role: ${m.granted[k].join(', ')}` : ''}`}
+                                             className={`inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer ${tone}`}>
+                                        <input type="checkbox" checked={eff.has(k)} className="w-4 h-4 accent-[#f26522] cursor-pointer"
+                                               onChange={() => setDraft((d) => ({ ...d, [m.code]: toggleOverride(m, c, k, !eff.has(k)) }))}
+                                               aria-label={`${detail.name}: ${cap.label} on ${m.name}`} />
+                                        <span className={c.deny.includes(k) ? 'line-through' : ''}>{cap.label}</span>
+                                      </label>
+                                    );
+                                  })}
+                                  {(c.grant.length > 0 || c.deny.length > 0) && (
+                                    <button onClick={() => setDraft((d) => ({ ...d, [m.code]: { grant: [], deny: [] } }))}
+                                            className="text-[10px] font-bold text-slate-500 hover:underline">Reset to role</button>
+                                  )}
+                                </div>
+                              );
+                            }
+                            return (
+                              <div className="flex flex-wrap gap-1">
+                                {m.via_designation && <span className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-violet-50 text-violet-700 border-violet-200">View · from designation {desigCode(detail.designation)}</span>}
+                                {Object.entries(m.granted).map(([k, by]) => (m.deny.includes(k)
+                                  ? <span key={k} title="Taken away from this person" className="text-[10px] font-bold rounded-full border px-2 py-0.5 line-through bg-rose-50 text-rose-700 border-rose-200">{m.caps[k]?.label || k}</span>
+                                  : <span key={k} title={`Given by: ${by.join(', ')}`} className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-emerald-50 text-emerald-700 border-emerald-200">{m.caps[k]?.label || k}</span>))}
+                                {m.grant.map((k) => (
+                                  <span key={`g${k}`} title="Granted to this person" className="text-[10px] font-bold rounded-full border px-2 py-0.5 bg-sky-50 text-sky-700 border-sky-200">+ {m.caps[k]?.label || k}</span>
                                 ))}
-                            </div>
-                          )} />
+                              </div>
+                            );
+                          }} />
                 </DataTable>
               </div>
             </>
@@ -379,7 +472,7 @@ export default function ModuleAccessMaster() {
         </div>
       )}
       {tab === 'overview' && <OverviewTab data={data} onPick={(c) => { setRole(c); setTab('roles'); }} />}
-      {tab === 'people' && <PeopleTab />}
+      {tab === 'people' && <PeopleTab toast={toast} />}
       {tab === 'audit' && <AuditTab />}
       {toasts}
     </div>

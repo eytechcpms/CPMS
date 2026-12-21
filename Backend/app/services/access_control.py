@@ -41,6 +41,9 @@ async def current_principal(credentials:HTTPAuthorizationCredentials=Depends(bea
     permissions=set((await db.scalars(select(Permission.code).join(RolePermission).where(RolePermission.role_id.in_(role_ids)))).all())
     scopes=list((await db.scalars(select(RoleScope).where(RoleScope.role_id.in_(role_ids)))).all())
     roles={r.code for r in active}
+    if 'ADMIN' not in roles:  # Admin always keeps everything
+        from app.services.user_access import load_overrides, apply_permissions
+        permissions=apply_permissions(permissions,await load_overrides(db,user_id))
     return Principal(employee,permissions,scopes,roles)
 
 def require(permission:str,module_code:str):

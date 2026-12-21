@@ -8,6 +8,7 @@ from app.repositories.users import UserRepository
 from app.core.security import verify_password, create_access_token, new_refresh_token
 from app.core.config import settings
 from app.services.access_control import effective_roles
+from app.services.user_access import load_overrides, apply_permissions, menu_changes
 from app.models.entities import (
     Employee, EmployeeRole, Role, Designation, DesignationModule, RoleModule, ModuleMaster,
     RolePermission, Permission, KPITarget, KPI, KPIAchievement, RefreshToken
@@ -88,6 +89,20 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
         seen.add(m.code)
         modules_list.append(_module_dict(m))
 
+    # Personal exceptions set in Module Access Master (Effective Access by User): View granted / denied to this person.
+    overrides = [] if any(r.code == 'ADMIN' for r in roles) else await load_overrides(db, user.id)
+    add_mods, drop_mods = menu_changes(overrides)
+    if drop_mods:
+        modules_list = [m for m in modules_list if m['code'] not in drop_mods]
+        seen -= drop_mods
+    extra = add_mods - seen
+    if extra:
+        for m in (await db.scalars(select(ModuleMaster).where(ModuleMaster.code.in_(extra), ModuleMaster.is_active == True))).all():
+            modules_list.append(_module_dict(m))
+        order = {c: i for i, c in enumerate(
+            await db.scalars(select(ModuleMaster.code).order_by(ModuleMaster.sort_order)))}
+        modules_list.sort(key=lambda m: order.get(m['code'], 9999))
+
     # "Hide" modules (Setup > Module Access Master, category HIDE FOR ROLE): a role that is given one of them does not
     # see the pages it names, whatever its other roles give. They are never menu entries themselves.
     hidden = {v for m in modules_list for v in HIDE_MODULES.get(m['code'], ())}
@@ -110,6 +125,7 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
                 .where(RolePermission.role_id.in_(role_ids))
             )).all()
         ))
+        perms = sorted(apply_permissions(perms, overrides))
 
     etype = designation.code if designation else (primary_role.code if primary_role else 'USER')
     h_level = user.hierarchy_level if user.hierarchy_level is not None else (designation.hierarchy_level if designation else 0)

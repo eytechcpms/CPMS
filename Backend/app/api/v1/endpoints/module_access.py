@@ -38,6 +38,17 @@ async def person(emp_id: str, db: AsyncSession = Depends(get_db), p: Principal =
     return await svc(db, p).person(emp_id)
 
 
+class PersonAccessIn(BaseModel):
+    # {module code: {'grant': [capabilities], 'deny': [capabilities]}}; an empty entry resets that module to the roles
+    modules: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
+
+
+@router.put('/people/{emp_id}')
+async def save_person(emp_id: str, body: PersonAccessIn, db: AsyncSession = Depends(get_db),
+                      p: Principal = Depends(current_principal)):
+    return await svc(db, p).save_person(emp_id, body.modules)
+
+
 @router.get('/audit')
 async def audit(db: AsyncSession = Depends(get_db), p: Principal = Depends(current_principal)):
     return await svc(db, p).audit()
