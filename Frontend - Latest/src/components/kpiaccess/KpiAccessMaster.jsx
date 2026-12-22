@@ -73,7 +73,11 @@ function MatrixTab({ lookups, setLookups, toast }) {
     f.variants.forEach((v) => setCell(d, v.id, val && t.includes(v)));
   };
   const famChanged = (d, f) => f.variants.some((v) => `${d}|${v.id}` in pending);
-  const rows = families.filter((f) => (!scopeFilter || (scopeFilter === 'SCORECARD' ? f.in_scorecard : f.scopes.includes(scopeFilter)))
+  // PrimeReact keeps a row's cells as they were while its data object is the same, so a ticked box would not redraw.
+  // Each row carries a signature of its unsaved ticks: it is a new object (and redraws) exactly when they change.
+  const pendingSig = new Map();
+  Object.entries(pending).forEach(([key, val]) => { const [d, k] = key.split('|'); pendingSig.set(k, `${pendingSig.get(k) || ''}${d}:${val};`); });
+  const rows = families.map((f) => ({ ...f, _sig: f.variants.map((v) => pendingSig.get(v.id) || '').join('|') })).filter((f) => (!scopeFilter || (scopeFilter === 'SCORECARD' ? f.in_scorecard : f.scopes.includes(scopeFilter)))
     && `${f.code} ${f.name} ${f.variants.map((v) => v.code).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
   // A designation column sorts ticked KPIs first, then partly ticked, then not ticked.
   const tickSort = (code) => (e) => naturalSort({ data: e.data, field: (f) => ({ on: 0, partial: 1, off: 2 }[famState(code, f)]), order: e.order });

@@ -56,7 +56,8 @@ function sortInGroups(e, get, groups) {
   return naturalSort({ data: e.data, field: get, order: e.order })
     .sort((a, b) => rank.get(a.category) - rank.get(b.category));
 }
-const groupHeader = (m) => <span className="text-[10px] font-extrabold text-[#0d2a44]">{titleCase(m.category)}</span>;
+// A group (one side-bar module) is a full-width band, so its pages read as belonging to it.
+const groupHeader = (m) => <span className="block bg-slate-100 px-3 py-2 text-xs font-extrabold tracking-wide text-[#0d2a44] border-l-4 border-[#f26522]">{titleCase(m.category)}</span>;
 
 function useGroups(modules, q) {
   return useMemo(() => {
@@ -86,7 +87,9 @@ function RoleEditor({ data, role, draft, setDraft, onSaved, toast }) {
   const cols = [...data.columns, ...extras.map(([key, label]) => ({ key, label }))];
   const capsOf = (m) => (role.locked ? Object.keys(m.caps) : (state[m.code] || []));
 
-  const setModule = (code, caps) => setDraft({ ...state, [code]: caps });
+  // Read the draft as it is NOW: a row's buttons keep the state they were drawn with (rows redraw only when their own ticks
+  // change), so building the new draft from `state` here would drop the ticks just made on other modules.
+  const setModule = (code, caps) => setDraft((cur) => ({ ...(cur || saved), [code]: caps }));
   const save = async () => {
     setBusy(true);
     try {
@@ -123,7 +126,7 @@ function RoleEditor({ data, role, draft, setDraft, onSaved, toast }) {
       <div className="rounded-lg border border-slate-200">
         {/* Each row carries its current ticks (_on): the table redraws a row only when its row object changes, so
             without it a click was stored (row turns amber, "unsaved" counts it) but the box did not show as ticked. */}
-        <DataTable value={groups.flatMap((g) => g.items).map((m) => ({ ...m, _on: capsOf(m).join(',') }))} dataKey="code" pageSize={0} scrollable scrollHeight="60vh" tableClassName="text-sm min-w-full"
+        <DataTable value={groups.flatMap((g) => g.items).map((m) => ({ ...m, _on: capsOf(m).join(',') }))} dataKey="code" pageSize={0} tableClassName="text-sm min-w-full"
                    rowGroupMode="subheader" groupRowsBy="category" rowGroupHeaderTemplate={groupHeader}
                    rowClassName={(m) => `border-t border-slate-100 ${!role.locked && !sameList(capsOf(m), saved[m.code]) ? 'bg-amber-50/60' : 'hover:bg-orange-50/30'}`}
                    emptyMessage={<p className="px-3 py-8 text-center text-xs text-slate-400">No modules match “{q}”.</p>}>
@@ -188,7 +191,7 @@ function OverviewTab({ data, onPick }) {
     <Card title="Access Overview" icon={LayoutGrid}>
       <p className="text-xs text-slate-500 mb-3">What each role can do in every module. Click a cell to edit that role.</p>
       <div className="rounded-lg border border-slate-200">
-        <DataTable value={groups.flatMap((g) => g.items)} dataKey="code" pageSize={0} scrollable scrollHeight="64vh" tableClassName="text-sm min-w-full"
+        <DataTable value={groups.flatMap((g) => g.items)} dataKey="code" pageSize={0} tableClassName="text-sm min-w-full"
                    rowGroupMode="subheader" groupRowsBy="category" rowGroupHeaderTemplate={groupHeader} rowClassName={() => 'border-t border-slate-100'}>
           <Column header="Module" sortable sortField="name" headerClassName="px-3 py-2 text-left min-w-[220px]" bodyClassName="px-3 py-1.5 font-semibold text-slate-700"
                   sortFunction={(e) => sortInGroups(e, (m) => m.name, groups)} body={(m) => m.name} />
@@ -467,7 +470,7 @@ export default function ModuleAccessMaster() {
           </aside>
           <RoleEditor key={current.code} data={data} role={current} toast={toast}
                       draft={drafts[current.code] || null}
-                      setDraft={(d) => setDrafts((x) => ({ ...x, [current.code]: d }))}
+                      setDraft={(d) => setDrafts((x) => ({ ...x, [current.code]: typeof d === 'function' ? d(x[current.code]) : d }))}
                       onSaved={(d) => { setData(d); setDrafts((x) => ({ ...x, [current.code]: null })); }} />
         </div>
       )}

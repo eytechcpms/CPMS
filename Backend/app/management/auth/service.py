@@ -28,7 +28,9 @@ def _module_dict(m: ModuleMaster) -> dict:
 
 
 HIDE_MODULES = {
-    'hide_plan': ('dk_month_plan', 'dk_next_week', 'dk_year'),
+    'hide_plan': ('dk_month_plan', 'dk_next_week', 'dk_year', 'dk_plan_setting'),   # Plan and Target
+    'hide_performance': ('dk_mine', 'dk_mycard', 'dk_profile', 'dk_kpi_tree', 'dk_scoreboard', 'dk_briefing', 'my_plan'),   # My Performance
+    'hide_team': ('dk_overview', 'dk_scorecards', 'dk_league', 'dk_hierarchy', 'dk_team', 'team_kpi_access', 'team_tree'),   # My Team Performance
     'hide_checkin': ('check_in',),
     'hide_command': ('dk_centre',),
     'hide_approvals': ('approvals',),
