@@ -71,7 +71,37 @@ async def make_ctx(db: AsyncSession, p: Principal) -> Ctx:
     if reads_all(p):
         tenders = (await db.scalars(select(ProjectMaster.tender_no).where(ProjectMaster.is_active == True))).all()
         return Ctx(db, p, p.employee, 'all', [], sorted(set(tenders), key=_tkey))
+    # CGM and above, and anyone else who owns no area but has people reporting to them: their scope is the areas of
+    # everyone below them in the reporting line (Employee.manager_id), so Team and the Org Chart show their people.
+    below = await _reporting_line(db, p.employee.id)
+    if below:
+        rows = list((await db.scalars(select(InstallAreaOwner).where(InstallAreaOwner.employee_id.in_(below)))).all())
+        seen, owned = set(), []
+        for o in rows:
+            if (o.tender_no, o.level, o.area_code) not in seen:
+                seen.add((o.tender_no, o.level, o.area_code))
+                owned.append(o)
+        if owned:
+            T.set_scope([o.tender_no for o in owned])
+            return Ctx(db, p, p.employee, 'seat', owned, sorted({o.tender_no for o in owned}, key=_tkey))
     return Ctx(db, p, p.employee, 'none')
+
+
+async def _reporting_line(db: AsyncSession, emp_id: str) -> list[str]:
+    """Ids of everyone below a person, however deep (active employees, by manager_id)."""
+    kids: dict = {}
+    for i, m in (await db.execute(select(Employee.id, Employee.manager_id).where(Employee.is_active == True))).all():  # noqa: E712
+        if m:
+            kids.setdefault(m, []).append(i)
+    out, stack, seen = [], list(kids.get(emp_id, [])), {emp_id}
+    while stack:
+        i = stack.pop()
+        if i in seen:
+            continue
+        seen.add(i)
+        out.append(i)
+        stack.extend(kids.get(i, []))
+    return out
 
 
 def _tkey(t):

@@ -93,7 +93,7 @@ export default function ScorecardsPage({ module, currentUser }) {
                 <div className="sx-act"><button type="button" onClick={exportList}>Export CSV</button></div>
                 {shown.length ? shown.map((g, i) => (
                   <div key={i} className="sx-group">
-                    <div className="sx-gh"><b>{[g.parent?.title || g.parent?.role, g.parent?.area].filter(Boolean).join(' · ') || 'Whole business'}</b>
+                    <div className="sx-gh"><b>{[g.parent?.title || g.parent?.role, g.parent?.area].filter(Boolean).join(' · ') || (g.parent?.name ? 'Reports to' : 'Whole business')}</b>
                       <small>{[g.parent?.name, g.scored ? `${g.scored} scored · median ${f1(g.median)} · best ${f1(g.best)}` : 'No scored peers in this group'].filter(Boolean).join(' · ')}</small></div>
                     {g.cards.map((c) => (
                       <button key={c.id} type="button" className={`sx-p${c.id === seat ? ' on' : ''}`} onClick={() => setSeat(c.id)} aria-current={c.id === seat}>

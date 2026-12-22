@@ -79,7 +79,7 @@ export function normalizeServerUser(serverUser, token) {
     avatar: initials,
     defaultView: serverUser.default_view,
     // My performance, My card and My profile only for the designations in places.js MY_PERFORMANCE_ONLY (CPM)
-    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code),
+    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code, serverUser.hierarchy_level),
     allowedModules: serverUser.allowed_modules || [],
     modules: serverUser.modules || [],
     permissions: serverUser.permissions || [],
