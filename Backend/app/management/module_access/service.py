@@ -94,6 +94,8 @@ CAPS: dict[str, dict[str, tuple[list[str], str]]] = {
     },
 }
 ADMIN_ONLY_MODULES = {'module_access', 'role_master', 'role_assignment'}
+# Not listed here: the Questions page is the Action Tracker tab (it follows the Action Tracker module); the Work queue is switched off.
+HIDDEN_MODULES = {'dk_questions', 'dk_work'}
 LOCKED_ROLES = {'ADMIN'}
 MANAGED_PERMS = {p for caps in CAPS.values() for perms, _ in caps.values() for p in perms}
 
@@ -118,7 +120,7 @@ class ModuleAccessService:
             select(ModuleMaster).where(ModuleMaster.is_active == True).order_by(ModuleMaster.sort_order))).all())
 
     async def _managed(self) -> dict[str, ModuleMaster]:
-        return {m.code: m for m in await self._modules() if m.code not in ADMIN_ONLY_MODULES}
+        return {m.code: m for m in await self._modules() if m.code not in ADMIN_ONLY_MODULES and m.code not in HIDDEN_MODULES}
 
     @staticmethod
     def _module_out(m: ModuleMaster):

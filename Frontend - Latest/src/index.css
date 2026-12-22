@@ -64,3 +64,7 @@ input[type='password']::-webkit-credentials-auto-fill-button{visibility:hidden;d
 .b2b-btn { background: #e0f2fe; color: #195584; border: 1px solid #bae0f7; }
 .b2b-btn:hover:not(:disabled), .b2b-btn:focus-visible { background: #195584 !important; color: #fff !important; border-color: #195584; }
 .b2b-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Hover hint (see lib/tooltip.js): white box, black text, wrapped. */
+.app-tip{position:fixed;z-index:100000;display:none;width:max-content;max-width:240px;box-sizing:border-box;padding:8px 12px;border-radius:10px;background:#fff;color:#000;border:1px solid #cbd5e1;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left;box-shadow:0 10px 24px -8px rgba(15,23,42,.30);pointer-events:none}
+@media (hover:none){.app-tip{display:none!important}}

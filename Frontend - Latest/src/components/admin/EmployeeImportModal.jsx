@@ -5,6 +5,7 @@ import {
 import { Button } from '../ui';
 import { SortableTable } from '../ui/sortable';
 import { api } from '../../services/api';
+import Portal from '../common/Portal';
 
 const STATUS_STYLE = {
   valid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -78,6 +79,7 @@ export default function EmployeeImportModal({ open, onClose, onImported }) {
   ] : [];
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#0d2a44] text-white">
@@ -253,5 +255,6 @@ export default function EmployeeImportModal({ open, onClose, onImported }) {
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

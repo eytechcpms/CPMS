@@ -107,28 +107,36 @@ async def _people(ctx: Ctx) -> list[tuple[Employee, list]]:
     return out
 
 
+async def _line_scope(ctx: Ctx) -> set | None:
+    """The viewer and everyone below them in the reporting line (Employee.manager_id) - what the Org Chart shows.
+    None for 'all' (admin): no restriction."""
+    if ctx.basis != 'seat':
+        return None
+    emps = {e.id: e for e in (await ctx.db.scalars(select(Employee).where(Employee.is_active == True))).all()}  # noqa: E712
+    kids = defaultdict(list)
+    for e in emps.values():
+        if e.manager_id in emps:
+            kids[e.manager_id].append(e.id)
+    scope, stack = set(), [ctx.emp.id]
+    while stack:
+        i = stack.pop()
+        if i in scope:
+            continue
+        scope.add(i)
+        stack.extend(kids.get(i, []))
+    return scope
+
+
 async def _role_seats(ctx: Ctx, role: str, people: list) -> list[tuple[Employee, list]]:
-    """Every seat of a role the viewer can see: the area owners of the role (as _people) plus the people of that role
-    in the viewer's reporting line (or everyone, for 'all') who own no area yet - so a CI or SDI with no area owner
-    row is still on the Team scorecard (with no area shown)."""
-    seats = [(e, o) for e, o in people if (e.designation_code or '').upper() == role]
+    """Every seat of a role in the viewer's reporting line (as the Org Chart shows it; everyone, for 'all'): the people
+    of the role who own areas in the viewer's scope, plus those with no area owner row yet - so a CI or SDI with no
+    area row is still on the Team scorecard (with no area shown). Someone who owns an area in the viewer's scope but
+    does not report to the viewer is not listed."""
+    scope = await _line_scope(ctx)
+    seats = [(e, o) for e, o in people if (e.designation_code or '').upper() == role and (scope is None or e.id in scope)]
     have = {e.id for e, _ in seats}
     emps = {e.id: e for e in (await ctx.db.scalars(select(Employee).where(Employee.is_active == True))).all()}  # noqa: E712
-    if ctx.basis == 'seat':
-        kids = defaultdict(list)
-        for e in emps.values():
-            if e.manager_id in emps:
-                kids[e.manager_id].append(e.id)
-        scope, stack = set(), [ctx.emp.id]
-        while stack:
-            i = stack.pop()
-            if i in scope:
-                continue
-            scope.add(i)
-            stack.extend(kids.get(i, []))
-    else:
-        scope = set(emps)
-    for i in scope:
+    for i in (set(emps) if scope is None else scope):
         e = emps.get(i)
         if e and e.id not in have and (e.designation_code or '').upper() == role:
             seats.append((e, []))
@@ -522,7 +530,8 @@ async def scorecard_card(ctx: Ctx, role: str, month: str, emp: str | None = None
     # DI, SDI - not SH, who is above them)
     order = ['EH', 'CPM', 'CI', 'DI', 'SDI']
     mine = (ctx.emp.designation_code or '').upper()
-    present = {(e.designation_code or '').upper() for e, _ in people}
+    line = await _line_scope(ctx)
+    present = {(e.designation_code or '').upper() for e, _ in people if line is None or e.id in line}
     start = order.index(mine) if mine in order else 0
     shape['roles'] = [r for i, r in enumerate(order) if i >= start and (r in present or r == mine)]
     if not seats:
@@ -627,7 +636,8 @@ async def scorecard_list(ctx: Ctx, role: str, month: str):
             key, parent = pe[0].id, {'name': pe[0].full_name, 'role': (pe[0].designation_code or '').upper(),
                                      'title': titles.get((pe[0].designation_code or '').upper()), 'area': where(pe[1])}
         else:
-            key, parent = '', {'name': e.reporting_manager_name, 'role': None, 'title': None, 'area': None}
+            # a manager outside the viewer's scope: one group per manager (not one lump named after the first person's manager)
+            key, parent = f'mgr:{e.manager_id or e.reporting_manager_name or ""}', {'name': e.reporting_manager_name, 'role': None, 'title': None, 'area': None}
         g = groups.setdefault(key, {'parent': parent, 'cards': []})
         g['cards'].append({'id': e.id, 'name': e.full_name, 'code': e.employee_code, 'area': where(owned), 'score': s, 'band': band})
     out, tot = [], dict(cards=0, scored=0, green=0, amber=0, red=0)

@@ -9,6 +9,7 @@ import { initInstall } from './lib/install'
 import { initLang } from './i18n/hinglish'
 import { initTableExport } from './lib/tableExportDom'
 import { initUomHint } from './lib/uomHint'
+import { initTooltip } from './lib/tooltip'
 
 // A page file the new version no longer has (the app was updated while this tab was open): reload once to get it.
 window.addEventListener('vite:preloadError', (e) => { e.preventDefault(); reloadForUpdate(); });
@@ -21,6 +22,8 @@ setTimeout(initLang, 0)
 setTimeout(initTableExport, 0)
 // A hover hint 'Unit of measurement' on every UOM heading.
 setTimeout(initUomHint, 0)
+// One wrapped hover hint in place of the browser's plain tooltip, everywhere.
+initTooltip()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
