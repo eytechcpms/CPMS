@@ -4,6 +4,7 @@ import { Button } from '../ui';
 import { api } from '../../services/api';
 import { PeoplePicker, fmtSize } from './shared';
 import Select from '../ui/Select';
+import Portal from '../common/Portal';
 
 const EMPTY = {
   name: '', status: 'TODO', priority: '', description: '', function_code: '', reference_code: '', target_date: '',
@@ -25,7 +26,7 @@ const inputCls = (err) => `w-full rounded-md border text-sm px-3 py-2 bg-white t
 function Field({ label, htmlFor, required, error, hint, children, span }) {
   return (
     <div className={span ? 'sm:col-span-2' : ''}>
-      <label htmlFor={htmlFor} className="block text-[11px] font-bold text-slate-500 mb-1">
+      <label htmlFor={htmlFor} className="block text-xs font-extrabold text-slate-800 mb-1.5">
         {label} {required && <span className="text-rose-500" aria-hidden>*</span>}
       </label>
       {children}
@@ -154,8 +155,7 @@ export default function TaskFormModal({ open, mode = 'create', task, parent, loo
     const e = {};
     if (!form.name.trim()) e.name = MSG.required;
     else if (form.name.trim().length > 150) e.name = 'Task Name must be at most 150 characters.';
-    if (!form.description.trim()) e.description = MSG.required;
-    else if (form.description.length > 2000) e.description = 'Description must be at most 2000 characters.';
+    if (form.description.length > 2000) e.description = 'Description must be at most 2000 characters.';
     if (!form.function_code) e.function_code = MSG.required;
     if (!form.follow_up) e.follow_up = MSG.required;
     if (!form.accountable_id) e.accountable_id = MSG.required;
@@ -199,6 +199,7 @@ export default function TaskFormModal({ open, mode = 'create', task, parent, loo
   const err = (k) => errors[k];
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="at-title">
       <form onSubmit={submit} noValidate className="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
         <div className="bg-[#0d2a44] text-white px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
@@ -238,7 +239,7 @@ export default function TaskFormModal({ open, mode = 'create', task, parent, loo
                 {(lookups?.priorities || []).map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
               </Select>
             </Field>
-            <Field label="Description" htmlFor="at-description" required error={err('description')} span
+            <Field label="Description" htmlFor="at-description" error={err('description')} span
                    hint={`${form.description.length}/2000`}>
               <textarea id="at-description" rows={4} maxLength={2000} value={form.description}
                         onChange={(e) => set('description', e.target.value)}
@@ -359,5 +360,6 @@ export default function TaskFormModal({ open, mode = 'create', task, parent, loo
         </div>
       )}
     </div>
+    </Portal>
   );
 }

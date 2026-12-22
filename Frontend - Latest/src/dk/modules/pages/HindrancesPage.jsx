@@ -91,7 +91,7 @@ function Body({ d }) {
           { label: 'Open', value: int(counts.open), hint: 'Meter installation problems that are still not solved.', tone: counts.open ? 'amber' : 'green' },
           { label: 'Meters blocked', value: int(counts.metersBlocked), hint: 'Meters whose installation is held up by unresolved problems.', tone: counts.metersBlocked ? 'red' : 'none' },
           { label: 'Escalated', value: int(counts.escalated), hint: 'Meter installation problems sent to a higher level for help.', tone: counts.escalated ? 'amber' : 'none' },
-          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'Average number of days the open hindrances have been open.' },
+          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'The meter installation problem that has been open the longest.' },
         ]}
       />
 
@@ -417,7 +417,7 @@ function Areas({ areasF, items, projName }) {
         initialSort={{ key: 'meters', dir: 'desc' }}
         columns={[
           { key: 'zone', label: 'Zone', render: (a) => <><b>{a.zone || '–'}</b><span className="sub">{a.circle}, {a.state}</span></> },
-          { key: 'project', label: 'Project', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
+          { key: 'project', label: 'Project & Owners', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
           { key: 'subdivisions', label: 'Sub-divisions', render: (a) => arr(a.subdivisions).join(', ') || '–' },
           { key: 'open', label: 'Hindrances', num: true, render: (a) => (a.open ? <Pill tone="amber">{int(a.open)}</Pill> : <span className="dkm-muted">0</span>) },
           { key: 'meters', label: 'Meters blocked', num: true, render: (a) => int(a.meters) },

@@ -6,6 +6,7 @@ import {
 import { Button } from '../ui';
 import { api } from '../../services/api';
 import { StatusChip, PriorityChip, Avatar, fmtDate, fmtDateTime, fmtSize } from './shared';
+import Portal from '../common/Portal';
 
 const STATUS_ACTION = {
   IN_PROGRESS: { label: 'Start / Resume', variant: 'lightNavy' },
@@ -135,6 +136,7 @@ export default function TaskDetailDrawer({ taskId, initialTab, onClose, onEdit, 
 
   const p = task?.permissions || {};
   return (
+    <Portal>
     <div className="fixed inset-0 z-[55] flex justify-end" role="dialog" aria-modal="true" aria-label="Task details">
       <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
       <aside className="relative h-full w-full max-w-3xl bg-slate-50 shadow-2xl flex flex-col">
@@ -296,5 +298,6 @@ export default function TaskDetailDrawer({ taskId, initialTab, onClose, onEdit, 
         </div>
       )}
     </div>
+    </Portal>
   );
 }

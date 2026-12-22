@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { CheckCircle2, XCircle, AlertTriangle, X, Loader2 } from 'lucide-react';
+import Portal from '../common/Portal';
 
 export const STATUS_STYLE = {
   DRAFT: 'bg-slate-100 text-slate-700 border-slate-300',
@@ -55,7 +56,7 @@ export const inputCls = (err, disabled) => `w-full rounded-md border px-2.5 py-1
 export function Field({ label, required, error, hint, children, className = '' }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-[11px] font-bold text-slate-500 mb-1">{label}{required && <span className="text-rose-600"> *</span>}</span>
+      <span className="block text-xs font-extrabold text-slate-800 mb-1.5">{label}{required && <span className="text-rose-600"> *</span>}</span>
       {children}
       {error ? <span className="block text-[11px] text-rose-600 mt-1" role="alert">{error}</span>
         : hint ? <span className="block text-[11px] text-slate-400 mt-1">{hint}</span> : null}
@@ -79,6 +80,7 @@ export function Card({ title, icon: Icon, actions, children, className = '' }) {
 
 export function Modal({ title, onClose, children, footer, wide }) {
   return (
+    <Portal>
     <div className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center bg-slate-900/50 p-3 overflow-y-auto" role="dialog" aria-modal="true"
          onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`bg-white rounded-xl shadow-2xl w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} my-6`}>
@@ -90,6 +92,7 @@ export function Modal({ title, onClose, children, footer, wide }) {
         {footer && <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50 rounded-b-xl">{footer}</div>}
       </div>
     </div>
+    </Portal>
   );
 }
 

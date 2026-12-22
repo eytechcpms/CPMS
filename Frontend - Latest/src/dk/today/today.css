@@ -103,7 +103,7 @@
 .dk-today .sb,.dk-today .sb-body,.dk-today .sb-close{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .dk-today .sb-body{gap:14px}
 .dk-today .sb-hero{flex-direction:row;align-items:center;gap:28px}
-.dk-today .sb-hero-t{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto}
+.dk-today .sb-hero-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .dk-today .sb-hero .me-hero-v{font-size:clamp(38px,11vw,60px)}
 .dk-today .sb-ring-w{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:124px}
 .dk-today .sb-ring{width:116px;height:116px;display:block;overflow:visible}
@@ -170,3 +170,7 @@ html.dk-ui[data-dk-theme="dark"] .dk-today .sb-asof{color:var(--primary-ink)}
 .dk-today .sb-body>.sb-hero-ng{background:var(--grad-brand)}
 @media (max-width:900px){.dk-today .sb-hero.has-aside{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.dk-today .sb-hero-main{flex-direction:column;align-items:flex-start;gap:16px}}
+
+/* Target, Plan and Achievement under the hero figure: spaced apart. */
+.dk-today .me-hero-parts{display:flex;flex-wrap:wrap;gap:2px 12px}
+.dk-today .sb-hero-t .me-hero-d{margin-top:0;line-height:1.3}
