@@ -229,9 +229,7 @@ class ActionTrackerService:
             errors['name'] = REQUIRED
         elif len(d['name']) > MAX_NAME:
             errors['name'] = f'Task Name must be at most {MAX_NAME} characters.'
-        if not d['description']:
-            errors['description'] = REQUIRED
-        elif len(d['description']) > MAX_DESC:
+        if len(d['description']) > MAX_DESC:  # Description is optional
             errors['description'] = f'Description must be at most {MAX_DESC} characters.'
 
         d['priority'] = d.get('priority') or None
