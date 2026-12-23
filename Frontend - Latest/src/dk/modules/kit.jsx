@@ -304,7 +304,7 @@ export function Table({ columns, rows, onRow, pageSize, empty = 'Nothing to show
 export const PAGE_SIZE = 10;
 
 /** Rows a..b of n, with first / previous / page numbers / next / last. */
-export function Pager({ page, pages, total, size = PAGE_SIZE, onPage, label = 'rows' }) {
+export function Pager({ page, pages, total, size = PAGE_SIZE, onPage, label = 'rows', sizes, onSize }) {
   const from = page * size + 1, to = Math.min(total, (page + 1) * size);
   // page numbers around the current one: 1 … 4 5 [6] 7 8 … 20
   const nums = [];
@@ -314,7 +314,16 @@ export function Pager({ page, pages, total, size = PAGE_SIZE, onPage, label = 'r
   }
   return (
     <nav className="dkm-pager" aria-label="Pages">
-      <span className="dkm-pager-info">{int(from)}–{int(to)} of {int(total)} {label}</span>
+      <div className="dkm-pager-left">
+        <span className="dkm-pager-info">{int(from)}–{int(to)} of {int(total)} {label}</span>
+        {sizes && onSize && (
+          <label className="dkm-pager-size">Rows per page
+            <select value={size} onChange={(e) => onSize(Number(e.target.value))} aria-label="Rows per page">
+              {sizes.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
       <div className="dkm-pager-btns">
         <button type="button" onClick={() => onPage(page - 1)} disabled={page === 0} aria-label="Previous page"><ChevronLeft size={15} /></button>
         {nums.map((p, i) => (p === '…'
@@ -327,15 +336,16 @@ export function Pager({ page, pages, total, size = PAGE_SIZE, onPage, label = 'r
 }
 
 /** Pages any list: const { items, pager } = usePaged(list); render items, then {pager}. */
-export function usePaged(list, size = PAGE_SIZE, label) {
+export function usePaged(list, firstSize = PAGE_SIZE, label, sizes) {
   const [page, setPage] = useState(0);
+  const [size, setSize] = useState(firstSize); // `sizes` (e.g. [10, 25, 50]) adds a Rows per page dropdown
   const all = list || [];
   const pages = Math.max(1, Math.ceil(all.length / size));
-  useEffect(() => { setPage(0); }, [all.length]);
+  useEffect(() => { setPage(0); }, [all.length, size]);
   const at = Math.min(page, pages - 1);
   return {
     items: all.slice(at * size, at * size + size),
-    pager: pages > 1 ? <Pager page={at} pages={pages} total={all.length} size={size} onPage={setPage} label={label} /> : null,
+    pager: pages > 1 || (sizes && all.length > 0) ? <Pager page={at} pages={pages} total={all.length} size={size} onPage={setPage} label={label} sizes={sizes} onSize={setSize} /> : null,
   };
 }
 

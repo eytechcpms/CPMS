@@ -2,7 +2,7 @@
 // `title`. On a card it opens inside that same card, in the empty space beside the name and number (under the name when there is none), and never outside it. Elsewhere (buttons,
 // headings) it opens just below the element. The title is held back while the pointer is over the element and put
 // back when it leaves. Styles: .app-tip in index.css.
-const CARD = '.dkm-kpi,.dk-kpi,.ui-four-i';
+const CARD = '.dkm-kpi,.dk-kpi,.ui-four-i,.me-fact';
 let tip = null, current = null, saved = '';
 
 function hide() {
@@ -25,8 +25,8 @@ function place(el) {
   if (card) {
     const cr = card.getBoundingClientRect();
     const textBox = (n) => { if (!n) return null; const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); return b.width > 0 ? b : null; };
-    const name = card.querySelector('.l,.ui-four-l') || el, nr = textBox(name);
-    const vr = textBox(card.querySelector('.v,.ui-four-v'));
+    const name = card.querySelector('.l,.ui-four-l,.me-fact-l') || el, nr = textBox(name);
+    const vr = textBox(card.querySelector('.v,.ui-four-v,.me-fact-v'));
     // The empty space of the card: right of the name and the number, inside the card.
     const freeLeft = Math.max(nr ? nr.right : cr.left, vr ? vr.right : cr.left) + 14, freeW = cr.right - 10 - freeLeft;
     if (freeW >= 110) {

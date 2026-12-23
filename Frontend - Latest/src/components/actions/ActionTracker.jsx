@@ -194,6 +194,10 @@ function ActionReport() {
             {s.delayed > 0 && <span className="ml-1.5 text-sm font-bold text-rose-600">({s.delayed} tasks delayed)</span>}
           </p>
         </div>
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <p className="text-[11px] font-bold text-slate-400 truncate" title="Completed">Completed</p>
+          <p className="text-2xl font-extrabold text-emerald-600">{s.completed}</p>
+        </div>
       </div>
     </div>
   );

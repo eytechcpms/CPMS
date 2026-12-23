@@ -140,3 +140,8 @@
 .kt-count{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--panel);color:var(--info);border-radius:999px;padding:2px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .kt-kids{position:relative;margin:10px 0 0 28px;padding-left:24px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .kt-kids>.kt-node::before{content:"";position:absolute;left:-24px;top:26px;width:24px;border-top:2px solid var(--line)}
+
+/* Rows per page dropdown in the pager (opt-in: usePaged(list, 10, label, [10, 25, 50, 100])). */
+.dkm-pager-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}
+.dkm-pager-size{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-caption);color:var(--muted);white-space:nowrap}
+.dkm-pager-size select{width:auto;height:30px;padding:0 4px 0 8px;border:1px solid var(--line);border-radius:9px;background:var(--glass-strong,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}

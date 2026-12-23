@@ -187,33 +187,54 @@ function CatCharts({ rows, bands, bandF, total }) {
   if (!cats.length && !ages.some((a) => a.value)) return <p className="dkm-empty">No open hindrances{bandF === 'all' ? '' : ' in this age'}.</p>;
   const box = { minWidth: 0 }, head = { margin: '0 0 6px', fontSize: 14 };
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
-      <div style={box}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '24px 40px' }}>
+      <div style={{ minWidth: 0, flex: '1.4 1 640px' }}>
         <h4 style={head}>Hindrances by Category</h4>
-        <div style={{ height: 320 }}>
-          {/* a pie: one slice per category, with its count and share in the legend */}
-          <ResponsiveContainer>
-            <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-              <Pie data={cats} dataKey="value" nameKey="name" outerRadius="75%" paddingAngle={1}
-                   label={({ value, percent }) => `${value} (${Math.round(percent * 100)}%)`} labelLine>
-                {cats.map((s, i) => <Cell key={s.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
-              </Pie>
-              <Tooltip formatter={(v, n) => [`${v} open (${Math.round((v * 100) / (cats.reduce((a, s) => a + s.value, 0) || 1))}%)`, n]} />
-              <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-            </PieChart>
-          </ResponsiveContainer>
+        {/* the pie at the left, the categories listed at its right: a coloured box and the name in black */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minHeight: 400, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 340px', minWidth: 300, height: 400 }}>
+            <ResponsiveContainer>
+              <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+                <Pie data={cats} dataKey="value" nameKey="name" outerRadius="96%" paddingAngle={1} stroke="#fff" strokeWidth={2}>
+                  {cats.map((s, i) => <Cell key={s.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                </Pie>
+                {/* hover: the category name, then its count and share */}
+                <Tooltip content={({ active, payload }) => {
+                  const it = active && payload && payload[0];
+                  if (!it) return null;
+                  const sum = cats.reduce((a, c) => a + c.value, 0) || 1;
+                  return (
+                    <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: '8px 12px', boxShadow: '0 10px 24px -8px rgba(15,23,42,.3)', fontSize: 12, maxWidth: 260 }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: it.payload.fill || it.color, flex: '0 0 10px' }} />{it.name}
+                      </div>
+                      <div style={{ marginTop: 3, color: '#334155' }}>{it.value} open ({Math.round((it.value * 100) / sum)}%)</div>
+                    </div>
+                  );
+                }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul style={{ flex: '0 0 auto', listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
+            {cats.map((s, i) => (
+              <li key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#000' }}>
+                <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 4, flex: '0 0 14px', background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                <span style={{ color: '#000', whiteSpace: 'nowrap' }}>{s.name}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-      <div style={box}>
+      <div style={{ minWidth: 0, flex: '1 1 380px' }}>
         <h4 style={head}>Hindrances by Age</h4>
-        <div style={{ height: 320 }}>
+        <div style={{ height: 400 }}>
           <ResponsiveContainer>
             <BarChart data={ages} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis dataKey="name" interval={0} tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#f26522" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
+              <Bar dataKey="value" fill="#f26522" radius={[4, 4, 0, 0]} maxBarSize={44}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -222,7 +243,7 @@ function CatCharts({ rows, bands, bandF, total }) {
   );
 }
 
-const PIE_COLORS = ['#0d2a44', '#f26522', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#64748b', '#be185d', '#65a30d'];
+const PIE_COLORS = ['#2563eb', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#06b6d4', '#eab308', '#ec4899', '#14b8a6', '#6366f1', '#84cc16', '#f43f5e', '#0ea5e9', '#a855f7'];
 
 /** Open hindrances as a pie: by category (slice = a category) or by age (slice = an age band), for all days or one band. */
 function CatPie({ rows, bandF }) {

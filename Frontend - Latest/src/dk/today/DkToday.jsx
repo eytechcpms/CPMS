@@ -506,8 +506,8 @@ export default function DkToday({ onNavigate, cardsExtra, closeExtra }) {
   const [d, setD] = useState(null);
   // tell the rest of the Today page which date the figures are up to (the "Due this week" tile follows it)
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('dk-period', { detail: { asOf: d?.asOf || '', period: d?.period || period } }));
-  }, [d?.asOf, d?.period, period]); // eslint-disable-line react-hooks/exhaustive-deps
+    window.dispatchEvent(new CustomEvent('dk-period', { detail: { asOf: on || '', period: d?.period || period } }));  // only an End Date the user picked: the newest figures (Current) show the tasks as they stand today
+  }, [on, d?.period, period]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="dk-today">
       <Filters period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} on={on} setOn={setOn} d={d} />

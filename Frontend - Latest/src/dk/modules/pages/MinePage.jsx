@@ -268,7 +268,7 @@ function Fold({ title, children }) {
 
 function DayTable({ days, month }) {
   const all = days.filter((x) => x.d.slice(0, 7) === month);
-  const { items: rows, pager } = usePaged(all, 10, 'days');
+  const { items: rows, pager } = usePaged(all, 10, 'days', [10, 25, 50, 100]);
   if (!all.length) return <p className="dkm-empty">Each day of the month appears here with its counts once figures arrive.</p>;
   return (
     <>

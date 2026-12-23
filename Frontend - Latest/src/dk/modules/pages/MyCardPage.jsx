@@ -3,7 +3,7 @@ import { startMonth } from '../../frozen';
 import { Printer, FileDown } from 'lucide-react';
 import { exportPdf } from '../../../lib/exportTable';
 import { useDk } from '../../data/dkData';
-import { Page, Loaded, Select, Card, Meter, Pill, num, int, pct, toneOfPct } from '../kit';
+import { Page, Loaded, Select, Card, Meter, Pill, num, int, pct, toneOfPct, usePaged } from '../kit';
 import { LINE_ROLES } from './MinePage';
 import './mine.css';
 import './mycard.css';
@@ -84,6 +84,10 @@ export function Card_({ c, message, hideAttention }) {
     kp.forEach((k) => { const g = m.get(k.category) || { name: k.category, items: [], weight: 0, points: 0 }; g.items.push(k); g.weight += k.weight || 0; g.points += k.points || 0; m.set(k.category, g); });
     return [...m.values()];
   }, [kp]);
+  // The measures page by page (a category heading shows over its measures on that page).
+  const { items: pageKp, pager } = usePaged(kp, 10, 'measures', [10, 25, 50, 100]);
+  const onPage = new Set(pageKp);
+  const shownGroups = groups.map((g) => ({ ...g, shown: g.items.filter((k) => onPage.has(k)) })).filter((g) => g.shown.length);
   const wTotal = kp.reduce((a, k) => a + (k.weight || 0), 0);
   const live = c.status === 'Live';
   return (
@@ -116,10 +120,10 @@ export function Card_({ c, message, hideAttention }) {
         <h3><span>Your measures <small>{c.achieved} of {c.scoredKpis} at 90% or more of target</small></span></h3>
         <div className="mc-scroll"><div className="mc-inner">
         <div className="mc-head"><span>KPI</span><span className="num">Weight</span><span className="num">Plan</span><span className="num">Target</span><span className="num">Actual</span><span>Achievement</span><span className="num">Points</span></div>
-        {groups.map((g) => (
+        {shownGroups.map((g) => (
           <div key={g.name} className="mc-group">
             <div className="mc-gh"><b>{g.name}</b><span>weight {figure(Math.round(g.weight * 100) / 100)}% · {num(g.points, 1)} of {figure(Math.round(g.weight * 100) / 100)} points</span></div>
-            {g.items.map((k) => (
+            {g.shown.map((k) => (
               <div key={k.code} className="mc-row">
                 <div className="mc-kpi"><b>{k.name}</b>
                   {k.unit ? <span>UOM: {k.unit}</span> : null}</div>
@@ -140,6 +144,7 @@ export function Card_({ c, message, hideAttention }) {
           <span className="num">{num(kp.reduce((a, k) => a + (k.points || 0), 0), 1)}</span>
         </div>
         </div></div>
+        {pager}
         <p className="dkm-note">Achievement is worked out from each measure's own limits (LL and UL: below the lower limit it earns 0, at the upper limit 100%). Points = capped achievement x the measure's weight / 100; they add up to the score out of 100. A measure with no target or no data earns 0. Green 90% or more, amber 75 to 89%, red below 75%.</p>
       </section>
 
