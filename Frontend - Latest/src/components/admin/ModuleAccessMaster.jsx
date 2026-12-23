@@ -116,7 +116,8 @@ function RoleEditor({ data, role, draft, setDraft, onSaved, toast }) {
       <p className="text-xs text-slate-500 mb-3">
         {role.locked
           ? 'Admin always has full access to every module, including this Module Access Master. It cannot be reduced, so the system can never be locked out.'
-          : <>{role.description}. Tick <b>View</b> to show a module in this role&apos;s menu; the other boxes decide what they can do there. Boxes marked <Link2 className="inline w-3 h-3" /> share one permission and switch together.</>}
+          : <>{role.description}. Tick <b>View</b> to show a module in this role&apos;s menu; the other boxes decide what they can do there. Boxes marked <Link2 className="inline w-3 h-3" /> share one permission and switch together.
+            {role.code === 'ADMIN' && <> Admin can show or hide modules like any other role. Role Master, Role Assignment and this Module Access Master always stay available to Admin, even under &quot;Hide: Setup&quot;, so Admin can never be locked out.</>}</>}
       </p>
       <div className="relative mb-3 max-w-sm">
         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

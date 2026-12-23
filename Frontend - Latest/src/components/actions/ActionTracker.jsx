@@ -1,24 +1,34 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
-  ListChecks, Plus, Search, RotateCcw, LayoutList, Columns3, Filter, Archive, ChevronDown, ChevronRight, Paperclip,
-  MessageSquare, MessagesSquare, CornerDownRight, CheckCircle2, AlertTriangle, XCircle, BarChart3, Clock, ListTodo, Loader2,
+  ListChecks, Plus, Search, RotateCcw, LayoutList, Filter, X, Paperclip,
+  MessageSquare, MessagesSquare, CornerDownRight, CheckCircle2, AlertTriangle, XCircle, BarChart3, ListTodo, Loader2,
 } from 'lucide-react';
 import { Button } from '../ui';
 import { api } from '../../services/api';
 import TaskFormModal from './TaskFormModal';
 import TaskDetailDrawer from './TaskDetailDrawer';
-import { GROUP_STYLE, StatusChip, PriorityChip, Avatar, fmtDate } from './shared';
+import { StatusChip, PriorityChip, Avatar, fmtDate } from './shared';
 import { DataTable, Column, naturalSort } from '../ui/DataTable';
 import Select from '../ui/Select';
 
-const DEFAULT_FILTERS = { group: '', priority: '', function_code: '', reference_code: '', accountable_id: '', follow_up: '', scope: 'all', due: '' };
-// A preset left by another page (Today > To close today) - read once, then cleared.
+const DEFAULT_FILTERS = { group: '', priority: '', function_code: '', reference_code: '', follow_up: '', scope: 'all', due: '', target_date: '' };
+const DUE_LABEL = { today: 'Due today or overdue', delayed: 'Delayed', week: 'Due this week' };
+const SCOPE_LABEL = { accountable: 'I am accountable', assigned: 'Assigned to me', created: 'Created by me' };
+// A preset left by another page (Today cards, Today > To close today) - read once, then cleared.
+// React dev mode runs a state initialiser twice, so a just-read preset is remembered for a moment.
+let lastPreset = { value: null, at: 0 };
 function takePreset() {
   try {
     const raw = sessionStorage.getItem('cpms.actionPreset');
-    if (!raw) return null;
+    if (!raw) return Date.now() - lastPreset.at < 2000 ? lastPreset.value : null;
     sessionStorage.removeItem('cpms.actionPreset');
-    return JSON.parse(raw);
+    const p = JSON.parse(raw);
+    const value = {};
+    if (['today', 'delayed', 'week'].includes(p?.due)) value.due = p.due;
+    if (['accountable', 'assigned', 'created'].includes(p?.scope)) value.scope = p.scope;
+    lastPreset = { value: Object.keys(value).length ? value : null, at: Date.now() };
+    return lastPreset.value;
   } catch { return null; }
 }
 
@@ -73,17 +83,24 @@ function People({ list }) {
 }
 
 const COLS = [
-  ['task_code', 'Task ID'], ['name', 'Task Name'], ['status', 'Status'], ['priority', 'Priority'], ['function', 'Function'],
-  ['reference', 'Reference'], ['accountable', 'Accountable'], ['responsible', 'Responsible'], ['target_date', 'Target Date'],
-  ['follow_up', 'Follow-up'], ['next_follow_up_date', 'Follow-up Date'], ['added_by', 'Added By'], ['created_at', 'Created On'],
+  ['task_code', 'Task ID'], ['name', 'Task Name'], ['accountable', 'Accountable'], ['responsible', 'Receivable'], ['status', 'Status'],
+  ['priority', 'Priority'], ['function', 'Function'], ['target_date', 'Target Date'], ['follow_up', 'Follow-up'],
+  ['next_follow_up_date', 'Follow-up Date'], ['added_by', 'Added By'],
 ];
+// Plain text of each column for the Excel download (the cells themselves hold avatars and chips).
+const names = (list) => (list || []).map((x) => x.name).join(', ');
+const EXPORT = {
+  task_code: (t) => t.task_code, name: (t) => t.name, accountable: (t) => t.accountable?.name || '', responsible: (t) => names(t.responsible),
+  status: (t) => (t.group === 'DELAYED' ? 'Delayed' : t.status_label), priority: (t) => t.priority_label || '', function: (t) => t.function || '',
+  target_date: (t) => fmtDate(t.target_date), follow_up: (t) => t.follow_up_label || '', next_follow_up_date: (t) => fmtDate(t.next_follow_up_date),
+  added_by: (t) => t.added_by?.name || '',
+};
 const PRIORITY_RANK = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
 const STATUS_RANK = { TODO: 1, IN_PROGRESS: 2, SUBMITTED: 3, DELAYED: 4, COMPLETED: 5, CANCELLED: 6 };
 const FOLLOW_RANK = { DAILY: 1, WEEKLY: 2, BI_WEEKLY: 3, MONTHLY: 4, NONE: 5 };
 const TASK_SORT = {
   status: (t) => STATUS_RANK[t.group === 'DELAYED' ? 'DELAYED' : t.status],
   priority: (t) => PRIORITY_RANK[t.priority],
-  reference: (t) => t.reference,
   accountable: (t) => t.accountable?.name,
   responsible: (t) => t.responsible?.[0]?.name,
   follow_up: (t) => FOLLOW_RANK[t.follow_up],
@@ -116,14 +133,12 @@ const TASK_CELLS = {
   status: ['px-3 py-2', (t) => <StatusChip code={t.group === 'DELAYED' ? 'DELAYED' : t.status} label={t.group === 'DELAYED' ? 'Delayed' : t.status_label} />],
   priority: ['px-3 py-2', (t) => <PriorityChip code={t.priority} label={t.priority_label} />],
   function: ['px-3 py-2 whitespace-nowrap', (t) => t.function],
-  reference: ['px-3 py-2 whitespace-nowrap text-slate-600', (t) => t.reference || '—'],
   accountable: ['px-3 py-2', (t) => <People list={[t.accountable]} />],
   responsible: ['px-3 py-2', (t) => <People list={t.responsible} />],
   target_date: [(t) => `px-3 py-2 whitespace-nowrap font-semibold ${t.overdue ? 'text-rose-600' : 'text-slate-700'}`, (t) => fmtDate(t.target_date)],
   follow_up: ['px-3 py-2 whitespace-nowrap', (t) => t.follow_up_label],
   next_follow_up_date: ['px-3 py-2 whitespace-nowrap text-slate-600', (t) => fmtDate(t.next_follow_up_date)],
   added_by: ['px-3 py-2 whitespace-nowrap', (t) => t.added_by.name],
-  created_at: ['px-3 py-2 whitespace-nowrap text-slate-500', (t) => fmtDate(t.created_at)],
 };
 
 // The Delayed group is shown at the top, ahead of To do and the rest.
@@ -139,7 +154,7 @@ function TaskTable({ groups, onOpen }) {
         value={tasks}
         dataKey="id"
         label="tasks"
-        tableClassName="min-w-[1500px]"
+        tableClassName="min-w-[1400px]"
         emptyMessage={<span className="text-xs text-slate-400">No tasks</span>}
         sortField={sort.field}
         sortOrder={sort.order}
@@ -149,7 +164,7 @@ function TaskTable({ groups, onOpen }) {
         pt={{ bodyRow: { tabIndex: 0 } }}
       >
         {COLS.map(([k, c]) => (
-          <Column key={k} field={k} header={c} sortable
+          <Column key={k} field={k} header={c} sortable exportValue={EXPORT[k]}
                   sortFunction={TASK_SORT[k] ? sortBy(TASK_SORT[k]) : undefined}
                   headerClassName="px-3 py-2.5 font-bold whitespace-nowrap"
                   bodyClassName={TASK_CELLS[k][0]} body={TASK_CELLS[k][1]} />
@@ -162,132 +177,28 @@ function TaskTable({ groups, onOpen }) {
 // Enter on a focused task row opens it, like a click.
 const openRowOnEnter = (e) => { if (e.key === 'Enter' && e.target.tagName === 'TR') e.target.click(); };
 
-function TaskBoard({ groups, onOpen }) {
-  return (
-    <div className="flex gap-3 overflow-x-auto p-3">
-      {groups.map((g) => (
-        <div key={g.code} className="w-72 shrink-0 rounded-xl bg-slate-100/80 border border-slate-200 flex flex-col max-h-[70vh]">
-          <div className="px-3 py-2.5 flex items-center gap-2 font-bold text-[#0d2a44] text-sm">
-            <span className={`w-2.5 h-2.5 rounded-full ${GROUP_STYLE[g.code].bar}`} />{g.label}
-            <span className="ml-auto text-xs bg-white rounded-full px-2 py-0.5">{g.count}</span>
-          </div>
-          <div className="px-2 pb-2 space-y-2 overflow-y-auto">
-            {g.tasks.map((t) => (
-              <button key={t.id} onClick={() => onOpen(t.id)} className="w-full text-left rounded-lg bg-white border border-slate-200 p-3 hover:border-[#f26522] shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-slate-400 flex items-center gap-1.5">{t.task_code}<UnreadBadges unread={t.unread} /></span>
-                  <PriorityChip code={t.priority} label={t.priority_label} />
-                </div>
-                <p className={`text-sm font-semibold text-[#0d2a44] mt-1 ${t.status === 'CANCELLED' ? 'line-through text-slate-500' : ''}`}>{t.name}</p>
-                <p className="text-[11px] text-slate-500 mt-1">{t.function}{t.reference ? ` · ${t.reference}` : ''}</p>
-                <div className="flex items-center justify-between mt-2">
-                  <People list={[t.accountable]} />
-                  <span className={`text-[11px] font-semibold ${t.overdue ? 'text-rose-600' : 'text-slate-500'}`}>{fmtDate(t.target_date)}</span>
-                </div>
-              </button>
-            ))}
-            {g.tasks.length === 0 && <p className="text-xs text-slate-400 text-center py-4">No tasks</p>}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ReportTable({ title, rows, people }) {
-  const th = 'px-3 py-2 font-bold whitespace-nowrap';
-  const thR = `${th} text-right`;
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-      <h4 className="px-4 py-2.5 border-b border-slate-100 text-xs font-extrabold text-[#0d2a44]">{title}</h4>
-      <div className="overflow-x-auto">
-      <DataTable value={rows} dataKey="key">
-        <Column field="label" header={people ? 'Person' : 'Function'} sortable headerClassName={`${th} text-left`}
-                bodyClassName="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap"
-                body={(x) => (people ? <span className="inline-flex items-center gap-2"><Avatar name={x.label} />{x.label}</span> : x.label)} />
-        <Column field="total" header="Total" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right" />
-        <Column field="open" header="Open" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right" />
-        <Column field="delayed" header="Delayed" sortable alignHeader="right" headerClassName={thR}
-                bodyClassName={(x) => `px-3 py-2 text-right font-bold ${x.delayed ? 'text-rose-600' : 'text-slate-400'}`} />
-        <Column field="completed" header="Completed" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right text-emerald-700" />
-        <Column field="cancelled" header="Cancelled" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right text-slate-500" />
-        <Column field="completion_pct" header="Completion" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right whitespace-nowrap"
-                body={(x) => (x.completion_pct == null ? '—' : (
-                  <span className="inline-flex items-center gap-2 justify-end">
-                    <span className="w-16 h-1.5 rounded bg-slate-100 overflow-hidden"><span className="block h-full bg-emerald-500" style={{ width: `${x.completion_pct}%` }} /></span>
-                    {x.completion_pct}%
-                  </span>
-                ))} />
-        <Column field="on_time_pct" header="On-Time" sortable alignHeader="right" headerClassName={thR} bodyClassName="px-3 py-2 text-right whitespace-nowrap"
-                body={(x) => (x.on_time_pct == null ? '—' : `${x.on_time_pct}%`)} />
-      </DataTable>
-      </div>
-    </div>
-  );
-}
-
-function OverdueTable({ rows, onOpen }) {
-  const th = 'px-3 py-2 font-bold whitespace-nowrap';
-  return (
-    <div className="overflow-x-auto">
-    <DataTable value={rows} dataKey="id" label="tasks" sortField="days_overdue" sortOrder={-1}
-               rowClassName={() => 'cursor-pointer hover:bg-rose-50/40'} onRowClick={(e) => onOpen(e.data.id)}>
-      <Column field="task_code" header="Task ID" sortable headerClassName="px-4 py-2 font-bold whitespace-nowrap" bodyClassName="px-4 py-2 font-mono text-xs text-slate-500 whitespace-nowrap" />
-      <Column field="name" header="Task Name" sortable headerClassName={th} bodyClassName="px-3 py-2 font-semibold text-[#0d2a44] whitespace-nowrap" />
-      <Column field="accountable" header="Accountable" sortable headerClassName={th} bodyClassName="px-3 py-2 whitespace-nowrap"
-              body={(t) => <span className="inline-flex items-center gap-2"><Avatar name={t.accountable} />{t.accountable}</span>} />
-      <Column field="target_date" header="Target Date" sortable headerClassName={th} bodyClassName="px-3 py-2 text-rose-600 font-semibold whitespace-nowrap"
-              body={(t) => fmtDate(t.target_date)} />
-      <Column field="days_overdue" header="Overdue By" sortable headerClassName={th} bodyClassName="px-3 py-2 text-rose-600 font-bold whitespace-nowrap"
-              body={(t) => `${t.days_overdue} days`} />
-      <Column field="status_label" header="Status" sortable headerClassName={th} bodyClassName="px-3 py-2 text-slate-500 whitespace-nowrap" />
-    </DataTable>
-    </div>
-  );
-}
-
-function ActionReport({ onOpen }) {
+function ActionReport() {
   const [r, setR] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => { api.actions.report().then(setR).catch((e) => setErr(e.message)); }, []);
   if (err) return <p className="p-6 text-rose-600">{err}</p>;
   if (!r) return <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#f26522]" /></div>;
   const s = r.summary;
-  const Table = ReportTable;
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        {[['Total Tasks', s.total, 'text-[#0d2a44]'], ['Open', s.open, 'text-sky-700'], ['Delayed', s.delayed, 'text-rose-600'],
-          ['Completed', s.completed, 'text-emerald-600'], ['On-Time Completion', s.on_time_pct == null ? '—' : `${s.on_time_pct}%`, 'text-indigo-700'],
-          ['Due in 7 Days', s.due_this_week, 'text-amber-600']].map(([l, v, c]) => (
-          <div key={l} className="min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <p className="text-[11px] font-bold text-slate-400 truncate" title={l}>{l}</p>
-            <p className={`text-2xl font-extrabold truncate ${c}`}>{v}</p>
-          </div>
-        ))}
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="text-xs font-extrabold text-[#0d2a44] mb-2">Status Distribution</p>
-        <div className="flex h-4 rounded-full overflow-hidden bg-slate-100">
-          {r.by_group.filter((g) => g.count).map((g) => (
-            <div key={g.code} title={`${g.label}: ${g.count}`} className={GROUP_STYLE[g.code].bar} style={{ width: `${(g.count / Math.max(1, s.total)) * 100}%` }} />
-          ))}
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <p className="text-[11px] font-bold text-slate-400 truncate" title="Pending Tasks">Pending Tasks</p>
+          <p className="text-2xl font-extrabold text-sky-700">
+            {s.open}
+            {s.delayed > 0 && <span className="ml-1.5 text-sm font-bold text-rose-600">({s.delayed} tasks delayed)</span>}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-3 mt-2 text-xs text-slate-600">
-          {r.by_group.map((g) => <span key={g.code} className="flex items-center gap-1"><span className={`w-2.5 h-2.5 rounded-full ${GROUP_STYLE[g.code].bar}`} />{g.label} {g.count}</span>)}
-        </div>
-      </div>
-      <div className="grid 2xl:grid-cols-2 gap-4">
-        <Table title="By Accountable Person" rows={r.by_accountable} people />
-        <Table title="By Function" rows={r.by_function} />
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <h4 className="px-4 py-2.5 border-b border-slate-100 text-xs font-extrabold text-rose-700 flex items-center gap-1.5"><Clock className="w-4 h-4" />Overdue Tasks</h4>
-        {r.overdue.length === 0 ? <p className="px-4 py-4 text-sm text-slate-400">Nothing overdue.</p> : <OverdueTable rows={r.overdue} onOpen={onOpen} />}
       </div>
     </div>
   );
 }
+
 
 /** fixedTab ('tasks' | 'report'): shown inside another page (Today and actions > Questions), which draws the
  *  Tasks / Action Taken Report switch itself; this component then hides its own tab row and outer spacing. */
@@ -295,16 +206,16 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
   const [lookups, setLookups] = useState(null);
   const [ownTab, setTab] = useState('tasks');
   const tab = fixedTab || ownTab;
-  const [view, setView] = useState('table');
   const [search, setSearch] = useState('');
   const [showSubtasks, setShowSubtasks] = useState(true); // sub-tasks are listed under their task by default
-  const [archived, setArchived] = useState(false);
   const [preset] = useState(takePreset);
+  // Always opens from the default state; only a preset from the Today page changes it.
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS, ...(preset || {}) }));
   const [showFilters, setShowFilters] = useState(!!preset);
+  const location = useLocation();
+  const firstNav = useRef(true);
   const [data, setData] = useState({ groups: [], total: 0 });
   const [loading, setLoading] = useState(true);
-  const [collapsed, setCollapsed] = useState({});
   const [form, setForm] = useState(null); // {mode, task?, parent?}
   const [openId, setOpenId] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -312,6 +223,13 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
   const [drawerVersion, setDrawerVersion] = useState(0);
   const [drawerTab, setDrawerTab] = useState(null);
   const q = useDebounced(search);
+
+  // The Today page sent us here while this page was already open: apply its preset too.
+  useEffect(() => {
+    if (firstNav.current) { firstNav.current = false; return; }
+    const p = takePreset();
+    if (p) { setFilters({ ...DEFAULT_FILTERS, ...p }); setSearch(''); setShowFilters(true); }
+  }, [location.key]);
 
   // Opened from the notification bell.
   useEffect(() => {
@@ -331,20 +249,26 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setData(await api.actions.list({ q, ...filters, archived, show_subtasks: showSubtasks }));
+      setData(await api.actions.list({ q, ...filters, show_subtasks: showSubtasks }));
     } catch (e) {
       toast('error', 'Could not load tasks', e.message);
     } finally {
       setLoading(false);
     }
-  }, [q, filters, archived, showSubtasks, toast]);
+  }, [q, filters, showSubtasks, toast]);
 
   useEffect(() => { api.actions.lookups().then(setLookups).catch((e) => toast('error', 'Could not load settings', e.message)); }, [toast]);
   useEffect(() => { load(); }, [load]);
 
   const refresh = () => { load(); setReportKey((k) => k + 1); };
-  const reset = () => { setSearch(''); setFilters(DEFAULT_FILTERS); setShowSubtasks(true); setArchived(false); setCollapsed({}); };
+  const reset = () => { setSearch(''); setFilters(DEFAULT_FILTERS); setShowSubtasks(true); };
   const activeFilters = Object.entries(filters).filter(([k, v]) => v && !(k === 'scope' && v === 'all')).length;
+  const clearFilter = (...keys) => setFilters((f) => ({ ...f, ...Object.fromEntries(keys.map((k) => [k, DEFAULT_FILTERS[k]])) }));
+  const chips = [
+    filters.due && ['due', `Showing: ${DUE_LABEL[filters.due]}`, ['due']],
+    filters.scope !== 'all' && ['scope', SCOPE_LABEL[filters.scope], ['scope']],
+    filters.target_date && ['target_date', `Target date: ${fmtDate(filters.target_date)}`, ['target_date']],
+  ].filter(Boolean);
   const setF = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const sel = 'rounded-md border border-slate-300 bg-white text-sm px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#f26522]/50';
   const refsForFilter = (lookups?.references || []).filter((r) => !filters.function_code || !r.function_code || r.function_code === filters.function_code);
@@ -380,7 +304,7 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
           </div>
         )}
 
-        {(tab === 'report' || tab === 'combined') && <ActionReport key={reportKey} onOpen={setOpenId} />}
+        {(tab === 'report' || tab === 'combined') && <ActionReport key={reportKey} />}
         {tab === 'report' ? null : (
           <>
             {tab === 'combined' && <h3 className="px-4 pt-4 text-sm font-extrabold text-[#0d2a44]">Tasks and Sub-Tasks</h3>}
@@ -398,29 +322,18 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 <option value="">All statuses</option>{(lookups?.groups || []).map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}
               </Select>
               <Button variant="ghost" icon={RotateCcw} onClick={reset}>Reset</Button>
-              <div className="inline-flex rounded-md border border-slate-300 overflow-hidden" role="group" aria-label="View">
-                {[['table', 'Table', LayoutList], ['board', 'Board', Columns3]].map(([k, l, Icon]) => (
-                  <button key={k} onClick={() => setView(k)} aria-pressed={view === k}
-                          className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold ${view === k ? 'bg-[#0d2a44] text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
-                    <Icon className="w-4 h-4" />{l}
-                  </button>
-                ))}
-              </div>
               <Button variant={showFilters || activeFilters ? 'navy' : 'secondary'} icon={Filter} onClick={() => setShowFilters((s) => !s)}>
                 Filter{activeFilters ? ` (${activeFilters})` : ''}
               </Button>
-              <Button variant={archived ? 'navy' : 'secondary'} icon={Archive} onClick={() => setArchived((a) => !a)}>Archived</Button>
             </div>
 
             {showFilters && (
               <div className="px-3 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap gap-2 items-center">
                 <Select aria-label="Scope" value={filters.scope} onChange={setF('scope')} className={sel}>
-                  <option value="all">All visible tasks</option><option value="accountable">I am accountable</option>
+                  <option value="all">Visible Tasks</option><option value="accountable">I am accountable</option>
                   <option value="assigned">Assigned to me</option><option value="created">Created by me</option>
                 </Select>
-                <Select aria-label="Due" value={filters.due} onChange={setF('due')} className={sel}>
-                  <option value="">Any due date</option><option value="today">Due today or overdue (open)</option>
-                </Select>
+                <input type="date" aria-label="Target date" title="Show tasks with this target date" value={filters.target_date} onChange={setF('target_date')} className={sel} />
                 <Select aria-label="Priority" value={filters.priority} onChange={setF('priority')} className={sel}>
                   <option value="">All priorities</option>{(lookups?.priorities || []).map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
                 </Select>
@@ -430,9 +343,6 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 <Select aria-label="Reference" value={filters.reference_code} onChange={setF('reference_code')} className={sel}>
                   <option value="">All references</option>{refsForFilter.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
                 </Select>
-                <Select aria-label="Accountable" value={filters.accountable_id} onChange={setF('accountable_id')} className={sel}>
-                  <option value="">Any accountable</option>{(lookups?.people || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </Select>
                 <Select aria-label="Follow-up" value={filters.follow_up} onChange={setF('follow_up')} className={sel}>
                   <option value="">Any follow-up</option>{(lookups?.follow_ups || []).map((f) => <option key={f.code} value={f.code}>{f.label}</option>)}
                 </Select>
@@ -441,18 +351,24 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
 
             <div className="px-3 py-2 text-xs text-slate-500 flex items-center gap-2 border-b border-slate-100">
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#f26522]" />}
-              {data.total} task{data.total === 1 ? '' : 's'}{archived ? ' in archive' : ''}
+              {data.total} task{data.total === 1 ? '' : 's'}
+              {chips.map(([k, label, keys]) => (
+                <span key={k} className="inline-flex items-center gap-1 rounded-full bg-[#0d2a44] text-white pl-2.5 pr-1.5 py-0.5 text-[11px] font-semibold">
+                  {label}
+                  <button type="button" onClick={() => clearFilter(...keys)} aria-label={`Clear filter: ${label}`} className="rounded-full hover:bg-white/20 p-0.5"><X className="w-3 h-3" /></button>
+                </span>
+              ))}
             </div>
 
             {!loading && data.total === 0 ? (
               <div className="py-16 text-center">
                 <ListChecks className="w-10 h-10 mx-auto text-slate-300" />
-                <p className="mt-2 font-bold text-slate-600">{archived ? 'No archived tasks' : 'No tasks match your view'}</p>
-                <p className="text-xs text-slate-400">Adjust search or filters{lookups?.can_create && !archived ? ', or create a new task' : ''}.</p>
+                <p className="mt-2 font-bold text-slate-600">No tasks match your view</p>
+                <p className="text-xs text-slate-400">Adjust search or filters{lookups?.can_create ? ', or create a new task' : ''}.</p>
               </div>
-            ) : view === 'table' ? (
+            ) : (
               <TaskTable groups={delayedFirst(data.groups)} onOpen={setOpenId} />
-            ) : <TaskBoard groups={delayedFirst(data.groups)} onOpen={setOpenId} />}
+            )}
           </>
         )}
       </div>

@@ -34,12 +34,15 @@ from app.management.kpi_library.formula import FormulaError, MissingOperand, Zer
 from app.models.entities import KPI, Employee, KPITarget
 from app.models.kpi_library import DataApi, KpiPeriodLock, KpiVersion
 from app.models.meter_installation import InstallAreaOwner
-from app.models.meter_sources import MeterCommArea, StockInventoryMonth, StockLedger
+from app.models.meter_sources import HindranceArea, MeterCommArea, StockInventoryMonth, StockLedger, WcExceptionGroup
 
 COMM_CODES = ('GEN_004B', 'GEN_004A', 'GEN_004', 'GEN_010A', 'GEN_010', 'GEN_010B', 'GEN_012A', 'GEN_012',
               'GEN_008B', 'GEN_008', 'GEN_002')
 INV_CODES = ('GEN_006A', 'GEN_006')
-APIS = {'meter-comm': 'comm', 'stock-inventory': 'inv'}  # Data APIs these KPIs read
+# GEN_013 Meter installations blocked by hindrances; GEN_014 Open hindrance ageing (average days) = GEN_014A / GEN_014B
+HIND_CODES = ('GEN_013', 'GEN_014A', 'GEN_014B', 'GEN_014')
+HIND_FIELDS = ('blocked_mi', 'age_meter_days')
+APIS = {'meter-comm': 'comm', 'stock-inventory': 'inv', 'hindrance': 'hind'}  # Data APIs these KPIs read
 CONSUMPTION_TYPES = ('MIN', 'CTI')  # issues of material to contractors for installation
 NON_COMM_TARGET = 2.0
 FIELDS = ('total_mi', 'total_mi_n3', 'never_comm', 'nc_not_in_hes', 'nc_not_registered', 'nc_inactive', 'nc_no_date',
@@ -148,10 +151,48 @@ async def inventory_months(db, tender: str) -> dict:
     return out
 
 
+AGE_BUCKETS = (('b0_7', 0, 7), ('b8_15', 8, 15), ('b16_30', 16, 30), ('b31_60', 31, 60), ('b_gt60', 61, 10 ** 9))
+
+
+async def build_hindrance_area(db, today: date | None = None) -> int:
+    """Rebuild this month's open-hindrance snapshot (table hindrance_area) from the WC Consumer Exception Form groups.
+
+    Open = Installation-type exceptions (Is Active rows only, one consumer once per area and reason - done when the form is
+    loaded) whose earliest survey date is on or before the cutoff. Cutoff = today. Earlier months' snapshots are kept, so the
+    history builds up month by month. Ageing days = cutoff - earliest survey date of the group."""
+    today = today or date.today()
+    month = month_start(today)
+    from app.db.session import engine
+    async with engine.begin() as conn:
+        await conn.run_sync(lambda c: HindranceArea.__table__.create(c, checkfirst=True))
+    # projects whose form was loaded with its consumer rows already have exact month-by-month snapshots (basis FILE)
+    exact = set((await db.scalars(select(HindranceArea.tender_no).where(HindranceArea.basis == 'FILE').distinct())).all())
+    await db.execute(delete(HindranceArea).where(HindranceArea.month_start == month, HindranceArea.basis == 'GROUPS'))
+    rows = (await db.scalars(select(WcExceptionGroup).where(WcExceptionGroup.etype == 'Installation',
+                                                             WcExceptionGroup.first_on.is_not(None),
+                                                             WcExceptionGroup.first_on <= today,
+                                                             WcExceptionGroup.tender_no.not_in(exact or {''})))).all()
+    n = 0
+    for g in rows:
+        age = max((today - g.first_on).days, 0)
+        b = {k: 0 for k, _, _ in AGE_BUCKETS}
+        for k, lo, hi in AGE_BUCKETS:
+            if lo <= age <= hi:
+                b[k] = g.meters
+        db.add(HindranceArea(month_start=month, cutoff_date=today, tender_no=g.tender_no, discom=g.discom,
+                             circle_code=g.circle_code, division_code=g.division_code, subdivision_code=g.subdivision_code,
+                             reason=g.reason, blocked_mi=g.meters, age_meter_days=g.meters * age, max_age_days=age, **b))
+        n += 1
+    await db.commit()
+    return n
+
+
 async def compute_meter_kpis() -> dict:
     run_ref = f'METER-{uuid.uuid4().hex[:8].upper()}'
-    codes = COMM_CODES + INV_CODES
+    codes = COMM_CODES + INV_CODES + HIND_CODES
     async with SessionLocal() as db:
+        hind_rows = await build_hindrance_area(db)
+        hind_areas = (await db.scalars(select(HindranceArea))).all()
         kpis = {k.code: k for k in (await db.scalars(select(KPI).where(KPI.code.in_(codes)))).all()}
         versions = pick_versions(list((await db.scalars(select(KpiVersion).where(KpiVersion.kpi_code.in_(codes)))).all()))
         measures = {a.code: {m['name']: m for m in jload(a.measures, [])}
@@ -234,6 +275,24 @@ async def compute_meter_kpis() -> dict:
                          'areas': [f'{o.level}:{o.tender_no}:{o.area_code}' for o in mine]}
                 for code in COMM_CODES:
                     if code != 'GEN_002':   # SAT is written month by month below
+                        await write(code, emp_id, m, f, extra)
+            # open hindrances: the snapshot of each month, summed over the person's areas (zero when the area has none)
+            if hind_areas:
+                hmonths = sorted({a.month_start for a in hind_areas})
+                for m in hmonths:
+                    if m in locked:
+                        continue
+                    f = {k: 0 for k in HIND_FIELDS}
+                    cutoff = None
+                    for a in hind_areas:
+                        if a.month_start == m and any(inside(a, o) for o in mine):
+                            for k in HIND_FIELDS:
+                                f[k] += getattr(a, k) or 0
+                            cutoff = a.cutoff_date
+                    extra = {'cutoff_date': (cutoff or max(a.cutoff_date for a in hind_areas if a.month_start == m)).isoformat(),
+                             'basis': 'Open Installation exceptions (WC Consumer Exception Form), ageing = cutoff - earliest survey date',
+                             'areas': [f'{o.level}:{o.tender_no}:{o.area_code}' for o in mine]}
+                    for code in HIND_CODES:
                         await write(code, emp_id, m, f, extra)
             # SAT meters of every month up to the latest report month: the SAT-list meters dated in that month
             if last_month and 'GEN_002' in versions:

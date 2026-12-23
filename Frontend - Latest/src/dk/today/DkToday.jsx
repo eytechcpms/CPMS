@@ -271,8 +271,8 @@ function Cards({ d }) {
   const of = monthBase ? ', this month' : '';
   void base; void target; // Plan, Actual and Target boxes are hidden on Today; only the two rates show
   const items = [
-    { key: 'current', label: 'Current MI Rate', hint: 'Average meter installations completed per day so far in the selected period.', value: cur ? rate(cur.perDay) : '0', detail: '' },
-    { key: 'ask', label: 'Required MI Rate', hint: 'Meter installations still needed to meet the target, divided by the days left in the selected period.', value: ask ? (ask.met ? 'Met' : rate(ask.perDay)) : '0', detail: '' }];
+    { key: 'current', label: 'Current MI Rate', hint: 'Average meter installations completed per day so far in the selected period.', value: cur ? rate(cur.perDay) : '0', detail: 'Average daily meter installations achieved' },
+    { key: 'ask', label: 'Required MI Rate', hint: 'Meter installations still needed to meet the target, divided by the days left in the selected period.', value: ask ? (ask.met ? 'Met' : rate(ask.perDay)) : '0', detail: 'Daily installations needed to meet target' }];
   return (
     <div className="ui-four ui-five" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }} role="group" aria-label={`Current and required MI rate, ${s.label}`}>
       {items.map((f, i) => (
@@ -381,10 +381,10 @@ function Facts({ d }) {
   const g = d.game, out = [];
   if (g) {
     const n = g.streak?.days || 0, p = g.streak?.paused || 0, held = p ? `, ${num(p)} paused by a hindrance` : '';
-    out.push({ label: 'Streak', title: 'Plan achieved for consecutive days', hint: 'Number of days in a row when MI target was met.', value: num(n), detail: n ? `working ${n === 1 ? 'day' : 'days'} on target${held}` : '' });
+    out.push({ label: 'Streak', title: 'Streak', hint: 'Number of days in a row when MI target was met.', value: num(n), detail: `Consecutive days the plan was achieved${held}` });
     const be = g.bestEver || {}, self = be.self && be.self.day, across = be.across && be.across.day;
     const acrossSaid = across ? `Best ever across: ${num(across.value)}, ${holderOf(across)}.` : '';
-    out.push({ label: 'Best Ever', title: 'Best Ever Achievement', hint: 'Highest meter installation achieved on', value: self ? num(self.value) : null, detail: self ? [`(Met on ${dateWords(self.date).replace(/ /g, '-')})`, acrossSaid].filter(Boolean).join(' ') : acrossSaid || 'Appears with the first figures' });
+    out.push({ label: 'Best Ever', title: 'Best Ever Achievement', hint: self ? `Highest meter installation achieved on ${dateWords(self.date).replace(/ /g, '-')}` : 'Highest meter installation achieved on', value: self ? num(self.value) : null, detail: self ? [`Met on ${dateWords(self.date).replace(/ /g, '-')}`, acrossSaid].filter(Boolean).join(' ') : acrossSaid || 'Appears with the first figures' });
   }
   return (
     <div className="me-facts">
@@ -489,11 +489,6 @@ function Board({ go, period, from, on, onData, cardsExtra, closeExtra }) {
             {d.message && !has && <div className="ui-empty"><b>No Figures to Show</b>{d.message}</div>}
             <Facts d={d} />
             <Closing d={d} go={go} mid={cardsExtra} after={closeExtra} />
-            {has && (
-              <More label="Markers and How They Are Earned">
-                <Rows go={go} rows={(d.game?.markers || []).map((m) => ({ key: m.id, title: m.label, sub: m.earned ? 'Earned. It is worked out afresh each day.' : m.hint, tone: m.earned ? 'good' : null, value: m.earned ? 'Earned' : 'Not Yet' }))} />
-              </More>
-            )}
           </>
         )}
       </div>

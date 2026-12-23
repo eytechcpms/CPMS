@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Flag, Target, CheckCircle2, Activity, Gauge, Package, Users, CalendarCheck, OctagonAlert, ShieldCheck } from 'lucide-react';
 import { useDk } from '../../data/dkData';
-import { Page, Loaded, Seg, Strip, Card, Meter, Pill, int, num, pct, day, toneOfPct } from '../kit';
+import { Page, Loaded, Seg, Strip, Card, Meter, Pill, usePaged, int, num, pct, day, toneOfPct } from '../kit';
 import PeriodStepper from '../../PeriodStepper';
 import { Card_, Attention } from './MyCardPage';
 import './mycard.css';
@@ -120,7 +120,7 @@ function Body({ d, period, league, card, hind, role, cardMonth, currentUser }) {
           {rd.through ? ` · figures to ${day(rd.through)}` : ''}
         </p>
         <section className="dkm-card mn-hero">
-          <small>{tPct != null ? `Percent of target, ${pname}` : `Meters installed, ${pname}`}</small>
+          <small>{tPct != null ? (period === 'month' ? 'Target Percentage Achieved in Month' : `Target Percentage Achieved, ${pname}`) : `Meters installed, ${pname}`}</small>
           <b className={tPct != null ? `mn-${toneOfPct(tPct)}` : ''}>{tPct != null ? pct(tPct) : int(s.installs ?? actual)}</b>
           {tPct != null ? <Meter value={tPct} tone={toneOfPct(tPct)} label={`${int(tDone)} of ${int(target)}`} />
             : <span className="dkm-muted dkm-small">No target for this period, so there is nothing to measure against.</span>}
@@ -149,7 +149,6 @@ function Body({ d, period, league, card, hind, role, cardMonth, currentUser }) {
         </Card>
         {card.data?.card && <Attention c={card.data.card} />}
         <Enablers d={d} hind={hind} card={card} />
-        <Best d={d} />
         <Fold title="Day by day"><DayTable days={days} month={month} /></Fold>
         <Fold title="How these are worked out"><How /></Fold>
       </div>
@@ -182,20 +181,6 @@ function Enablers({ d, hind, card }) {
             <Pill tone={TONE[it.state]}>{it.state || 'No figure'}</Pill>
           </li>
         ))}
-      </ul>
-    </Card>
-  );
-}
-
-/* ---------- best ever ---------- */
-function Best({ d }) {
-  const be = obj(obj(obj(d.game).bestEver).self);
-  if (!be.day && !be.month) return null;
-  return (
-    <Card title="Best ever" note="meters installed">
-      <ul className="dkm-list">
-        {be.day && <li><div className="grow"><b>Best ever, day</b><span>{day(be.day.date)}</span></div><b>{int(be.day.value)}</b></li>}
-        {be.month && <li><div className="grow"><b>Best ever, month</b><span>{monthWords(be.month.month)}</span></div><b>{int(be.month.value)}</b></li>}
       </ul>
     </Card>
   );
@@ -282,8 +267,9 @@ function Fold({ title, children }) {
 }
 
 function DayTable({ days, month }) {
-  const rows = days.filter((x) => x.d.slice(0, 7) === month);
-  if (!rows.length) return <p className="dkm-empty">Each day of the month appears here with its counts once figures arrive.</p>;
+  const all = days.filter((x) => x.d.slice(0, 7) === month);
+  const { items: rows, pager } = usePaged(all, 10, 'days');
+  if (!all.length) return <p className="dkm-empty">Each day of the month appears here with its counts once figures arrive.</p>;
   return (
     <>
       <p className="dkm-note" style={{ marginTop: 0 }}>Each day of {monthWords(month)}, newest first.</p>
@@ -303,6 +289,7 @@ function DayTable({ days, month }) {
           </tbody>
         </table>
       </div>
+      {pager}
     </>
   );
 }
@@ -316,7 +303,6 @@ function How() {
       <p style={{ margin: 0 }}><b>Current rate</b> is the actual over the working days counted so far. <b>Ask rate</b> is what is left of the period plan over the working days left. Working days follow the Week and Month calendar masters.</p>
       <p style={{ margin: 0 }}><b>As of</b> reads the figures as if that day were today. With no date picked, the newest figures are read.</p>
       <p style={{ margin: 0 }}><b>Peer ranking</b> places seats of your level inside each cohort by meters installed as a percent of their target for the month; at least a few seats with a target are needed to rank.</p>
-      <p style={{ margin: 0 }}><b>Best ever</b> is your highest day and month of meters installed in all the figures held.</p>
     </div>
   );
 }

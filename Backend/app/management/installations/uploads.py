@@ -946,10 +946,15 @@ async def _process_hindrance(db, j: BulkUploadJob, path: str):
     async with engine.begin() as conn:
         await conn.run_sync(lambda c: WcExceptionGroup.__table__.create(c, checkfirst=True))
     job_id, tender = j.id, j.scope_tender
+    from app.management.installations import hindrance as hind
     groups: dict[tuple, dict] = {}
+    hind_recs: list[dict] = []   # every active response, for the month-by-month hindrance KPIs (GEN_013 / GEN_014)
     n = junk = 0
     for r in iter_records(path):
         n += 1
+        rec = hind.record(r, _dmy_date(r.get('Survey Date')))
+        if rec:
+            hind_recs.append(rec)
         reason = (r.get('Exception Remark') or '').strip()[:120] or 'Not stated'
         etype = (r.get('WC Consumer Exception Type') or '').strip()[:20] or 'Survey'
         d = _dmy_date(r.get('Created On')) or _dmy_date(r.get('Survey Date'))
@@ -974,6 +979,7 @@ async def _process_hindrance(db, j: BulkUploadJob, path: str):
     for i in range(0, len(rows), 1000):
         await db.execute(insert(WcExceptionGroup), rows[i:i + 1000])
     await db.commit()
+    await hind.replace_snapshots(db, tender, hind_recs)
     j = await db.get(BulkUploadJob, job_id)
     total = sum(r['meters'] for r in rows)
     j.rows_read, j.rows_valid, j.rows_invalid, j.projects = n, n - junk, junk, tender

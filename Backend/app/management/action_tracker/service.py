@@ -477,7 +477,7 @@ class ActionTrackerService:
         return ctx, [t for t in tasks if self._visible(t, people[t.id], ctx)], people
 
     async def list(self, *, q=None, group=None, priority=None, function_code=None, reference_code=None,
-                   accountable_id=None, follow_up=None, scope='all', archived=False, show_subtasks=False, due=None):
+                   accountable_id=None, follow_up=None, scope='all', archived=False, show_subtasks=False, due=None, target_date=None):
         ctx, tasks, people = await self._visible_tasks(archived)
         ids = [t.id for t in tasks]
         att = await self._counts(ActionTaskAttachment.task_id, ids)
@@ -506,6 +506,14 @@ class ActionTrackerService:
         if due == 'today':
             # Today's "To close today" line: not completed / cancelled, target date today or earlier
             tasks = [t for t in tasks if t.target_date and t.target_date <= today() and t.status not in ('COMPLETED', 'CANCELLED')]
+        elif due == 'delayed':
+            tasks = [t for t in tasks if t.target_date and t.target_date < today() and t.status not in ('COMPLETED', 'CANCELLED')]
+        elif due == 'week':
+            # the same tasks the Today page's "Due this week" card counts: open, target date from today to 7 days ahead
+            end = today() + timedelta(days=7)
+            tasks = [t for t in tasks if t.target_date and today() <= t.target_date <= end and t.status in OPEN]
+        if target_date:
+            tasks = [t for t in tasks if t.target_date == target_date]
         rows = [self._row(t, people[t.id], ctx, funcs, refs, att, com, subs, codes, unread) for t in tasks]
         if group:
             rows = [r for r in rows if r['group'] == group]

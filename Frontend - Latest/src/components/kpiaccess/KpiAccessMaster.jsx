@@ -116,13 +116,13 @@ function MatrixTab({ lookups, setLookups, toast }) {
       <div className="rounded-lg border border-slate-200 overflow-hidden">
         <DataTable value={rows} dataKey="id" pageSize={0} label="KPIs" className="text-sm" scrollable scrollHeight="62vh"
                    rowClassName={() => 'hover:bg-orange-50/30'} emptyMessage="No KPIs match your search.">
-          <Column header="KPI Code" sortable field="code" frozen headerClassName="px-3 min-w-[130px]" bodyClassName="px-3 py-1.5 bg-white" body={(f) => (
+          <Column header="KPI Code" sortable field="code" frozen headerClassName="px-3 min-w-[130px]" bodyClassName="px-3 py-1.5 bg-white" style={{ width: 130, minWidth: 130 }} headerStyle={{ background: '#f1f5f9' }} bodyStyle={{ background: '#fff' }} body={(f) => (
             <>
               <span className="font-mono text-xs font-bold text-[#0d2a44]">{f.code}</span>
               {!f.in_scorecard && <span className="ml-1 text-[9px] text-slate-400 border border-slate-200 rounded px-1">Supporting</span>}
             </>
           )} />
-          <Column header="Name" sortable field="name" headerClassName="min-w-[220px]" bodyClassName="py-1.5" body={(f) => (
+          <Column header="Name" sortable field="name" frozen headerClassName="min-w-[220px]" bodyClassName="py-1.5 bg-white min-w-[220px]" style={{ width: 220, minWidth: 220 }} headerStyle={{ background: '#f1f5f9' }} bodyStyle={{ background: '#fff' }} body={(f) => (
             <>
               <span className="block text-xs text-slate-600 truncate max-w-[300px]" title={f.name}>{f.name}</span>
               {f.variants.length > 1 && (

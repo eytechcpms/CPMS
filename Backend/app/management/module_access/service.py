@@ -96,7 +96,8 @@ CAPS: dict[str, dict[str, tuple[list[str], str]]] = {
 ADMIN_ONLY_MODULES = {'module_access', 'role_master', 'role_assignment'}
 # Not listed here: the Questions page is the Action Tracker tab (it follows the Action Tracker module); the Work queue is switched off.
 HIDDEN_MODULES = {'dk_questions', 'dk_work'}
-LOCKED_ROLES = {'ADMIN'}
+LOCKED_ROLES: set[str] = set()   # no role is locked: Admin can show / hide modules too (the 3 admin-only pages stay protected)
+ADMIN_CODE = 'ADMIN'             # an Admin's personal exceptions are never applied (access_control ignores them)
 MANAGED_PERMS = {p for caps in CAPS.values() for perms, _ in caps.values() for p in perms}
 
 
@@ -254,7 +255,7 @@ class ModuleAccessService:
         states = {r.code: (r, await self._state(r, modules)) for r in eff}
         prof = await build_user_profile_from_db(self.db, emp)
         menu = set(prof['allowed_modules'])
-        is_admin = any(r.code in LOCKED_ROLES for r in eff)
+        is_admin = any(r.code == ADMIN_CODE for r in eff)
         over = await self._overrides(emp.id)
         rows = []
         for code, m in modules.items():
@@ -302,8 +303,8 @@ class ModuleAccessService:
             select(Role).join(EmployeeRole, EmployeeRole.role_id == Role.id)
             .where(EmployeeRole.employee_id == emp.id, Role.is_active == True))).all())
         eff = effective_roles(assigned)
-        if any(r.code in LOCKED_ROLES for r in eff):
-            raise HTTPException(422, 'This person is an Admin, who always has full access. Personal changes do not apply.')
+        if any(r.code == ADMIN_CODE for r in eff):
+            raise HTTPException(422, 'This person is an Admin: change the Admin role instead. Personal changes do not apply to an Admin.')
         modules = await self._managed()
         unknown = [c for c in modules_in if c not in modules]
         if unknown:

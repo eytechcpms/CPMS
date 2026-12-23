@@ -60,23 +60,19 @@ export default function ProfilePage({ module, currentUser: u }) {
                 : (
                   <div className="dkm-tbl-wrap">
                     <table className="dkm-tbl">
-                      <thead><tr><th>KPI</th><th className="num">Weight</th><th className="num">Plan</th><th className="num">Target</th><th>UOM</th></tr></thead>
+                      <thead><tr><th>KPI</th><th>Description</th></tr></thead>
                       <tbody>
                         {kpis.map((k) => (
                           <tr key={k.code}>
                             <td><b>{k.name}</b><span className="sub">{k.code}</span></td>
-                            <td className="num">{has(k.weight) ? `${figure(k.weight)}%` : '–'}</td>
-                            <td className="num">{has(k.plan) ? figure(k.plan) : '–'}</td>
-                            <td className="num">{has(k.target) ? (k.targetLabel || figure(k.target)) : '–'}</td>
-                            <td>{k.unit || '–'}</td>
+                            <td>{has(k.definition) ? k.definition : '–'}</td>
                           </tr>
                         ))}
-                        <tr><td><b>Total</b></td><td className="num"><b>{figure(Math.round(kpis.reduce((a, k) => a + (k.weight || 0), 0) * 100) / 100)}%</b></td><td /><td /><td /></tr>
                       </tbody>
                     </table>
                   </div>
                 )}
-          {kpis.length > 0 && <p className="dkm-note">Weights and targets as set for the month. How you did against them is on My card.</p>}
+          {kpis.length > 0 && <p className="dkm-note">Your KPIs for the month with their descriptions. Weights, targets and how you did against them are on My scorecard.</p>}
         </Card>
       </div>
     </Page>

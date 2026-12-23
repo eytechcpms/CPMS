@@ -108,6 +108,8 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
     # "Hide" modules (Setup > Module Access Master, category HIDE FOR ROLE): a role that is given one of them does not
     # see the pages it names, whatever its other roles give. They are never menu entries themselves.
     hidden = {v for m in modules_list for v in HIDE_MODULES.get(m['code'], ())}
+    if any(r.code == 'ADMIN' for r in roles):
+        hidden -= {'module_access', 'role_master', 'role_assignment'}  # an Admin can hide pages, but never lock themselves out of these
     modules_list = [m for m in modules_list if m['code'] not in HIDE_MODULES and m['view_code'] not in hidden]
     allowed_views = []
     for m in modules_list:

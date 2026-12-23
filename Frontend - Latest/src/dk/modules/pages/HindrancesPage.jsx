@@ -1,6 +1,6 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import { X } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
 import { useDkMany } from '../../data/dkData';
 import { Page, Loaded, Card, Strip, Pill, Meter, Table, Select, Seg, int, day, words, tone } from '../kit';
 
@@ -179,7 +179,7 @@ function Body({ d }) {
   );
 }
 
-/** Hindrances by category (column chart) and by age (bar chart), numbers only. */
+/** Hindrances by category (pie chart) and by age (column chart), numbers only. */
 function CatCharts({ rows, bands, bandF, total }) {
   const countIn = (r, id) => Number(obj(obj(r.bands)[id]).count) || 0;
   const cats = rows.map((r) => ({ name: r.label || words(r.category || ''), value: bandF === 'all' ? Number(r.count) || 0 : countIn(r, bandF) })).filter((x) => x.value > 0);
@@ -191,14 +191,16 @@ function CatCharts({ rows, bands, bandF, total }) {
       <div style={box}>
         <h4 style={head}>Hindrances by Category</h4>
         <div style={{ height: 320 }}>
+          {/* a pie: one slice per category, with its count and share in the legend */}
           <ResponsiveContainer>
-            <BarChart data={cats} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} height={70} angle={-20} textAnchor="end" />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#0d2a44" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
-            </BarChart>
+            <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+              <Pie data={cats} dataKey="value" nameKey="name" outerRadius="75%" paddingAngle={1}
+                   label={({ value, percent }) => `${value} (${Math.round(percent * 100)}%)`} labelLine>
+                {cats.map((s, i) => <Cell key={s.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+              </Pie>
+              <Tooltip formatter={(v, n) => [`${v} open (${Math.round((v * 100) / (cats.reduce((a, s) => a + s.value, 0) || 1))}%)`, n]} />
+              <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+            </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
@@ -206,12 +208,12 @@ function CatCharts({ rows, bands, bandF, total }) {
         <h4 style={head}>Hindrances by Age</h4>
         <div style={{ height: 320 }}>
           <ResponsiveContainer>
-            <BarChart data={ages} layout="vertical" margin={{ top: 8, right: 30, bottom: 8, left: 0 }}>
-              <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-              <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+            <BarChart data={ages} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 12 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#f26522" radius={[0, 4, 4, 0]}><LabelList dataKey="value" position="right" style={{ fontSize: 12 }} /></Bar>
+              <Bar dataKey="value" fill="#f26522" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

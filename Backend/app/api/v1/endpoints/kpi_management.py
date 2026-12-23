@@ -37,7 +37,7 @@ async def my_kpi_tree(
     acc = await KpiAccess(db).load()
     full = KpiAccess.is_full(p.roles, p.permissions)
     allowed = {k.code for k in acc.kpis.values()} if full else acc.codes_for(p.employee)
-    kpis = [k for k in acc.kpis.values() if k.is_active and k.code in allowed]
+    kpis = [k for k in acc.kpis.values() if k.is_active and k.code in allowed and not k.parent_code]  # main KPIs only
 
     today = date.today()
     try:

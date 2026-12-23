@@ -56,6 +56,10 @@ input[type='password']::-webkit-credentials-auto-fill-button{visibility:hidden;d
 /* Excel download button above every table (components/ui/DataTable.jsx) */
 .tbl-export{display:flex;justify-content:flex-end;align-items:center;margin:0 0 14px;padding:2px 2px 0}
 .tbl-export button,html.dk-ui .dk-skin .tbl-export button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;min-width:104px;border:0;background:var(--grad-primary,linear-gradient(135deg,#0051ac 0%,#1f7ae0 100%));color:#fff;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,81,172,.75);transition:filter .15s,box-shadow .15s}
+/* Excel button on the card's heading line, at the right-hand corner (placed by lib/tableExportDom.js) */
+[data-xl-card]{position:relative}
+.tbl-export[data-xl-head]{position:absolute;right:14px;margin:0;padding:0;z-index:3}
+.tbl-export[data-xl-head] button,html.dk-ui .dk-skin .tbl-export[data-xl-head] button{min-height:30px;min-width:84px;padding:5px 12px;font-size:12px;border-radius:8px;gap:6px;box-shadow:0 4px 10px -5px rgba(0,81,172,.7)}
 .tbl-export button:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 8px 18px -6px rgba(0,81,172,.85)}
 .tbl-export button svg{width:16px;height:16px;flex:0 0 16px}
 .tbl-export button:disabled{opacity:.6;cursor:wait}

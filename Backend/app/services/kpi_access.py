@@ -128,7 +128,9 @@ class KpiAccess:
     def kpis_for(self, emp: Employee) -> set[str]:
         """KPI ids this person may see (as their own KPIs)."""
         ids = self.designation_kpis(emp) | {r.kpi_id for r in self.grants(emp)}
-        return ids - {r.kpi_id for r in self.revokes(emp)}
+        # sub-KPIs (a parent_code is set) only feed their main KPI; people never see them
+        subs = {i for i in ids if i in self.kpis and self.kpis[i].parent_code}
+        return ids - {r.kpi_id for r in self.revokes(emp)} - subs
 
     def codes_for(self, emp: Employee) -> set[str]:
         return {self.kpis[i].code for i in self.kpis_for(emp) if i in self.kpis}

@@ -56,12 +56,14 @@ async def list_tasks(q: str | None = None, group: str | None = None, priority: s
                      function_code: str | None = None, reference_code: str | None = None,
                      accountable_id: str | None = None, follow_up: str | None = None,
                      scope: str = Query('all', pattern='^(all|accountable|assigned|created)$'),
-                     due: str | None = Query(None, pattern='^(today)$'),
+                     due: str | None = Query(None, pattern='^(today|delayed|week)$'),
+                     target_date: date | None = None,
                      archived: bool = False, show_subtasks: bool = False,
                      db: AsyncSession = Depends(get_db), p: Principal = READ):
     return await svc(db, p).list(q=q, group=group, priority=priority, function_code=function_code,
                                  reference_code=reference_code, accountable_id=accountable_id, follow_up=follow_up,
-                                 scope=scope, archived=archived, show_subtasks=show_subtasks, due=due)
+                                 scope=scope, archived=archived, show_subtasks=show_subtasks, due=due,
+                                 target_date=target_date)
 
 
 @router.get('/report')

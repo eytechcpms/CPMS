@@ -27,6 +27,9 @@ class KpiAccessService:
         return await self.acc.load()
 
     def _reset(self):
+        # Drop the shared 30-second snapshot too: a new KpiAccess would otherwise reload the same stale tables, and the
+        # answer sent back after a save (the matrix the page redraws) would miss the change just made.
+        KpiAccess.invalidate()
         self.acc = KpiAccess(self.db)
 
     def _audit(self, action, subject, detail):
@@ -59,7 +62,8 @@ class KpiAccessService:
             raise HTTPException(403, 'You cannot manage KPI access.')
         acc = await self._acc()
         desigs = (await self.db.scalars(select(Designation).order_by(Designation.sort_order))).all()
-        kpis = sorted([k for k in acc.kpis.values() if k.is_active], key=lambda k: k.code)
+        # only main KPIs can be given to a designation or a person; sub-KPIs (parent_code set) are never shown to users
+        kpis = sorted([k for k in acc.kpis.values() if k.is_active and not k.parent_code], key=lambda k: k.code)
         return {
             'kpis': [self._kpi_out(k) for k in kpis],
             'designations': [{'code': d.code, 'name': d.name, 'title': d.title} for d in desigs],

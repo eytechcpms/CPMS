@@ -114,6 +114,7 @@ export function Card_({ c, message, hideAttention }) {
 
       <section className="dkm-card">
         <h3><span>Your measures <small>{c.achieved} of {c.scoredKpis} at 90% or more of target</small></span></h3>
+        <div className="mc-scroll"><div className="mc-inner">
         <div className="mc-head"><span>KPI</span><span className="num">Weight</span><span className="num">Plan</span><span className="num">Target</span><span className="num">Actual</span><span>Achievement</span><span className="num">Points</span></div>
         {groups.map((g) => (
           <div key={g.name} className="mc-group">
@@ -121,8 +122,7 @@ export function Card_({ c, message, hideAttention }) {
             {g.items.map((k) => (
               <div key={k.code} className="mc-row">
                 <div className="mc-kpi"><b>{k.name}</b>
-                  <span>{[k.polarity, k.frequency, k.unit ? `UOM: ${k.unit}` : null].filter(Boolean).join(' · ')}{k.definition ? ` · ${k.definition}` : ''}</span>
-                  <span>{k.code}{has(k.lowerLimit) ? ` · LL ${Math.round(k.lowerLimit * 100)}%` : ''}{has(k.upperLimit) ? ` · UL ${Math.round(k.upperLimit * 100)}%` : ''}{!k.scored && k.flag ? ` · ${k.flag}` : ''}</span></div>
+                  {k.unit ? <span>UOM: {k.unit}</span> : null}</div>
                 <span className="num">{has(k.weight) ? `${figure(k.weight)}%` : '–'}</span>
                 <span className="num">{has(k.plan) ? figure(k.plan) : '–'}</span>
                 <span className="num">{has(k.target) ? (k.targetLabel || figure(k.target)) : '–'}</span>
@@ -134,11 +134,12 @@ export function Card_({ c, message, hideAttention }) {
           </div>
         ))}
         <div className="mc-row mc-total">
-          <div className="mc-kpi"><b>Total</b></div>
+          <div className="mc-kpi"><b>Total (weight and points)</b></div>
           <span className="num">{figure(Math.round(wTotal * 100) / 100)}%</span><span /><span /><span />
           <span />
           <span className="num">{num(kp.reduce((a, k) => a + (k.points || 0), 0), 1)}</span>
         </div>
+        </div></div>
         <p className="dkm-note">Achievement is worked out from each measure's own limits (LL and UL: below the lower limit it earns 0, at the upper limit 100%). Points = capped achievement x the measure's weight / 100; they add up to the score out of 100. A measure with no target or no data earns 0. Green 90% or more, amber 75 to 89%, red below 75%.</p>
       </section>
 

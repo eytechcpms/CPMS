@@ -562,9 +562,11 @@ async def scorecard_card(ctx: Ctx, role: str, month: str, emp: str | None = None
         for c, fr, pol, de, ll, ul in (await ctx.db.execute(select(KPI.code, KPI.frequency, KPI.polarity_type, KPI.description, KPI.lower_limit, KPI.upper_limit).where(KPI.code.in_(codes)))).all():
             meta[c] = {'frequency': str(getattr(fr, 'value', fr) or '').title(), 'polarity': pol, 'definition': de,
                        'lowerLimit': float(ll) if ll is not None else None, 'upperLimit': float(ul) if ul is not None else None}
-        for c, cat in (await ctx.db.execute(select(KpiVersion.kpi_code, KpiVersion.category).where(
+        for c, cat, vdef in (await ctx.db.execute(select(KpiVersion.kpi_code, KpiVersion.category, KpiVersion.definition).where(
                 KpiVersion.kpi_code.in_(codes), KpiVersion.status == 'PUBLISHED'))).all():
             meta.setdefault(c, {})['category'] = cat
+            if not meta[c].get('definition') and vdef:   # the library's published definition when the KPI has no description
+                meta[c]['definition'] = vdef
     kp = [{'code': r['kpi_code'], 'name': r['kpi_name'], 'unit': r['unit'], 'weight': r['weight'], 'target': r['target'],
            'actual': r['actual'], 'achievement': r['achievement_pct'], 'points': pts.get(r['kpi_code']),
            'scored': r['scored'], 'flag': r['flag'], 'category': meta.get(r['kpi_code'], {}).get('category') or 'Other',

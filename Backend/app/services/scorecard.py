@@ -453,12 +453,18 @@ async def dk_scores(db: AsyncSession, emps: list, month: date, acc) -> dict[str,
         have = {r['kpi_code'] for r in rows}
         for kid, w in (weights.get(e.id) or {}).items():
             k = kpis.get(kid)
-            if not k or not w or w <= 0 or k.code in have:
-                continue
+            if not k or not w or w <= 0 or k.code in have or k.code not in allowed:
+                continue   # a KPI the designation's KPI access does not list is not shown, whatever its weight
             rows.append(dict(weight=w, no_data=True, counts=True, flag='No target', kpi_code=k.code,
                              kpi_name=with_circle(k.name, e.section), unit=k.unit, polarity=k.polarity.value,
                              period=f'{month:%Y-%m}', period_label=month_label(month), stale=False, target=None, actual=None,
                              achievement_pct=None, scored=False, plan=None, target_label=None))
+        # With KPIs left out by KPI access, the weights of those shown are re-based so they still add up to 100.
+        wsum = sum((r.get('weight') or 0) for r in rows)
+        if wsum > 0 and abs(wsum - 100.0) > 0.01:
+            for r in rows:
+                if r.get('weight') is not None:
+                    r['weight'] = round(r['weight'] * 100.0 / wsum, 2)
         out[e.id] = rows
     return out
 

@@ -215,7 +215,8 @@ async def my_targets(period: str | None = None, period_type: str = 'MONTH', db: 
     acc = await load(db)
     me = acc.emps.get(p.employee.id) or p.employee
     mgr = acc.emps.get(me.manager_id) if me.manager_id else None
-    rows = (await people_rows(db, acc, [me], month, per, extra_codes=kpi_rules.REPORT_CODES))[0]
+    # My plan lists only the KPIs the person's designation (or a manager's grant) gives them in KPI Access Master.
+    rows = (await people_rows(db, acc, [me], month, per))[0]
     locked = bool(await db.scalar(select(func.count()).select_from(KpiPeriodLock)
                                   .where(KpiPeriodLock.period_start == month)))
     return {'period': f'{month:%Y-%m}', 'period_info': public_period(per), 'manager': tg.employee_brief(mgr) if mgr else None,
@@ -381,6 +382,8 @@ async def summary(project: str = 'ALL', types: str = 'MONTH', on: str | None = N
     acc = await load(db)
     me = acc.emps.get(p.employee.id) or p.employee
     full = KpiAccess.is_full(p.roles, p.permissions) or (me.designation_code or '') == 'EH'
+    admin_all = KpiAccess.is_full(p.roles, p.permissions)
+    my_codes = acc.codes_for(me)
     owners = (await db.scalars(select(InstallAreaOwner))).all() if full else \
         (await db.scalars(select(InstallAreaOwner).where(InstallAreaOwner.employee_id == me.id))).all()
     tenders = sorted({o.tender_no for o in owners}, key=lambda t: (len(t), t))
@@ -415,6 +418,8 @@ async def summary(project: str = 'ALL', types: str = 'MONTH', on: str | None = N
             continue
         month = per['parts'][0]['month']
         rows = (await people_rows(db, acc, [person], month, per, extra_codes=kpi_rules.REPORT_CODES))[0]['kpis']
+        if not admin_all:   # only the KPIs the viewer's designation (or a grant) gives them in KPI Access Master
+            rows = [r for r in rows if r['kpi_code'] in my_codes]
         scored = []
         for r in rows:
             plan = r.get('plan') if r.get('plan') is not None else r.get('target')
