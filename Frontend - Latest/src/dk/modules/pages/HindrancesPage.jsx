@@ -1,5 +1,6 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, FileSpreadsheet } from 'lucide-react';
+import { exportXlsx } from '../../../lib/exportTable';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
 import { useDkMany } from '../../data/dkData';
 import { Page, Loaded, Card, Strip, Pill, Meter, Table, Select, Seg, int, day, words, tone } from '../kit';
@@ -140,7 +141,19 @@ function Body({ d }) {
         title="Register"
         note={`${shown.length} of ${items.length}`}
         right={(
-          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+            {/* Excel sits here with the filters, not above the table */}
+            {shown.length > 0 && (
+              <span className="tbl-export" style={{ margin: 0, padding: 0 }}>
+                <button type="button" title="Download this table as an Excel sheet" aria-label="Download hindrances as Excel"
+                  onClick={() => exportXlsx('hindrances_register',
+                    ['ID', 'Area', 'Category', 'Title', 'Meters blocked', 'Raised', 'Ageing (Days)', 'Owner', 'Status'],
+                    shown.map((it) => [it.id, it.where || it.area?.circle || '', it.categoryLabel || words(it.category || ''), it.title || '', it.meters, day(it.raisedOn), it.age,
+                      it.owner ? ownerName(it.owner) : '', it.statusLabel || words(it.status || '')]), 'Hindrances')}>
+                  <FileSpreadsheet size={14} aria-hidden="true" /> Excel
+                </button>
+              </span>
+            )}
             <Select label="Status" value={status} onChange={setStatus} options={[{ id: 'all', label: 'Any Status' }, ...statuses.map((s) => ({ id: s.id, label: s.label || words(s.id) }))]} />
             <Select label="Category" value={cat} onChange={setCat} options={[{ id: 'all', label: 'Any Category' }, ...categories.map((c) => ({ id: c.id, label: c.label || words(c.id) }))]} />
             <Select label="Owner" value={ownerF} onChange={setOwnerF}
@@ -149,6 +162,7 @@ function Body({ d }) {
         )}
       >
         <Table
+          noExport
           initialSort={{ key: 'age', dir: 'desc' }}
           onRow={(r) => setSel((s) => (s === r.id ? null : r.id))}
           columns={[

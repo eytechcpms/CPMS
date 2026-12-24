@@ -6,7 +6,6 @@ import { api } from '../../services/api';
 import { Btn, Card, Field, Modal, inputCls, useToasts, fmtDateTime } from '../kpilib/common';
 import { Avatar } from '../actions/shared';
 import { DataTable, Column, naturalSort } from '../ui/DataTable';
-import StickySaveBar from '../common/StickySaveBar';
 import Select from '../ui/Select';
 import { ViewOnlyPill } from '../targets/MyPlan';
 import { desigCode } from '../../lib/designation';
@@ -98,11 +97,6 @@ function MatrixTab({ lookups, setLookups, toast }) {
           actions={<>{changes.length > 0 && <span className="text-[11px] font-bold text-amber-700">{changes.length} unsaved change(s)</span>}
             <Btn small icon={RotateCcw} disabled={!changes.length} onClick={() => setPending({})}>Discard</Btn>
             <Btn small kind="primary" icon={Save} busy={busy} disabled={!changes.length} onClick={save}>Save Access</Btn></>}>
-      {/* The matrix is tall: keep Save reachable wherever the user has scrolled, on every screen size. */}
-      <StickySaveBar show={changes.length > 0} label={`${changes.length} unsaved change(s)`}>
-        <Btn small icon={RotateCcw} onClick={() => setPending({})}>Discard</Btn>
-        <Btn small kind="primary" icon={Save} busy={busy} onClick={save}>Save Access</Btn>
-      </StickySaveBar>
       <p className="text-xs text-slate-500 mb-3">Tick which KPIs each designation (CPM, CI, DI…) can see. Ticking a KPI for a designation gives it to everyone with that designation across all circles; each person still sees only their own circle's data. Users see a KPI on their scorecard, dashboards, analytics and KPI Library only when their designation has it, unless a manager shared or hid it for them.</p>
       <div className="flex flex-wrap gap-2 mb-3">
         <div className="relative flex-1 min-w-[220px]">

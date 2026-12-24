@@ -266,7 +266,7 @@ export function Spark({ values, height = 56, color = 'var(--accent)', label }) {
  * columns: [{ key, label, num?: bool, render?: (row) => node, sort?: (row) => value, width? }]
  * rows: objects. pageSize: rows per page, 10 by default (every DK list pages 10 at a time); 0 = no paging.
  */
-export function Table({ columns, rows, onRow, pageSize, empty = 'Nothing to show.', initialSort }) {
+export function Table({ columns, rows, onRow, pageSize, empty = 'Nothing to show.', initialSort, noExport }) {
   const size = pageSize ?? PAGE_SIZE;
   if (!rows?.length) return <p className="dkm-empty">{empty}</p>;
   return (
@@ -274,6 +274,7 @@ export function Table({ columns, rows, onRow, pageSize, empty = 'Nothing to show
       <DataTable
         value={rows}
         pageSize={size}
+        noExport={noExport}
         className="dkm-prime"
         tableClassName="dkm-tbl"
         emptyMessage={empty}

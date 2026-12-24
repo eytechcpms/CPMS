@@ -119,6 +119,8 @@ function Body({ d, period, league, card, hind, role, cardMonth, currentUser }) {
           {[area.name, d.me?.name].filter(Boolean).join(' · ')}{s.label ? ` · ${s.label}` : ''}
           {rd.through ? ` · figures to ${day(rd.through)}` : ''}
         </p>
+        {/* Hidden on My scorecard: the percentage card and the four figures (Plan, Actual, Current rate, Ask rate). */}
+        {false && (<>
         <section className="dkm-card mn-hero">
           <small>{tPct != null ? (period === 'month' ? 'Target Percentage Achieved in Month' : `Target Percentage Achieved, ${pname}`) : `Meters installed, ${pname}`}</small>
           <b className={tPct != null ? `mn-${toneOfPct(tPct)}` : ''}>{tPct != null ? pct(tPct) : int(s.installs ?? actual)}</b>
@@ -134,23 +136,24 @@ function Body({ d, period, league, card, hind, role, cardMonth, currentUser }) {
         ]} />
         <p className="dkm-note" style={{ margin: 0 }}>
           Good meters: {int(s.good ?? s.actual)}. Accepted and installed meters are not recorded apart in the system, so this is the meters installed.
-          {d.message ? ` ${d.message}` : ''}
         </p>
+        </>)}
+        {d.message && <p className="dkm-note" style={{ margin: 0 }}>{d.message}</p>}
         <MyScorecard card={card} month={cardMonth} currentUser={currentUser} />
       </div>
       <div className="dkm-stack">
         {/* Peer ranking is hidden on My performance */}
+        <Card title="Plan and actual" note={monthWords(month)}>
+          <Cumulative days={days.filter((x) => x.d.slice(0, 7) === month)} />
+        </Card>
         <Card title="Last 7 days">
           <Bars days={last7} />
           <p className="dkm-note">The bar is meters installed. The line is the day's plan (its target when no plan is uploaded).{rd.through && d.date && rd.through < d.date ? ` The newest figures are from ${day(rd.through)}.` : ''}</p>
         </Card>
-        <Card title="Plan and actual" note={monthWords(month)}>
-          <Cumulative days={days.filter((x) => x.d.slice(0, 7) === month)} />
-        </Card>
         {card.data?.card && <Attention c={card.data.card} />}
         <Enablers d={d} hind={hind} card={card} />
+        <Best d={d} />
         <Fold title="Day by day"><DayTable days={days} month={month} /></Fold>
-        <Fold title="How these are worked out"><How /></Fold>
       </div>
     </div>
   );
@@ -181,6 +184,20 @@ function Enablers({ d, hind, card }) {
             <Pill tone={TONE[it.state]}>{it.state || 'No figure'}</Pill>
           </li>
         ))}
+      </ul>
+    </Card>
+  );
+}
+
+/* ---------- best ever ---------- */
+function Best({ d }) {
+  const be = obj(obj(obj(d.game).bestEver).self);
+  if (!be.day && !be.month) return null;
+  return (
+    <Card title="Best ever" note="meters installed">
+      <ul className="dkm-list">
+        {be.day && <li><div className="grow"><b>Best ever, day</b><span>{day(be.day.date)}</span></div><b>{int(be.day.value)}</b></li>}
+        {be.month && <li><div className="grow"><b>Best ever, month</b><span>{monthWords(be.month.month)}</span></div><b>{int(be.month.value)}</b></li>}
       </ul>
     </Card>
   );

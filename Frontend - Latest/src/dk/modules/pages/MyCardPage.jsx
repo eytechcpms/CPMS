@@ -68,7 +68,7 @@ export function Attention({ c }) {
         {(c.attention || []).length ? (
           <ul className="dkm-list">
             {c.attention.map((a) => (
-              <li key={a.code}><Pill tone={a.priority === 'High' ? 'red' : 'amber'}>{a.priority}</Pill><div className="grow"><b>{a.kpi}</b><span>{a.action}</span></div><b>{num(a.gap, 0)} pp short</b></li>
+              <li key={a.code}><Pill tone={a.priority === 'High' ? 'red' : 'amber'}>{a.priority}</Pill><div className="grow"><b>{a.kpi}</b><span>{a.action}</span></div><b>{num(a.gap, 0)}% short</b></li>
             ))}
           </ul>
         ) : <p className="dkm-empty">No measure is below 90% of its target.</p>}
@@ -145,7 +145,7 @@ export function Card_({ c, message, hideAttention }) {
         </div>
         </div></div>
         {pager}
-        <p className="dkm-note">Achievement is worked out from each measure's own limits (LL and UL: below the lower limit it earns 0, at the upper limit 100%). Points = capped achievement x the measure's weight / 100; they add up to the score out of 100. A measure with no target or no data earns 0. Green 90% or more, amber 75 to 89%, red below 75%.</p>
+        <p className="dkm-note"><b>Performance Scoring Methodology:</b> Achievement is measured against each KPI limits (LL and UL: below the lower limit it earns 0, at the upper limit 100%). Each KPI's weighted score is calculated as Achievement % (capped at 100%) × KPI Weight ÷ 100; they add up to the score out of 100. A measure with no target or no data earns 0. Green 90% or more, amber 75 to 89%, red below 75%.</p>
       </section>
 
       {!hideAttention && <Attention c={c} />}

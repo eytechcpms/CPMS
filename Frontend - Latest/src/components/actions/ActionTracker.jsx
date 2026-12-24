@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   ListChecks, Plus, Search, RotateCcw, LayoutList, Filter, X, Paperclip,
-  MessageSquare, MessagesSquare, CornerDownRight, CheckCircle2, AlertTriangle, XCircle, BarChart3, ListTodo, Loader2,
+  MessageSquare, MessagesSquare, CornerDownRight, CheckCircle2, AlertTriangle, XCircle, BarChart3, ListTodo, Loader2, FileSpreadsheet,
 } from 'lucide-react';
 import { Button } from '../ui';
+import { exportXlsx } from '../../lib/exportTable';
 import { api } from '../../services/api';
 import TaskFormModal from './TaskFormModal';
 import TaskDetailDrawer from './TaskDetailDrawer';
@@ -154,6 +155,8 @@ function TaskTable({ groups, onOpen }) {
         value={tasks}
         dataKey="id"
         label="tasks"
+        noExport
+        alwaysPaginate
         tableClassName="min-w-[1400px]"
         emptyMessage={<span className="text-xs text-slate-400">No tasks</span>}
         sortField={sort.field}
@@ -313,11 +316,21 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
           <>
             {tab === 'combined' && <h3 className="px-4 pt-4 text-sm font-extrabold text-[#0d2a44]">Tasks and Sub-Tasks</h3>}
             <div className="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 min-w-[220px]">
+              <div className="relative flex-[1_1_280px] min-w-[200px]">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tasks by Task ID or name…" aria-label="Search tasks"
                        className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f26522]/50" />
               </div>
+              {/* Excel sits right after the search box, not above the table */}
+              {(data?.groups || []).some((g) => (g.tasks || []).length > 0) && (
+                <span className="tbl-export" style={{ margin: 0, padding: 0 }}>
+                  <button type="button" title="Download this table as an Excel sheet" aria-label="Download tasks as Excel"
+                    onClick={() => exportXlsx('action_tracker_tasks', COLS.map(([, h]) => h),
+                      delayedFirst(data.groups).flatMap((g) => g.tasks || []).map((t) => COLS.map(([k]) => EXPORT[k](t))), 'tasks')}>
+                    <FileSpreadsheet className="w-4 h-4" aria-hidden /> Excel
+                  </button>
+                </span>
+              )}
               <label className="flex items-center gap-2 text-sm text-slate-600 px-2 cursor-pointer select-none">
                 <input type="checkbox" checked={showSubtasks} onChange={(e) => setShowSubtasks(e.target.checked)} className="accent-[#f26522]" />
                 Show Sub-Tasks

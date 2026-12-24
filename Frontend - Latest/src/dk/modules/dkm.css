@@ -3,7 +3,7 @@
 .dkm-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s3);min-width:0}
 .dkm-head h2{font-size:var(--t-title);font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.15}
 .dkm-head p{margin:var(--s1) 0 0;color:var(--muted);font-size:var(--t-label)}
-.dkm-head .dkm-tools{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:flex-end;min-width:0;max-width:100%}
+.dkm-head .dkm-tools{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%}
 @media (max-width:600px){.dkm-head h2{font-size:24px}}
 
 .dkm-sample{display:flex;gap:var(--s2);align-items:flex-start;padding:10px var(--s4);border-radius:var(--r-row);background:var(--info-soft);color:var(--ink);font-size:var(--t-caption)}
@@ -145,3 +145,10 @@
 .dkm-pager-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}
 .dkm-pager-size{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-caption);color:var(--muted);white-space:nowrap}
 .dkm-pager-size select{width:auto;height:30px;padding:0 4px 0 8px;border:1px solid var(--line);border-radius:9px;background:var(--glass-strong,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+
+/* Filter row: the period buttons and the date selector share the row: the period buttons take what is left, the date selector keeps the width its parts need (month, start, till date), so nothing overlaps. */
+.dkm-head .dkm-tools .dk-pstep{flex:0 0 auto;max-width:100%}
+.dkm-head .dkm-tools .dk-pstep select,.dkm-head .dkm-tools .dk-pstep .dk-pstep-l{max-width:none}
+/* The period buttons share the free width of the row, so there is no empty gap before the date selector. */
+.dkm-head .dkm-tools .dkm-seg{display:flex;flex:1 1 240px;min-width:240px}
+.dkm-head .dkm-tools .dkm-seg button{flex:1 1 0;justify-content:center}
