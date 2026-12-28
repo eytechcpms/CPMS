@@ -298,7 +298,9 @@ function ClassicTitle({ view }) {
 function AppLayout({ ctx }) {
   const location = useLocation();
   const view = viewOf(location.pathname);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
+  useEffect(() => { setMobileSidebarOpen(false); }, [location.pathname]);
 
   // a page that fails to draw shows a message with Reload / Go to Today (the frame stays), not a blank screen
   const page =<ErrorBoundary resetKey={location.pathname}><Suspense fallback={<PageLoading />}><Outlet /></Suspense></ErrorBoundary>;
@@ -318,13 +320,23 @@ function AppLayout({ ctx }) {
     );
   }
   return (
-    <div className="min-h-screen bg-[#f8fafd] flex flex-col selection:bg-orange-100 selection:text-orange-900 font-sans">
+    <div className="classic-app-shell min-h-screen bg-[#f8fafd] flex flex-col selection:bg-orange-100 selection:text-orange-900 font-sans">
       <Navbar currentView={view} setCurrentView={ctx.go} currentUser={ctx.currentUser} onLogout={ctx.logout}
+        onToggleSidebar={() => setMobileSidebarOpen((open) => !open)} mobileSidebarOpen={mobileSidebarOpen}
         onOpenFeedModal={ctx.openFeed} onOpenLink={ctx.openLink} />
       <div className="flex-1 flex items-start">
+        {mobileSidebarOpen && (
+          <button
+            type="button"
+            className="classic-sidebar-backdrop"
+            aria-label="Close module navigation"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        )}
         <Sidebar currentView={view} setCurrentView={ctx.go} currentUser={ctx.currentUser} onLogout={ctx.logout}
+          mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)}
           onOpenFeedModal={ctx.openFeed} onOpenAddModal={ctx.openAddInstallation} />
-        <main className="flex-1 overflow-y-auto min-w-0">
+        <main className="classic-app-main flex-1 overflow-y-auto min-w-0">
           <ClassicTitle view={view} />
           {page}
         </main>

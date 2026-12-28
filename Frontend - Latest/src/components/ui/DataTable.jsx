@@ -64,11 +64,19 @@ function exportColumns(children) {
   return out;
 }
 
-export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMessage = 'No records found', label = 'rows', children, noExport = false, exportName, alwaysPaginate = false, ...rest }) {
+export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMessage = 'No records found', label = 'rows', children, noExport = false, exportName, alwaysPaginate = false, noSelect = false, onSelectedChange, ...rest }) {
   const rows = value || [];
   const [perPage, setPerPage] = React.useState(pageSize);
   const [first, setFirst] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
+  // A tick box on every row; Excel (and any outside button, via onSelectedChange) works on the ticked rows.
+  const grouped = React.Children.toArray(rest.headerColumnGroup).length > 0 || 'selection' in rest || 'frozenValue' in rest;
+  const selectable = !noSelect && !grouped;
+  const [picked, setPicked] = React.useState([]);
+  const live = picked;
+  const onPick = (e) => setPicked(e.value);   // the header box works on this page only (selectionPageOnly below)
+  React.useEffect(() => { setPicked([]); }, [rows.length]);          // the data changed (filter, reload): start the ticks again
+  React.useEffect(() => { onSelectedChange?.(picked); }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps
   const paged = pageSize > 0 && (alwaysPaginate ? rows.length > 0 : rows.length > Math.min(pageSize, ROWS_PER_PAGE[0])); // alwaysPaginate: the page bar shows even when everything fits on one page
   const options = [...new Set([...ROWS_PER_PAGE, pageSize].filter((n) => n > 0))].sort((a, b) => a - b);
   const download = async () => {
@@ -77,15 +85,16 @@ export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMe
     setBusy(true);
     try {
       const page = window.location.pathname.split('/').filter(Boolean).pop() || 'page';
-      await exportXlsx(exportName || `${page}_${label}`, cols.map((c) => c.header), rows.map((r) => cols.map((c) => c.get(r))), label);
+      await exportXlsx(exportName || `${page}_${label}`, cols.map((c) => c.header), (selectable ? live : rows).map((r) => cols.map((c) => c.get(r))), label);
     } finally { setBusy(false); }
   };
   return (
     <>
       {!noExport && rows.length > 0 && (
         <div className="tbl-export">
-          <button type="button" onClick={download} disabled={busy} title="Download this table as an Excel sheet" aria-label={`Download ${label} as Excel`}>
-            <FileSpreadsheet size={14} aria-hidden="true" /> {busy ? 'Preparing…' : 'Excel'}
+          <button type="button" onClick={download} disabled={busy || (selectable && !live.length)}
+                  title={selectable && !live.length ? 'Tick the rows to download' : `Download ${selectable ? live.length : 'this table'} as an Excel sheet`} aria-label={`Download ${label} as Excel`}>
+            <FileSpreadsheet size={14} aria-hidden="true" /> {busy ? 'Preparing…' : `Excel${selectable && live.length ? ` (${live.length})` : ''}`}
           </button>
         </div>
       )}
@@ -97,15 +106,17 @@ export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMe
       paginator={paged}
       rows={paged ? perPage : undefined}
       first={first}
-      onPage={(e) => { setFirst(e.first); setPerPage(e.rows); }}
+      onPage={(e) => { if (e.rows !== perPage) setPicked([]); /* new rows-per-page: ticks start again */ setFirst(e.first); setPerPage(e.rows); }}
       rowsPerPageOptions={options}
       pageLinkSize={MAX_PAGE_LINKS}
       paginatorTemplate="CurrentPageReport RowsPerPageDropdown PrevPageLink PageLinks NextPageLink"
       currentPageReportTemplate={`{first}–{last} of {totalRecords} ${label}`}
       emptyMessage={emptyMessage}
       className={`app-table ${className}`}
+      {...(selectable ? { selectionMode: 'checkbox', selection: live, onSelectionChange: onPick, selectionPageOnly: true, metaKeySelection: false } : {})}
       {...rest}
     >
+      {selectable && <Column selectionMode="multiple" headerStyle={{ width: '2.5rem' }} bodyStyle={{ width: '2.5rem' }} />}
       {withNaturalSort(children)}
     </PrimeDataTable>
     </>

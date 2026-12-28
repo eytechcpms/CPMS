@@ -72,3 +72,69 @@ input[type='password']::-webkit-credentials-auto-fill-button{visibility:hidden;d
 /* Hover hint (see lib/tooltip.js): white box, black text, wrapped. */
 .app-tip{position:fixed;z-index:100000;display:none;width:max-content;max-width:240px;box-sizing:border-box;padding:8px 12px;border-radius:10px;background:#fff;color:#000;border:1px solid #cbd5e1;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left;box-shadow:0 10px 24px -8px rgba(15,23,42,.30);pointer-events:none}
 @media (hover:none){.app-tip{display:none!important}}
+
+/* Shared viewport constraints and responsive behavior for the classic dashboard shell. */
+html,body,#root{width:100%;max-width:100%;min-width:0}
+.classic-app-shell{width:100%;min-width:0;overflow-x:clip}
+.classic-app-main{width:100%;max-width:100%;min-width:0}
+.classic-app-main>:where(*){min-width:0;max-width:100%}
+.classic-app-main :is(.overflow-x-auto,.p-datatable-wrapper){max-width:100%;overscroll-behavior-x:contain}
+.classic-app-main :is(input,select,textarea){max-width:100%}
+.classic-app-main .p-datatable{max-width:100%}
+.classic-sidebar-backdrop{display:none}
+
+@media (max-width:1023px){
+  .classic-sidebar{
+    position:fixed!important;top:4rem;bottom:0;left:0;height:auto!important;
+    width:min(86vw,300px)!important;max-width:300px;max-height:calc(100dvh - 4rem);
+    transform:translateX(-105%);visibility:hidden;z-index:60!important;
+    transition:transform .25s ease,visibility .25s ease;
+  }
+  .classic-sidebar.classic-sidebar-open{transform:translateX(0);visibility:visible}
+  .classic-sidebar-backdrop{
+    display:block;position:fixed;inset:4rem 0 0;z-index:55;
+    width:100%;height:calc(100dvh - 4rem);padding:0;border:0;
+    background:rgba(2,12,24,.56);cursor:pointer;
+  }
+  .classic-sidebar>div:first-child button{display:none}
+  .classic-navbar-inner{gap:8px}
+  .classic-navbar-inner>:first-child{min-width:0;flex-shrink:1}
+}
+
+@media (max-width:767px){
+  .classic-app-main [class*="grid-cols-3"],
+  .classic-app-main [class*="grid-cols-4"],
+  .classic-app-main [class*="grid-cols-5"],
+  .classic-app-main [class*="grid-cols-6"]{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .classic-app-main .p-dialog{max-width:calc(100vw - 1rem)}
+  .classic-app-main .p-dialog .p-dialog-content{overflow-x:auto}
+}
+
+@media (max-width:480px){
+  .classic-navbar-inner{gap:6px}
+  .classic-navbar-brand{flex:0 0 auto;gap:8px}
+  .classic-navbar-brand>div:last-child>div:first-child{gap:0}
+  .classic-navbar-brand>div:last-child>div:first-child>span:first-child{font-size:15px}
+  .classic-navbar-brand>div:last-child>div:first-child>span:last-child{display:none}
+  .classic-navbar-tools{gap:4px}
+  .classic-navbar-tools .classic-language-toggle{display:none}
+  .classic-app-main [class*="grid-cols-3"],
+  .classic-app-main [class*="grid-cols-4"],
+  .classic-app-main [class*="grid-cols-5"],
+  .classic-app-main [class*="grid-cols-6"]{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .classic-app-main .p-dialog{width:calc(100vw - 1rem)!important;max-height:calc(100dvh - 1rem)}
+  .classic-app-main .p-paginator{flex-wrap:wrap;justify-content:center}
+  .classic-app-main .p-paginator .p-paginator-current{width:100%;text-align:center;margin:0 0 .25rem}
+}
+
+@media (max-width:359px){
+  .classic-navbar-tools .classic-nav-notifications{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .classic-sidebar{transition:none}
+}

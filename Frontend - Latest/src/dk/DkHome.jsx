@@ -145,7 +145,7 @@ export default function DkHome({ currentUser, onNavigate, onOpenLink }) {
 
       <div className="dk-cols">
         {/* Overdue Actions and Latest Notifications side by side, half the row each (col-6) */}
-        <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start', gap: 'var(--s4)', minWidth: 0 }}>
+        <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start', gap: 'var(--s4)', minWidth: 0 }}>
           {c && (
             <section className="dk-card">
               <h3>Check-ins Waiting for Me <small>{n(c.items?.length || 0)}</small></h3>

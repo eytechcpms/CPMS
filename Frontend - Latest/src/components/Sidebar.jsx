@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import genusLogoWhite from '../assets/genus-logo-white.png';
 import {
   LayoutDashboard,
@@ -67,9 +67,14 @@ export default function Sidebar({
   currentUser,
   onOpenFeedModal,
   onOpenAddModal,
-  onLogout
+  onLogout,
+  mobileOpen = false,
+  onCloseMobile
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    if (mobileOpen) setCollapsed(false);
+  }, [mobileOpen]);
 
   const employeeType = currentUser?.employeeType || 'USER';
   // The DK dashboard modules (view codes dk_*) are drawn only in the DK UI (VITE_USE_DK_UI=true).
@@ -90,6 +95,7 @@ export default function Sidebar({
   }
 
   const handleItemClick = (item) => {
+    onCloseMobile?.();
     if (item.action_type === 'open_feed_modal') {
       if (onOpenFeedModal) onOpenFeedModal();
       return;
@@ -111,9 +117,9 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`bg-[#061e32] text-slate-200 border-r border-[#0d2a44] transition-all duration-300 flex flex-col z-40 select-none shadow-xl shrink-0 sticky top-16 self-start h-[calc(100vh-4rem)] overflow-y-auto ${
+      className={`classic-sidebar bg-[#061e32] text-slate-200 border-r border-[#0d2a44] transition-all duration-300 flex flex-col z-40 select-none shadow-xl shrink-0 sticky top-16 self-start h-[calc(100vh-4rem)] overflow-y-auto ${
         collapsed ? 'w-[72px]' : 'w-[260px]'
-      }`}
+      }${mobileOpen ? ' classic-sidebar-open' : ''}`}
     >
       {!collapsed ? (
         <div className="px-4 py-3 bg-[#051726] border-b border-slate-800/80 flex items-center justify-between">

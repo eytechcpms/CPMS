@@ -136,3 +136,16 @@
 .lg-t th{background:#f1f5f9;font-weight:700;color:#334155}
 .lg-t th:first-child{border-radius:10px 0 0 10px}.lg-t th:last-child{border-radius:0 10px 10px 0}
 .lg-t td{padding:9px 10px}
+
+@media (max-width:980px){
+  .lg-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lg-cnt{min-width:0;padding:12px;gap:10px}
+  .lg-cnt>svg{width:30px;height:30px}
+  .lg-cnt>div{min-width:0}
+}
+@media (max-width:480px){
+  .lg-cnt{padding:10px;gap:8px}
+  .lg-cnt>svg{width:24px;height:24px}
+  .lg-cnt strong{font-size:20px}
+  .lg-cnt strong small{font-size:12px}
+}

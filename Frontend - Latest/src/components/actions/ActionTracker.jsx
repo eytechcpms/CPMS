@@ -145,7 +145,7 @@ const TASK_CELLS = {
 // The Delayed group is shown at the top, ahead of To do and the rest.
 const delayedFirst = (groups) => [...(groups || [])].sort((a, b) => (b.code === 'DELAYED') - (a.code === 'DELAYED'));
 
-function TaskTable({ groups, onOpen }) {
+function TaskTable({ groups, onOpen, onTick }) {
   // One table for every status (the Status column and the Status drop-down above say which is which)
   const [sort, setSort] = useState({ field: null, order: null });
   const tasks = groups.flatMap((g) => g.tasks || []);
@@ -157,6 +157,7 @@ function TaskTable({ groups, onOpen }) {
         label="tasks"
         noExport
         alwaysPaginate
+        onSelectedChange={onTick}
         tableClassName="min-w-[1400px]"
         emptyMessage={<span className="text-xs text-slate-400">No tasks</span>}
         sortField={sort.field}
@@ -222,6 +223,7 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
   const location = useLocation();
   const firstNav = useRef(true);
   const [data, setData] = useState({ groups: [], total: 0 });
+  const [ticked, setTicked] = useState([]);   // task rows ticked for Excel
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(null); // {mode, task?, parent?}
   const [openId, setOpenId] = useState(null);
@@ -324,10 +326,10 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
               {/* Excel sits right after the search box, not above the table */}
               {(data?.groups || []).some((g) => (g.tasks || []).length > 0) && (
                 <span className="tbl-export" style={{ margin: 0, padding: 0 }}>
-                  <button type="button" title="Download this table as an Excel sheet" aria-label="Download tasks as Excel"
+                  <button type="button" disabled={!ticked.length} title={ticked.length ? `Download ${ticked.length} ticked tasks` : 'Tick the rows to download'} aria-label="Download tasks as Excel"
                     onClick={() => exportXlsx('action_tracker_tasks', COLS.map(([, h]) => h),
-                      delayedFirst(data.groups).flatMap((g) => g.tasks || []).map((t) => COLS.map(([k]) => EXPORT[k](t))), 'tasks')}>
-                    <FileSpreadsheet className="w-4 h-4" aria-hidden /> Excel
+                      ticked.map((t) => COLS.map(([k]) => EXPORT[k](t))), 'tasks')}>
+                    <FileSpreadsheet className="w-4 h-4" aria-hidden /> Excel{ticked.length ? ` (${ticked.length})` : ''}
                   </button>
                 </span>
               )}
@@ -384,7 +386,7 @@ export default function ActionTracker({ openTask, onOpened, fixedTab }) {
                 <p className="text-xs text-slate-400">Adjust search or filters{lookups?.can_create ? ', or create a new task' : ''}.</p>
               </div>
             ) : (
-              <TaskTable groups={delayedFirst(data.groups)} onOpen={setOpenId} />
+              <TaskTable groups={delayedFirst(data.groups)} onOpen={setOpenId} onTick={setTicked} />
             )}
           </>
         )}
