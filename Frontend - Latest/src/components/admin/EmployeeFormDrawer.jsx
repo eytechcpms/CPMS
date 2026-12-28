@@ -6,6 +6,7 @@ import { Button } from '../ui';
 import { api } from '../../services/api';
 import Select from '../ui/Select';
 import { desigCode } from '../../lib/designation';
+import Portal from '../common/Portal';
 
 const EMPTY = {
   employee_code: '', prefix: '', full_name: '', date_of_joining: '', work_email: '', mobile_number: '',
@@ -23,7 +24,7 @@ const inputCls = (err) => `w-full rounded-md border text-sm px-3 py-2 bg-white t
 function Field({ label, name, required, error, hint, children, span = 1 }) {
   return (
     <div className={span === 2 ? 'sm:col-span-2' : ''}>
-      <label htmlFor={`f-${name}`} className="block text-[11px] font-bold text-slate-500 mb-1">
+      <label htmlFor={`f-${name}`} className="block text-xs font-extrabold text-slate-800 mb-1.5">
         {label} {required && <span className="text-rose-500">*</span>}
       </label>
       {children}
@@ -222,6 +223,7 @@ export default function EmployeeFormDrawer({ open, mode, employee, lookups, canM
   ];
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-slate-900/50" onClick={onClose} />
       <form onSubmit={submit} noValidate className="relative h-full w-full max-w-3xl bg-slate-50 shadow-2xl flex flex-col">
@@ -439,5 +441,6 @@ export default function EmployeeFormDrawer({ open, mode, employee, lookups, canM
         </div>
       </form>
     </div>
+    </Portal>
   );
 }

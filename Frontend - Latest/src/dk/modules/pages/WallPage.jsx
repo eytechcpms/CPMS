@@ -92,7 +92,7 @@ function TopTeams({ teams }) {
                 <div style={{ marginTop: 6 }}>
                   <Meter value={t.pct} max={Math.max(100, t.pct || 0)} tone={toneOfPct(t.pct)} label={pct(t.pct)} />
                 </div>
-                <span className="dke-meta" style={{ display: 'block' }}>{int(t.good)} good meters of {int(t.plan)} planned</span>
+                <span className="dke-meta" style={{ display: 'block' }}>{int(t.good)} installed of {int(t.plan)} planned</span>
               </div>
             </li>
           ))}

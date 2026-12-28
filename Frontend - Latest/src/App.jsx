@@ -30,6 +30,7 @@ const KpiAccessMaster = lazy(() => import('./components/kpiaccess/KpiAccessMaste
 const ModuleAccessMaster = lazy(() => import('./components/admin/ModuleAccessMaster'));
 const WeekCalendar = lazy(() => import('./components/admin/WeekCalendar'));
 const MonthCalendar = lazy(() => import('./components/admin/MonthCalendar'));
+const LeagueSettings = lazy(() => import('./components/admin/LeagueSettings'));
 const InstallationData = lazy(() => import('./components/admin/InstallationData'));
 const CallKpi = lazy(() => import('./components/admin/CallKpi'));
 const RoleMaster = lazy(() => import('./components/admin/RoleMaster'));
@@ -79,7 +80,7 @@ export function normalizeServerUser(serverUser, token) {
     avatar: initials,
     defaultView: serverUser.default_view,
     // My performance, My card and My profile only for the designations in places.js MY_PERFORMANCE_ONLY (CPM)
-    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code),
+    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code, serverUser.hierarchy_level),
     allowedModules: serverUser.allowed_modules || [],
     modules: serverUser.modules || [],
     permissions: serverUser.permissions || [],
@@ -260,6 +261,7 @@ function ViewPage({ view, ctx }) {
     case 'team_kpi_access': return <KpiAccessMaster key="manager" mode="manager" />;
     case 'week_calendar': return <WeekCalendar />;
     case 'month_calendar': return <MonthCalendar />;
+    case 'league_settings': return <LeagueSettings />;
     case 'install_data': return <InstallationData currentUser={currentUser} />;
     case 'kpi_call': return <CallKpi />;
     case 'role_master': return <RoleMaster />;

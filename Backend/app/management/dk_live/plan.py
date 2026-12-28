@@ -7,7 +7,7 @@ Where the figures come from:
     totals (an admin with no area has none: the total is then the sum of the project plans). A project's (or an
     area's) plan is the target of its owner in install_area_owner (the seat); where a project has no single-project
     owner, the plans of the top seats under it are added up (as scripts/seed_install_plans.py builds them bottom-up).
-  * Actual = valid installations (wfm_install_installer_day.valid_mi) in the person's areas; installs = every WFM
+  * Actual = installed meters (every WFM row, wfm_mi_day_area) in the person's areas; installs = every WFM
     row (wfm_meter_installation, valid or not).
   * The GEN_001 month plan of a seat is the one My KPIs measures against: the uploaded installation plan
     (plan_source UPLOAD), else the target (today.plan_value_of).
@@ -232,15 +232,16 @@ async def _seats(ctx: Ctx) -> list[dict]:
 
 
 async def _area_actuals(ctx: Ctx, lo: date, hi: date, tender: str | None = None) -> list[tuple]:
-    """Valid installs per (tender, circle, division, sub-division) in the person's areas between lo and hi."""
-    q = select(D.tender_no, D.circle_code, D.division_code, D.subdivision_code, func.sum(D.valid_mi)).where(
-        D.work_date >= lo, D.work_date <= hi).group_by(D.tender_no, D.circle_code, D.division_code, D.subdivision_code
-                                                       ).with_hint(D, 'WITH (NOLOCK)', 'mssql')
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per (tender, circle, division, sub-division) in the person's areas, lo to hi."""
+    from app.models.meter_sources import WfmDayArea as W
+    q = select(W.tender_no, W.circle_code, W.division_code, W.subdivision_code, func.sum(W.rows)).where(
+        W.work_date >= lo, W.work_date <= hi).group_by(W.tender_no, W.circle_code, W.division_code, W.subdivision_code
+                                                       ).with_hint(W, 'WITH (NOLOCK)', 'mssql')
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     if tender is not None:
-        q = q.where(D.tender_no == tender)
+        q = q.where(W.tender_no == tender)
     return [(t, c or '', d or '', sd or '', int(n or 0)) for t, c, d, sd, n in (await ctx.db.execute(q)).all()]
 
 
@@ -333,7 +334,7 @@ async def _year_data(ctx: Ctx, fy: int):
             plans[m] = sum(vals) if vals else None
         plan_src = 'the GEN_001 month targets of the project seats, added up'
     days = await daily(ctx, lo, hi)
-    inst = await _installs_by_day(ctx, date(fy, 4, 1), hi)  # this year only: last year shows valid installs
+    inst = await _installs_by_day(ctx, date(fy, 4, 1), hi)  # this year only
     # confirmed = a target a manager or admin set (not a sample DUMMY value), per project top seat and month
     confirmed = {t: {m: any(tg.get((s['emp'].id, m), (0, None))[1] in ('MANAGER', 'ADMIN', 'UPLOAD') for s in _top(seats, t))
                      for m in _fy_months(fy)} for t in ctx.tenders}
@@ -421,7 +422,7 @@ async def year(ctx: Ctx) -> dict:
     except ValueError:
         same_day = yday - timedelta(days=365)
     last = {'fy': _fy_id(lfy), 'label': _fy_label(lfy), 'available': l_act > 0,
-            'text': 'No valid installations in your areas last year.' if not l_act else None,
+            'text': 'No installations in your areas last year.' if not l_act else None,
             'ytd': _sum_days(days, date(lfy, 4, 1), _add_months(cur, -12) - timedelta(days=1)) if l_act else None,
             'toSameDay': _sum_days(days, date(lfy, 4, 1), same_day) if l_act else None,
             'target': _r(sum(l_plan)) if l_plan else None, 'whole': l_act or None}
@@ -431,7 +432,7 @@ async def year(ctx: Ctx) -> dict:
         per_month[month_start(d)] += n
     best = max(per_month.items(), key=lambda x: x[1], default=None)
     record = {'good': best[1], 'month': _ym(best[0]),
-              'text': f'Best month: {best[1]:,} valid installations in {best[0]:%B %Y}'} if best and best[1] else None
+              'text': f'Best month: {best[1]:,} installed in {best[0]:%B %Y}'} if best and best[1] else None
     projs = []
     for p in ps:
         t = p['id']
@@ -446,7 +447,7 @@ async def year(ctx: Ctx) -> dict:
     no_data = [m['short'] for m in months if m['ended'] and not m['actual']]
     notes = [f'Plan = {plan_src} (KPI GEN_001). No annual plan is entered or approved in this system, so the '
              'phasing is the month targets.',
-             'Actual = valid installations from the WFM data (wfm_install_installer_day) in your areas; installs = '
+             'Actual = installed meters: every row of the WFM data in your areas, valid or not; installs = '
              'every WFM row, valid or not.',
              'Months are not opened or closed in this system; every month reads as open.']
     if no_data:
@@ -583,7 +584,8 @@ async def year_annual(ctx: Ctx, project: str) -> dict:
     ph = {_ym(m): _r(_plan_of(top, tg, m)) for m in ms}
     ph = {k: v for k, v in ph.items() if v is not None}
     who = ', '.join(f"{s['emp'].full_name} ({s['role']})" for s in top) or 'no seat'
-    days = await daily(ctx, ms[0], ms[-1], D.tender_no == project)
+    from app.models.meter_sources import WfmDayArea as W
+    days = await daily(ctx, ms[0], ms[-1], W.tender_no == project)
     actual = {}
     for d, n in days.items():
         actual[_ym(month_start(d))] = actual.get(_ym(month_start(d)), 0) + n
@@ -622,7 +624,8 @@ async def month_plan(ctx: Ctx, project: str, month: str) -> dict:
     tg = await _targets(ctx, [s['emp'].id for s in seats], m, m)
     hi = min(me, today)
     rows = await _area_actuals(ctx, m, hi, project) if hi >= m else []
-    days = await daily(ctx, m, hi, D.tender_no == project) if hi >= m else {}
+    from app.models.meter_sources import WfmDayArea as W
+    days = await daily(ctx, m, hi, W.tender_no == project) if hi >= m else {}
     as_of = max((d for d, n in days.items() if n > 0), default=None)
     wd_month = T.month_wdays(m)   # the Month calendar's total for the month (override, else counted)
     # read to today (a past month: its last day; a future month: nothing elapsed), as My KPIs and Today read it
@@ -651,8 +654,8 @@ async def month_plan(ctx: Ctx, project: str, month: str) -> dict:
     actual = blk['actual'] if hi >= m else None
     done_wd = td_wd
     left_wd = wdays(thr + timedelta(days=1), me)
-    before = await ctx.db.scalar(select(func.sum(D.valid_mi)).where(
-        D.tender_no == project, D.work_date < m, *([ctx.area_filter()] if ctx.area_filter() is not None else [])))
+    before = await ctx.db.scalar(select(func.sum(W.rows)).where(
+        W.tender_no == project, W.work_date < m, *([ctx.area_filter(W)] if ctx.area_filter(W) is not None else [])))
     summary = {'plan': _r(plan), 'planFrom': ', '.join(f"{s['emp'].full_name} ({s['role']})" for s in top) or None,
                'target': _r(target), 'pctOfTarget': blk['targetPct'] if actual is not None else None,
                'actual': actual, 'asOf': as_of.isoformat() if as_of else None, 'through': blk['through'],

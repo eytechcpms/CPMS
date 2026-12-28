@@ -113,10 +113,13 @@ export default function ProjectSummary() {
       {d?.note && <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{d.note}</p>}
 
       {d && (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <div className="tbl-export" style={{ padding: '10px 12px 0', margin: 0 }}>
+        <div className="rounded-xl border border-slate-200 bg-white">
+          {/* the Excel button sits outside the scrolling area, so it stays at the corner when the table scrolls sideways */}
+          <div className="tbl-export" style={{ padding: '10px 12px 10px', margin: 0 }}>
             <button type="button" onClick={downloadExcel} disabled={busy}><FileSpreadsheet size={14} aria-hidden="true" /> {busy ? 'Preparing…' : 'Excel'}</button>
-          </div>          <table data-no-export="1" className="w-full min-w-[760px] border-collapse text-sm [&_th]:border [&_th]:border-white/40 [&_td]:border [&_td]:border-slate-200">
+          </div>
+          <div className="overflow-x-auto">
+          <table data-no-export="1" className="w-full min-w-[760px] border-collapse text-sm [&_th]:border [&_th]:border-white/40 [&_td]:border [&_td]:border-slate-200">
             <thead>
               <tr className="text-xs">
                 <th colSpan={5} className="px-3 py-2 text-left font-bold" style={KPI_HEAD}>
@@ -173,6 +176,7 @@ export default function ProjectSummary() {
               {!d.kpis?.length && <tr><td colSpan={6 + cols.length * 3} className="px-3 py-8 text-center text-sm text-slate-500">No KPI figures for this selection.</td></tr>}
             </tbody>
           </table>
+          </div>
         </div>
       )}
       {b2b && <MonthlyPerformanceModal targetId={b2b} onClose={() => setB2b(null)} />}

@@ -7,7 +7,9 @@ next-week readiness, scoring bands ...): one JSON answer per page, for all proje
 Served by GET /api/v1/dk/<name> when no live builder exists (app/management/dk_live). An upload for the same name and
 project wins over the sample; deleting the upload brings the sample back.
 """
-from sqlalchemy import Index, Integer, String, Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, Float, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
@@ -25,3 +27,12 @@ class DkPageData(Base, TimestampMixin):
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
     uploaded_by: Mapped[str | None] = mapped_column(String(150), nullable=True)
     notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+class LeagueSetting(Base):
+    """League limits and counts an admin can change (see app/management/dk_live/league_config.py)."""
+    __tablename__ = 'league_setting'
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)    # leading_min, steady_min, top_n, page_size
+    value: Mapped[float] = mapped_column(Float)
+    updated_by: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

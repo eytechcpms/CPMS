@@ -60,6 +60,28 @@ class DataApiService:
         rows = (await self.db.scalars(select(DataApi).order_by(DataApi.code))).all()
         return [self._out(a, usage) for a in rows]
 
+    async def by_kpi(self):
+        """One row per KPI: the Data API measures its formula reads (its newest live or open version)."""
+        apis = {a.code: a for a in (await self.db.scalars(select(DataApi))).all()}
+        versions = (await self.db.scalars(select(KpiVersion).order_by(KpiVersion.kpi_code, KpiVersion.version_no))).all()
+        pick: dict[str, KpiVersion] = {}
+        for v in versions:
+            if v.status not in ('PUBLISHED', 'DRAFT', 'RETURNED', 'SUBMITTED', 'APPROVED'):
+                continue
+            pick[v.kpi_code] = v  # versions come oldest first, so the newest live or open one is kept
+        out = []
+        for code, v in sorted(pick.items()):
+            ops = []
+            for name, op in jl(v.operands, {}).items():
+                a = apis.get(op.get('api'))
+                ops.append({'name': name, 'api': op.get('api'), 'measure': op.get('measure'), 'rollup': op.get('rollup'),
+                            'api_active': bool(a and a.is_active), 'api_name': a.name if a else None,
+                            'endpoint': f'/api/v1/data-apis/{op.get("api")}/data'})
+            out.append({'kpi_code': code, 'name': v.name, 'version_no': v.version_no, 'status': v.status, 'unit': v.unit,
+                        'source_mode': v.source_mode, 'parent_code': v.parent_code, 'actual_formula': v.actual_formula,
+                        'plan_mode': v.plan_mode, 'plan_formula': v.plan_formula, 'operands': ops})
+        return out
+
     async def get(self, code: str) -> DataApi:
         a = await self.db.scalar(select(DataApi).where(DataApi.code == code))
         if not a:

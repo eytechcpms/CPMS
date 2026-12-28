@@ -10,6 +10,7 @@ import CheckinFormModal from './CheckinFormModal';
 import CheckinReview from './CheckinReview';
 import { DataTable, Column, naturalSort } from '../ui/DataTable';
 import Select from '../ui/Select';
+import Portal from '../common/Portal';
 
 function useDebounced(v, ms = 300) {
   const [d, setD] = useState(v);
@@ -52,6 +53,7 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
 function ConfirmDelete({ row, onCancel, onConfirm, busy }) {
   const responded = row.submitted > 0;
   return (
+    <Portal>
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3" role="alertdialog" aria-modal="true" aria-labelledby="chk-del-title">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-5 space-y-3">
         <h2 id="chk-del-title" className="font-bold text-[#0d2a44] flex items-center gap-2"><Trash2 className="w-5 h-5 text-rose-600" /> Delete Check-In?</h2>
@@ -69,6 +71,7 @@ function ConfirmDelete({ row, onCancel, onConfirm, busy }) {
         </div>
       </div>
     </div>
+    </Portal>
   );
 }
 

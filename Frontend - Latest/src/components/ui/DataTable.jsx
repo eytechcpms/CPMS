@@ -64,12 +64,12 @@ function exportColumns(children) {
   return out;
 }
 
-export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMessage = 'No records found', label = 'rows', children, noExport = false, exportName, ...rest }) {
+export function DataTable({ value, pageSize = PAGE_SIZE, className = '', emptyMessage = 'No records found', label = 'rows', children, noExport = false, exportName, alwaysPaginate = false, ...rest }) {
   const rows = value || [];
   const [perPage, setPerPage] = React.useState(pageSize);
   const [first, setFirst] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
-  const paged = pageSize > 0 && rows.length > Math.min(pageSize, ROWS_PER_PAGE[0]);
+  const paged = pageSize > 0 && (alwaysPaginate ? rows.length > 0 : rows.length > Math.min(pageSize, ROWS_PER_PAGE[0])); // alwaysPaginate: the page bar shows even when everything fits on one page
   const options = [...new Set([...ROWS_PER_PAGE, pageSize].filter((n) => n > 0))].sort((a, b) => a - b);
   const download = async () => {
     const cols = exportColumns(children);

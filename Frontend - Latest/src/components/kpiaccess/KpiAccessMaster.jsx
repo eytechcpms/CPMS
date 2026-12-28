@@ -6,7 +6,6 @@ import { api } from '../../services/api';
 import { Btn, Card, Field, Modal, inputCls, useToasts, fmtDateTime } from '../kpilib/common';
 import { Avatar } from '../actions/shared';
 import { DataTable, Column, naturalSort } from '../ui/DataTable';
-import StickySaveBar from '../common/StickySaveBar';
 import Select from '../ui/Select';
 import { ViewOnlyPill } from '../targets/MyPlan';
 import { desigCode } from '../../lib/designation';
@@ -73,7 +72,11 @@ function MatrixTab({ lookups, setLookups, toast }) {
     f.variants.forEach((v) => setCell(d, v.id, val && t.includes(v)));
   };
   const famChanged = (d, f) => f.variants.some((v) => `${d}|${v.id}` in pending);
-  const rows = families.filter((f) => (!scopeFilter || (scopeFilter === 'SCORECARD' ? f.in_scorecard : f.scopes.includes(scopeFilter)))
+  // PrimeReact keeps a row's cells as they were while its data object is the same, so a ticked box would not redraw.
+  // Each row carries a signature of its unsaved ticks: it is a new object (and redraws) exactly when they change.
+  const pendingSig = new Map();
+  Object.entries(pending).forEach(([key, val]) => { const [d, k] = key.split('|'); pendingSig.set(k, `${pendingSig.get(k) || ''}${d}:${val};`); });
+  const rows = families.map((f) => ({ ...f, _sig: f.variants.map((v) => pendingSig.get(v.id) || '').join('|') })).filter((f) => (!scopeFilter || (scopeFilter === 'SCORECARD' ? f.in_scorecard : f.scopes.includes(scopeFilter)))
     && `${f.code} ${f.name} ${f.variants.map((v) => v.code).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
   // A designation column sorts ticked KPIs first, then partly ticked, then not ticked.
   const tickSort = (code) => (e) => naturalSort({ data: e.data, field: (f) => ({ on: 0, partial: 1, off: 2 }[famState(code, f)]), order: e.order });
@@ -94,11 +97,6 @@ function MatrixTab({ lookups, setLookups, toast }) {
           actions={<>{changes.length > 0 && <span className="text-[11px] font-bold text-amber-700">{changes.length} unsaved change(s)</span>}
             <Btn small icon={RotateCcw} disabled={!changes.length} onClick={() => setPending({})}>Discard</Btn>
             <Btn small kind="primary" icon={Save} busy={busy} disabled={!changes.length} onClick={save}>Save Access</Btn></>}>
-      {/* The matrix is tall: keep Save reachable wherever the user has scrolled, on every screen size. */}
-      <StickySaveBar show={changes.length > 0} label={`${changes.length} unsaved change(s)`}>
-        <Btn small icon={RotateCcw} onClick={() => setPending({})}>Discard</Btn>
-        <Btn small kind="primary" icon={Save} busy={busy} onClick={save}>Save Access</Btn>
-      </StickySaveBar>
       <p className="text-xs text-slate-500 mb-3">Tick which KPIs each designation (CPM, CI, DI…) can see. Ticking a KPI for a designation gives it to everyone with that designation across all circles; each person still sees only their own circle's data. Users see a KPI on their scorecard, dashboards, analytics and KPI Library only when their designation has it, unless a manager shared or hid it for them.</p>
       <div className="flex flex-wrap gap-2 mb-3">
         <div className="relative flex-1 min-w-[220px]">
@@ -112,13 +110,13 @@ function MatrixTab({ lookups, setLookups, toast }) {
       <div className="rounded-lg border border-slate-200 overflow-hidden">
         <DataTable value={rows} dataKey="id" pageSize={0} label="KPIs" className="text-sm" scrollable scrollHeight="62vh"
                    rowClassName={() => 'hover:bg-orange-50/30'} emptyMessage="No KPIs match your search.">
-          <Column header="KPI Code" sortable field="code" frozen headerClassName="px-3 min-w-[130px]" bodyClassName="px-3 py-1.5 bg-white" body={(f) => (
+          <Column header="KPI Code" sortable field="code" frozen headerClassName="px-3 min-w-[130px]" bodyClassName="px-3 py-1.5 bg-white" style={{ width: 130, minWidth: 130 }} headerStyle={{ background: '#f1f5f9' }} bodyStyle={{ background: '#fff' }} body={(f) => (
             <>
               <span className="font-mono text-xs font-bold text-[#0d2a44]">{f.code}</span>
               {!f.in_scorecard && <span className="ml-1 text-[9px] text-slate-400 border border-slate-200 rounded px-1">Supporting</span>}
             </>
           )} />
-          <Column header="Name" sortable field="name" headerClassName="min-w-[220px]" bodyClassName="py-1.5" body={(f) => (
+          <Column header="Name" sortable field="name" frozen headerClassName="min-w-[220px]" bodyClassName="py-1.5 bg-white min-w-[220px]" style={{ width: 220, minWidth: 220 }} headerStyle={{ background: '#f1f5f9' }} bodyStyle={{ background: '#fff' }} body={(f) => (
             <>
               <span className="block text-xs text-slate-600 truncate max-w-[300px]" title={f.name}>{f.name}</span>
               {f.variants.length > 1 && (

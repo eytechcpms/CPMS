@@ -7,6 +7,7 @@ import { Btn, Field, inputCls, errMap } from './common';
 import Select from '../ui/Select';
 import { DataTable, Column } from '../ui/DataTable';
 import { desigCode } from '../../lib/designation';
+import Portal from '../common/Portal';
 
 /**
  * Add KPI: the whole definition in one guided popup (the backend's create_draft accepts every field).
@@ -166,6 +167,7 @@ export default function AddKpiModal({ lookups, onClose, onCreated, onOpenExistin
   const ownerName = lookups.people.find((p) => p.id === form.owner_id)?.name;
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center bg-slate-900/50 p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Add KPI"
          onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl my-6 flex flex-col">
@@ -439,5 +441,6 @@ export default function AddKpiModal({ lookups, onClose, onCreated, onOpenExistin
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

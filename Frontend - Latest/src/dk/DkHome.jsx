@@ -83,6 +83,12 @@ export default function DkHome({ currentUser, onNavigate, onOpenLink }) {
   const inbox = d.inbox && !d.inbox.__error ? d.inbox : null;
   const errors = [d.actions, d.checkins, d.employees].filter((x) => x?.__error).map((x) => x.__error);
   const designations = e ? Object.entries(e.by_designation || {}).sort((x, y) => y[1] - x[1]) : [];
+  // The Delayed / Due this week cards open the Action Tracker already filtered to exactly those tasks (the tracker reads
+  // this preset once when it opens).
+  const openTracker = (due) => {
+    try { sessionStorage.setItem('cpms.actionPreset', JSON.stringify({ due })); } catch { /* ignore */ }
+    onNavigate('action_tracker');
+  };
   const links = places.flatMap((p) => p.tabs).filter((t) => t.view !== 'home' && t.hint);
 
 
@@ -110,8 +116,8 @@ export default function DkHome({ currentUser, onNavigate, onOpenLink }) {
   );
   const workTiles = a && (
     <div className="dk-strip" aria-label="Actions at a glance" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', marginTop: 'var(--s4)' }}>
-      {a && <Tile icon={AlertTriangle} label="Delayed" value={n(a.delayed)} tone="bad" detail="Past their due date" onClick={() => onNavigate('action_tracker')} />}
-      {a && <Tile icon={CalendarClock} label="Due this week" value={n(a.due_this_week)} tone="warn" detail={a.on_time_pct != null ? `${a.on_time_pct}% done on time` : 'Nothing closed yet'} />}
+      {a && <Tile icon={AlertTriangle} label="Delayed" value={n(a.delayed)} tone="bad" detail="Tasks pending beyond their due dates" onClick={() => openTracker('delayed')} />}
+      {a && <Tile icon={CalendarClock} label="Due this week" value={n(a.due_this_week)} tone="warn" detail="Tasks scheduled for completion this week" onClick={() => openTracker('week')} />}
     </div>
   );
 

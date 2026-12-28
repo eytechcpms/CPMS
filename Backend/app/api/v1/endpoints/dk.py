@@ -104,6 +104,34 @@ def _is_admin(p: Principal) -> bool:
     return bool({'*', 'dk_data:manage'} & set(p.permissions)) or bool({'ADMIN', 'FUNCTIONAL_ADMIN'} & set(p.roles or ()))
 
 
+class LeagueCfgIn(BaseModel):
+    leading_min: float | None = None
+    steady_min: float | None = None
+    top_n: int | None = None
+    page_size: int | None = None
+
+
+@data_router.get('/league-config')
+async def get_league_config(db: AsyncSession = Depends(get_db), p: Principal = Depends(current_principal)):
+    from app.management.dk_live import league_config as LC
+    return {'config': await LC.load(db), 'canEdit': _is_admin(p)}
+
+
+@data_router.put('/league-config')
+async def put_league_config(body: LeagueCfgIn, db: AsyncSession = Depends(get_db), p: Principal = Depends(current_principal)):
+    """Admin only: the MI Achievement limits of Leading / Steady / Lagging and the league's display counts."""
+    from app.management.dk_live import league_config as LC
+    if not _is_admin(p):
+        raise HTTPException(403, 'Only an admin can change the league settings.')
+    try:
+        cfg = await LC.save(db, {k: v for k, v in body.model_dump().items() if v is not None},
+                            f'{p.employee.full_name} ({p.employee.employee_code})')
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    clear_answers()
+    return {'saved': True, 'config': cfg}
+
+
 @router.get('/{name:path}')
 async def dk_page(name: str, response: Response, db: AsyncSession = Depends(get_db),
                   p: Principal = Depends(current_principal)):

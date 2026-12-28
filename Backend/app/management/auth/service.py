@@ -28,12 +28,14 @@ def _module_dict(m: ModuleMaster) -> dict:
 
 
 HIDE_MODULES = {
-    'hide_plan': ('dk_month_plan', 'dk_next_week', 'dk_year'),
+    'hide_plan': ('dk_month_plan', 'dk_next_week', 'dk_year', 'dk_plan_setting'),   # Plan and Target
+    'hide_performance': ('dk_mine', 'dk_mycard', 'dk_profile', 'dk_kpi_tree', 'dk_scoreboard', 'dk_briefing', 'my_plan'),   # My Performance
+    'hide_team': ('dk_overview', 'dk_scorecards', 'dk_league', 'dk_hierarchy', 'dk_team', 'team_kpi_access', 'team_tree'),   # My Team Performance
     'hide_checkin': ('check_in',),
     'hide_command': ('dk_centre',),
     'hide_approvals': ('approvals',),
     'hide_setup': ('employee_master', 'location_master', 'kpi_library', 'data_apis', 'kpi_access', 'install_data', 'kpi_call',
-                   'week_calendar', 'month_calendar', 'role_master', 'role_assignment', 'module_access', 'page_data'),
+                   'week_calendar', 'month_calendar', 'league_settings', 'role_master', 'role_assignment', 'module_access', 'page_data'),
     'hide_engagement': ('dk_quests', 'dk_wall', 'dk_recognition', 'dk_points', 'dk_practices'),
     'hide_monthend': ('dk_close', 'dk_figures', 'dk_money', 'dk_scoring'),   # the Month end place
 }
@@ -106,6 +108,8 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
     # "Hide" modules (Setup > Module Access Master, category HIDE FOR ROLE): a role that is given one of them does not
     # see the pages it names, whatever its other roles give. They are never menu entries themselves.
     hidden = {v for m in modules_list for v in HIDE_MODULES.get(m['code'], ())}
+    if any(r.code == 'ADMIN' for r in roles):
+        hidden -= {'module_access', 'role_master', 'role_assignment'}  # an Admin can hide pages, but never lock themselves out of these
     modules_list = [m for m in modules_list if m['code'] not in HIDE_MODULES and m['view_code'] not in hidden]
     allowed_views = []
     for m in modules_list:
@@ -148,7 +152,7 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
     )
     kpi_rows_all = (
         await db.execute(
-            select(KPI.code, KPITarget.target_value, func.coalesce(ach_sub.c.actual_total, 0))
+            select(KPI.code, KPITarget.target_value, func.coalesce(ach_sub.c.actual_total, 0), KPITarget.period_start)
             .join(KPITarget, KPITarget.kpi_id == KPI.id)
             .outerjoin(ach_sub, ach_sub.c.target_id == KPITarget.id)
             .where(KPITarget.employee_id == user.id, KPI.in_scorecard == True, KPI.is_active == True)
@@ -162,6 +166,9 @@ async def build_user_profile_from_db(db: AsyncSession, user: Employee, acc=None)
     mi_row = next((row for row in kpi_rows if row[0].startswith('GEN_001')), kpi_rows[0] if kpi_rows else None)
     total_target_meters = float(Decimal(mi_row[1])) if mi_row and mi_row[1] is not None else 0
     total_installed_meters = float(Decimal(mi_row[2])) if mi_row else 0
+    if mi_row and mi_row[0] == 'GEN_001':   # the installed count (every WFM row), as every page shows it
+        from app.services.installed import installed_of
+        total_installed_meters = (await installed_of(db, [user.id])).get((user.id, mi_row[3]), total_installed_meters)
     completion_pct = round((total_installed_meters / total_target_meters * 100), 1) if total_target_meters else 0.0
 
     return {

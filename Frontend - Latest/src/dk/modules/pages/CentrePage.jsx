@@ -15,7 +15,6 @@ const PERIODS = [
   { id: 'quarter', label: 'QTD' },
   { id: 'year', label: 'YTD' },
 ];
-const GOOD_METERS = 'Good meters are valid installations recorded in WFM for the period. Communication and acceptance checks are not recorded in the system yet.';
 
 export function SeatList({ rows, empty }) {
   if (!rows.length) return <p className="dkm-empty">{empty}</p>;
@@ -85,7 +84,6 @@ export default function CentrePage({ module }) {
                 sub: node.pct != null ? `${pct(node.pct)} of plan` : node.targetPct != null ? `${pct(node.targetPct)} of target` : null },
               { label: 'Target', value: int(node.target), sub: node.targetPct != null ? `${pct(node.targetPct)} vs target` : 'No GEN_001 target' },
               { label: 'Gap', value: <span style={{ WebkitTextFillColor: node.gap > 0 ? 'var(--bad)' : 'var(--good)' }}>{int(node.gap)}</span>, tone: node.gap > 0 ? 'red' : 'green' },
-              { label: 'Good meters', hint: GOOD_METERS, value: int(node.good), sub: node.installs != null ? `of ${int(node.installs)} installs` : null },
               { label: `Current Rate for ${unit}`, value: int(cur.perDay), tone: rateTone, sub: cur.days ? `per day, over ${cur.days} day${cur.days === 1 ? '' : 's'}` : null },
               // no rate is asked once the period has ended: show 0 (as the Today page does) rather than a dash that cannot be seen
               { label: `Required Rate for ${unit}`, value: req.perDay != null ? num(req.perDay, 1) : '0', sub: req.daysLeft != null ? `per day, ${req.daysLeft} days left, ${req.basis === 'target' ? 'to reach the target (no plan yet)' : 'to reach the plan'}` : 'The period has ended' },

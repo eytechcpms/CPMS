@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Database, CheckCircle2, RefreshCw, X, FileText, AlertCircle, Cpu } from 'lucide-react';
+import Portal from './common/Portal';
 
 export default function DailyFeedModal({ isOpen, onClose }) {
   const [syncing, setSyncing] = useState(false);
@@ -18,6 +19,7 @@ export default function DailyFeedModal({ isOpen, onClose }) {
   };
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full p-4 sm:p-6 animate-scaleIn">
         
@@ -107,5 +109,6 @@ export default function DailyFeedModal({ isOpen, onClose }) {
 
       </div>
     </div>
+    </Portal>
   );
 }

@@ -19,7 +19,7 @@ from app.models.meter_installation import (MeterInstallation, MeterInstallBatch,
 from app.models.location import ProjectMaster, LocationMaster, LocationNode
 from app.models.dk_data import DkPageData
 from app.models.meter_sources import (HesMeter, MdmMeter, StockLedger, MeterCommArea, WfmDayArea,
-                                      StockInventoryMonth, MeterSourceLoad, WcExceptionGroup)
+                                      StockInventoryMonth, MeterSourceLoad, WcExceptionGroup, HindranceArea)
 
 from app.models.approval import ApprovalRequest, ApprovalEvent
 from app.models.hr_master import HrMaster

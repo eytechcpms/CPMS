@@ -93,6 +93,20 @@ async def detail(code: str, version_id: str | None = None, db: AsyncSession = De
     return await svc(db, p).detail(code, version_id)
 
 
+class ActiveIn(BaseModel):
+    active: bool
+
+
+@router.post('/kpis/{code}/active')
+async def set_active(code: str, body: ActiveIn, db: AsyncSession = Depends(get_db), p: Principal = READ):
+    return await svc(db, p).set_active(code, body.active)
+
+
+@router.delete('/kpis/{code}')
+async def delete_kpi(code: str, db: AsyncSession = Depends(get_db), p: Principal = READ):
+    return await svc(db, p).delete_kpi(code)
+
+
 @router.post('/kpis/{code}/revisions', status_code=201)
 async def revise(code: str, body: Body, db: AsyncSession = Depends(get_db), p: Principal = READ):
     return await svc(db, p).create_revision(code, body.model_dump())
@@ -270,6 +284,11 @@ async def api_lookups(db: AsyncSession = Depends(get_db), p: Principal = API_REA
 @api_router.get('')
 async def list_apis(db: AsyncSession = Depends(get_db), p: Principal = API_READ):
     return await dsvc(db, p).list()
+
+
+@api_router.get('/by-kpi')
+async def apis_by_kpi(db: AsyncSession = Depends(get_db), p: Principal = API_READ):
+    return await dsvc(db, p).by_kpi()
 
 
 @api_router.post('', status_code=201)

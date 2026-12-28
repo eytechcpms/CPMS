@@ -1,6 +1,7 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
-import { X } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
+import { X, FileSpreadsheet } from 'lucide-react';
+import { exportXlsx } from '../../../lib/exportTable';
+import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
 import { useDkMany } from '../../data/dkData';
 import { Page, Loaded, Card, Strip, Pill, Meter, Table, Select, Seg, int, day, words, tone } from '../kit';
 
@@ -91,7 +92,7 @@ function Body({ d }) {
           { label: 'Open', value: int(counts.open), hint: 'Meter installation problems that are still not solved.', tone: counts.open ? 'amber' : 'green' },
           { label: 'Meters blocked', value: int(counts.metersBlocked), hint: 'Meters whose installation is held up by unresolved problems.', tone: counts.metersBlocked ? 'red' : 'none' },
           { label: 'Escalated', value: int(counts.escalated), hint: 'Meter installation problems sent to a higher level for help.', tone: counts.escalated ? 'amber' : 'none' },
-          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'Average number of days the open hindrances have been open.' },
+          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'The meter installation problem that has been open the longest.' },
         ]}
       />
 
@@ -140,7 +141,19 @@ function Body({ d }) {
         title="Register"
         note={`${shown.length} of ${items.length}`}
         right={(
-          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+            {/* Excel sits here with the filters, not above the table */}
+            {shown.length > 0 && (
+              <span className="tbl-export" style={{ margin: 0, padding: 0 }}>
+                <button type="button" title="Download this table as an Excel sheet" aria-label="Download hindrances as Excel"
+                  onClick={() => exportXlsx('hindrances_register',
+                    ['ID', 'Area', 'Category', 'Title', 'Meters blocked', 'Raised', 'Ageing (Days)', 'Owner', 'Status'],
+                    shown.map((it) => [it.id, it.where || it.area?.circle || '', it.categoryLabel || words(it.category || ''), it.title || '', it.meters, day(it.raisedOn), it.age,
+                      it.owner ? ownerName(it.owner) : '', it.statusLabel || words(it.status || '')]), 'Hindrances')}>
+                  <FileSpreadsheet size={14} aria-hidden="true" /> Excel
+                </button>
+              </span>
+            )}
             <Select label="Status" value={status} onChange={setStatus} options={[{ id: 'all', label: 'Any Status' }, ...statuses.map((s) => ({ id: s.id, label: s.label || words(s.id) }))]} />
             <Select label="Category" value={cat} onChange={setCat} options={[{ id: 'all', label: 'Any Category' }, ...categories.map((c) => ({ id: c.id, label: c.label || words(c.id) }))]} />
             <Select label="Owner" value={ownerF} onChange={setOwnerF}
@@ -149,6 +162,7 @@ function Body({ d }) {
         )}
       >
         <Table
+          noExport
           initialSort={{ key: 'age', dir: 'desc' }}
           onRow={(r) => setSel((s) => (s === r.id ? null : r.id))}
           columns={[
@@ -179,7 +193,7 @@ function Body({ d }) {
   );
 }
 
-/** Hindrances by category (column chart) and by age (bar chart), numbers only. */
+/** Hindrances by category (pie chart) and by age (column chart), numbers only. */
 function CatCharts({ rows, bands, bandF, total }) {
   const countIn = (r, id) => Number(obj(obj(r.bands)[id]).count) || 0;
   const cats = rows.map((r) => ({ name: r.label || words(r.category || ''), value: bandF === 'all' ? Number(r.count) || 0 : countIn(r, bandF) })).filter((x) => x.value > 0);
@@ -187,31 +201,54 @@ function CatCharts({ rows, bands, bandF, total }) {
   if (!cats.length && !ages.some((a) => a.value)) return <p className="dkm-empty">No open hindrances{bandF === 'all' ? '' : ' in this age'}.</p>;
   const box = { minWidth: 0 }, head = { margin: '0 0 6px', fontSize: 14 };
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
-      <div style={box}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '24px 40px' }}>
+      <div style={{ minWidth: 0, flex: '1.4 1 640px' }}>
         <h4 style={head}>Hindrances by Category</h4>
-        <div style={{ height: 320 }}>
-          <ResponsiveContainer>
-            <BarChart data={cats} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} height={70} angle={-20} textAnchor="end" />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#0d2a44" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        {/* the pie at the left, the categories listed at its right: a coloured box and the name in black */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minHeight: 400, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 340px', minWidth: 300, height: 400 }}>
+            <ResponsiveContainer>
+              <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+                <Pie data={cats} dataKey="value" nameKey="name" outerRadius="96%" paddingAngle={1} stroke="#fff" strokeWidth={2}>
+                  {cats.map((s, i) => <Cell key={s.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                </Pie>
+                {/* hover: the category name, then its count and share */}
+                <Tooltip content={({ active, payload }) => {
+                  const it = active && payload && payload[0];
+                  if (!it) return null;
+                  const sum = cats.reduce((a, c) => a + c.value, 0) || 1;
+                  return (
+                    <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: '8px 12px', boxShadow: '0 10px 24px -8px rgba(15,23,42,.3)', fontSize: 12, maxWidth: 260 }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: it.payload.fill || it.color, flex: '0 0 10px' }} />{it.name}
+                      </div>
+                      <div style={{ marginTop: 3, color: '#334155' }}>{it.value} open ({Math.round((it.value * 100) / sum)}%)</div>
+                    </div>
+                  );
+                }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul style={{ flex: '0 0 auto', listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
+            {cats.map((s, i) => (
+              <li key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#000' }}>
+                <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 4, flex: '0 0 14px', background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                <span style={{ color: '#000', whiteSpace: 'nowrap' }}>{s.name}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-      <div style={box}>
+      <div style={{ minWidth: 0, flex: '1 1 380px' }}>
         <h4 style={head}>Hindrances by Age</h4>
-        <div style={{ height: 320 }}>
+        <div style={{ height: 400 }}>
           <ResponsiveContainer>
-            <BarChart data={ages} layout="vertical" margin={{ top: 8, right: 30, bottom: 8, left: 0 }}>
-              <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-              <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
+            <BarChart data={ages} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 12 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#f26522" radius={[0, 4, 4, 0]}><LabelList dataKey="value" position="right" style={{ fontSize: 12 }} /></Bar>
+              <Bar dataKey="value" fill="#f26522" radius={[4, 4, 0, 0]} maxBarSize={44}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -220,7 +257,7 @@ function CatCharts({ rows, bands, bandF, total }) {
   );
 }
 
-const PIE_COLORS = ['#0d2a44', '#f26522', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#64748b', '#be185d', '#65a30d'];
+const PIE_COLORS = ['#2563eb', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#06b6d4', '#eab308', '#ec4899', '#14b8a6', '#6366f1', '#84cc16', '#f43f5e', '#0ea5e9', '#a855f7'];
 
 /** Open hindrances as a pie: by category (slice = a category) or by age (slice = an age band), for all days or one band. */
 function CatPie({ rows, bandF }) {
@@ -417,7 +454,7 @@ function Areas({ areasF, items, projName }) {
         initialSort={{ key: 'meters', dir: 'desc' }}
         columns={[
           { key: 'zone', label: 'Zone', render: (a) => <><b>{a.zone || '–'}</b><span className="sub">{a.circle}, {a.state}</span></> },
-          { key: 'project', label: 'Project', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
+          { key: 'project', label: 'Project & Owners', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
           { key: 'subdivisions', label: 'Sub-divisions', render: (a) => arr(a.subdivisions).join(', ') || '–' },
           { key: 'open', label: 'Hindrances', num: true, render: (a) => (a.open ? <Pill tone="amber">{int(a.open)}</Pill> : <span className="dkm-muted">0</span>) },
           { key: 'meters', label: 'Meters blocked', num: true, render: (a) => int(a.meters) },

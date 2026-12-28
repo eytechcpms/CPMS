@@ -26,7 +26,7 @@ export default function YearPage({ module }) {
   return (
     <Page
       title={module?.label || 'Year'}
-      sub={module?.hint || 'The financial year: target, phasing and actual good meters, month by month.'}
+      sub={module?.hint || 'The financial year: target, phasing and actual installed meters, month by month.'}
       tools={options.length ? <Select label="Project for the annual plan" options={options} value={proj} onChange={setProject} /> : null}
     >
       <Loaded state={state}>
@@ -62,7 +62,7 @@ function YearBody({ y }) {
         items={[
           { label: 'Financial year', value: y.label || y.fy || '–', sub: `${y.quarter || '–'} · month ${y.monthOfYear ?? '–'} of 12${y.current ? ' · current' : ''}` },
           { label: 'Today', value: day(y.today), sub: `Yesterday ${day(y.yesterday)}` },
-          { label: 'Year target', value: int(yr.target), sub: yr.targetKind ? words(yr.targetKind) : 'good meters' },
+          { label: 'Year target', value: int(yr.target), sub: yr.targetKind ? words(yr.targetKind) : 'meters' },
           { label: 'Actual this year', value: int(yr.actual), sub: `${pct(yearPct)} of target · ${int(yr.installs)} installs`, tone: 'none' },
           { label: 'To yesterday vs phasing', value: pct(tyPct, 0), sub: `${int(ty.actual)} of ${int(ty.phasing)}`, tone: toneOfPct(tyPct) },
           { label: 'Gap for the year', value: int(yr.gap), tone: yr.gap > 0 ? 'red' : 'green', sub: `${yr.remainingMonths ?? '–'} months left` },
@@ -78,12 +78,12 @@ function YearBody({ y }) {
                 <div><dt>Phasing</dt><dd>{int(cur.phasing)}</dd></div>
                 <div><dt>Plan</dt><dd>{int(figure(cur.plan))}</dd></div>
                 <div><dt>{y.mode === 'live' ? 'Targets Set by a Manager' : 'Plans Locked'}</dt><dd>{int(cur.planLocked)} of {int(cur.planOf)}</dd></div>
-                <div><dt>Good Meters so Far</dt><dd>{int(curActual.good)}</dd></div>
+                <div><dt>Installed so Far</dt><dd>{int(curActual.good)}</dd></div>
                 <div><dt>Installs</dt><dd>{int(curActual.installs)}</dd></div>
                 <div><dt>Days with Data</dt><dd>{int(curActual.days)}</dd></div>
               </dl>
               <div style={{ marginTop: 'var(--s3)' }}>
-                <div className="dkm-small dkm-muted">Good Meters Against the Month's Phasing</div>
+                <div className="dkm-small dkm-muted">Installed Against the Month's Phasing</div>
                 <Meter value={curPct} tone={toneOfPct(curPct)} />
               </div>
               {ty.phasingNote && <p className="dkm-note">{ty.phasingNote}</p>}
@@ -119,7 +119,7 @@ function YearBody({ y }) {
             { key: 'phasing', label: 'Phasing', num: true, render: (m) => int(m.phasing) },
             { key: 'plan', label: 'Plan', num: true, sort: (m) => figure(m.plan), render: (m) => int(figure(m.plan)) },
             { key: 'planLocked', label: y.mode === 'live' ? 'Set by a manager' : 'Plans locked', num: true, render: (m) => `${int(m.planLocked)} / ${int(m.planOf)}` },
-            { key: 'good', label: 'Good meters', num: true, sort: (m) => m.actual?.good, render: (m) => int(m.actual?.good) },
+            { key: 'good', label: 'Installed', num: true, sort: (m) => m.actual?.good, render: (m) => int(m.actual?.good) },
             { key: 'installs', label: 'Installs', num: true, sort: (m) => m.actual?.installs, render: (m) => int(m.actual?.installs) },
             { key: 'days', label: 'Days', num: true, sort: (m) => m.actual?.days, render: (m) => int(m.actual?.days) },
             { key: 'p', label: 'vs phasing', sort: (m) => ratio(m.actual?.good, m.phasing), render: (m) => { const p = ratio(m.actual?.good, m.phasing); return m.actual ? <Meter value={p} tone={toneOfPct(p)} /> : <span className="dkm-muted">No data</span>; } },
@@ -249,7 +249,7 @@ function Annual({ a }) {
   const ePh = obj(entry?.phasing || entry?.approved?.phasing);
   const months = arr(a.months).filter(Boolean);
   const hasEntry = Object.keys(ePh).length > 0;
-  const act = a.actual && typeof a.actual === 'object' ? a.actual : null; // valid installs per month (live data)
+  const act = a.actual && typeof a.actual === 'object' ? a.actual : null; // installed meters per month (live data)
   const rows = months.map((m) => ({ ...m, id: m.month, derived: dPh[m.month] ?? null, entered: ePh[m.month] ?? null, done: act ? act[m.month] ?? null : null }));
   const dTotal = rows.reduce((s, r) => s + (Number(r.derived) || 0), 0);
   let run = 0;
@@ -262,15 +262,15 @@ function Annual({ a }) {
           {entry ? (
             <p className="dkm-small" style={{ margin: 0 }}>
               Status: <Rag value={entry.status}>{words(entry.status || '–')}</Rag>
-              {entry.approved && <> In force: version {entry.approved.v}, {int(entry.approved.target)} good meters{entry.approved.by ? `, approved by ${nm(entry.approved.by)}` : ''}{entry.approved.at ? ` on ${day(entry.approved.at)}` : ''}.</>}
+              {entry.approved && <> In force: version {entry.approved.v}, {int(entry.approved.target)} meters{entry.approved.by ? `, approved by ${nm(entry.approved.by)}` : ''}{entry.approved.at ? ` on ${day(entry.approved.at)}` : ''}.</>}
               {entry.status === 'submitted' && <> Waiting: {int(entry.target)}{entry.submittedBy ? ` from ${nm(entry.submittedBy)}` : ''}{entry.reason ? `, because: ${entry.reason}` : ''}.</>}
             </p>
           ) : <p className="dkm-small dkm-muted" style={{ margin: 0 }}>No annual plan entered for this project and year.</p>}
           {a.staleEntry?.note && <p className="dkm-note">{a.staleEntry.note}</p>}
           {a.message && <p className="dkm-note">{a.message}</p>}
           <p className="dkm-note">
-            {act ? (derived.known ? <>The month targets for the year add up to <b>{int(derived.target)}</b> valid installations ({derived.label}).</> : derived.reason || 'No month target for this project.')
-              : derived.known ? <>The contract share for the year comes to <b>{int(derived.target)}</b> good meters ({derived.label || 'derived'}).</> : derived.reason || 'No contract share could be worked out.'}
+            {act ? (derived.known ? <>The month targets for the year add up to <b>{int(derived.target)}</b> meters ({derived.label}).</> : derived.reason || 'No month target for this project.')
+              : derived.known ? <>The contract share for the year comes to <b>{int(derived.target)}</b> meters ({derived.label || 'derived'}).</> : derived.reason || 'No contract share could be worked out.'}
           </p>
           {a.closedYear && <p className="dkm-note">This year is closed. Nothing in its annual plan can change.</p>}
         </div>
@@ -298,7 +298,7 @@ function Annual({ a }) {
             { key: 'month', label: 'Month', render: (m) => <><b>{m.name || day(m.month)}</b><span className="sub">{m.quarter}</span></> },
             { key: 'derived', label: act ? 'Month target' : 'Derived phasing', num: true, render: (m) => int(m.derived) },
             ...(act ? [
-              { key: 'done', label: 'Valid installs', num: true, render: (m) => int(m.done) },
+              { key: 'done', label: 'Installed', num: true, render: (m) => int(m.done) },
               { key: 'vs', label: 'vs target', sort: (m) => ratio(m.done, m.derived), render: (m) => (m.done == null ? <span className="dkm-muted">No data</span> : <Meter value={ratio(m.done, m.derived)} tone={toneOfPct(ratio(m.done, m.derived))} />) },
             ] : []),
             ...(hasEntry ? [{ key: 'entered', label: 'Entered', num: true, render: (m) => int(m.entered) }] : []),
