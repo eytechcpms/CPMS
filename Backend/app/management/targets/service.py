@@ -26,6 +26,7 @@ from app.models.entities import KPI, KPITarget, KPIAchievement, Employee
 from app.models.kpi_library import KpiCalcResult
 from app.management.kpi_library.datasets import month_end
 from app.services.scorecard import achievement_pct
+from app.services.installed import KPI_MI, installed_of
 
 SOURCES = ('MANAGER', 'ADMIN', 'DUMMY')
 
@@ -110,7 +111,8 @@ async def set_plan(db: AsyncSession, kpi: KPI, emp_id: str, month: date, value, 
 
 
 async def actuals(db: AsyncSession, emp_ids: list[str], month: date) -> dict[tuple[str, str], float]:
-    """{(employee_id, kpi_code): actual} for the month: the calculated result, else the recorded achievements."""
+    """{(employee_id, kpi_code): actual} for the month: the calculated result, else the recorded achievements.
+    GEN_001 is the installed count (every WFM row), not only the valid ones."""
     out: dict[tuple[str, str], float] = {}
     if not emp_ids:
         return out
@@ -128,6 +130,8 @@ async def actuals(db: AsyncSession, emp_ids: list[str], month: date) -> dict[tup
         ).with_hint(KpiCalcResult, 'WITH (NOLOCK)', 'mssql')
         for e, c, v in (await db.execute(q)).all():
             out[(e, c)] = fl(v)
+    for (e, _), n in (await installed_of(db, emp_ids, month)).items():
+        out[(e, KPI_MI)] = n
     return out
 
 

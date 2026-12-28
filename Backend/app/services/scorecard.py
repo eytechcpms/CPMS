@@ -98,6 +98,12 @@ async def _employee_scores(db: AsyncSession, emp_ids: list[str], as_of: date):
     latest: dict[tuple, tuple] = {}
     for t, k, a, n in (await db.execute(q)).all():
         latest[(t.employee_id, k.code)] = (t, k, a, n)
+    from decimal import Decimal
+    from app.services.installed import KPI_MI, installed_of   # GEN_001 on the installed count (every WFM row)
+    inst = await installed_of(db, emp_ids)
+    for key, (t, k, a, n) in list(latest.items()):
+        if k.code == KPI_MI and (t.employee_id, t.period_start) in inst:
+            latest[key] = (t, k, Decimal(str(inst[(t.employee_id, t.period_start)])), n)
 
     sections = {e.id: e.section for e in (await db.scalars(select(Employee).where(Employee.id.in_(emp_ids)))).all()}
     weights = await person_weights(db, emp_ids)
@@ -459,6 +465,18 @@ async def dk_scores(db: AsyncSession, emps: list, month: date, acc) -> dict[str,
                              kpi_name=with_circle(k.name, e.section), unit=k.unit, polarity=k.polarity.value,
                              period=f'{month:%Y-%m}', period_label=month_label(month), stale=False, target=None, actual=None,
                              achievement_pct=None, scored=False, plan=None, target_label=None))
+        # A KPI the admin selected for the designation but with no weight yet (e.g. Inventory Days) is still listed, with a
+        # weight of 0 (shown, not counted) until a weight is set, so every page lists the same KPIs.
+        if weights.get(e.id):
+            have = {r['kpi_code'] for r in rows}
+            for code in sorted(allowed):
+                k = by_code.get(code)
+                if not k or code in have or not k.in_scorecard:
+                    continue
+                rows.append(dict(weight=0.0, no_data=True, counts=False, flag='No target', kpi_code=k.code,
+                                 kpi_name=with_circle(k.name, e.section), unit=k.unit, polarity=k.polarity.value,
+                                 period=f'{month:%Y-%m}', period_label=month_label(month), stale=False, target=None, actual=None,
+                                 achievement_pct=None, scored=False, plan=None, target_label=None))
         # With KPIs left out by KPI access, the weights of those shown are re-based so they still add up to 100.
         wsum = sum((r.get('weight') or 0) for r in rows)
         if wsum > 0 and abs(wsum - 100.0) > 0.01:

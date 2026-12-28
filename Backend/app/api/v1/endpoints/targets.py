@@ -125,6 +125,11 @@ async def _period_rows(db, acc: KpiAccess, people: list[Employee], period: dict,
             plan = _agg(k, [(s, tg.fl(t.plan_value) if t is not None and t.plan_value is not None
                              and t.plan_source != 'DUMMY' and (k.code != KPI_MI or t.plan_source == 'UPLOAD') else None)
                             for s, t in ts], True)
+            if k.code == KPI_MI and len(ts) > 1:
+                # Quarter / half-year / year: a month without an uploaded plan is planned at its target (as the month view
+                # shows it), so the plan covers the same months as the actual and the achievement is on the plan basis.
+                plan = _agg(k, [(s, tg.fl(t.plan_value) if t is not None and t.plan_value is not None and t.plan_source == 'UPLOAD'
+                                 else (tg.fl(t.target_value) if t is not None and tg.is_individual(t) else None)) for s, t in ts], True)
             if not partial:
                 actual = _agg(k, [(1.0, am.get((e.id, k.code))) for _, _, am in per_month], False)
             elif k.code == KPI_MI:
@@ -424,6 +429,8 @@ async def summary(project: str = 'ALL', types: str = 'MONTH', on: str | None = N
         for r in rows:
             plan = r.get('plan') if r.get('plan') is not None else r.get('target')
             ach = r.get('achievement') if r.get('achievement') is not None else r.get('plan_achievement')
+            if r['kpi_code'] == 'GEN_001' and r.get('plan') and r.get('actual') is not None:
+                ach = round(r['actual'] * 100.0 / r['plan'], 1)   # meter installation: actual against the PLAN shown beside it (not capped)
             k = kpis.setdefault(r['kpi_code'], {'code': r['kpi_code'], 'name': r['kpi_name'], 'unit': r.get('unit'),
                                                 'frequency': freq.get(r['kpi_code']), 'weight': r.get('weight'), 'cells': {}})
             k['cells'][t] = {'plan': plan, 'actual': r.get('actual'), 'ach': ach}

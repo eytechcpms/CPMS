@@ -453,10 +453,14 @@ class CheckinService:
             latest[k.id] = (t, k, a)
         overrides = {v.kpi_id: v for v in (await self.db.scalars(select(CheckinKpiValue).where(
             CheckinKpiValue.checkin_id == c.id, CheckinKpiValue.employee_id == employee_id))).all()}
+        from app.services.installed import KPI_MI, installed_of   # GEN_001 on the installed count (every WFM row)
+        inst = await installed_of(self.db, [employee_id])
         out = []
         for t, k, a in sorted(latest.values(), key=lambda r: r[1].code):
             o = overrides.get(k.id)
             system = float(a) if a is not None else None
+            if k.code == KPI_MI:
+                system = inst.get((employee_id, t.period_start), system)
             out.append({
                 'kpi_id': k.id, 'code': k.code, 'name': k.name, 'strategy': k.module_code,
                 'priority': k.polarity_type or getattr(k.polarity, 'value', k.polarity),

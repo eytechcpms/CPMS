@@ -17,7 +17,7 @@ const ROLES = [
   { id: 'CPM', label: 'CPM', area: 'Project' },
   { id: 'CI', label: 'CI', area: 'Circle' },
   { id: 'DI', label: 'DI', area: 'Division' },
-  { id: 'SDI', label: 'SDI', area: 'Sub-division' },
+  { id: 'SDI', label: 'SDI', area: 'Sub-Division' },
 ];
 const arr = (v) => (Array.isArray(v) ? v : []);
 const BAND = { green: 'Green', amber: 'Amber', red: 'Red' };
@@ -54,7 +54,7 @@ export default function ScorecardsPage({ module, currentUser }) {
   // the levels the viewer can open: those below their own (their own card is My card); the server says which have people
   const offered = arr(list.data?.roles);
   const below = ROLES.filter((r) => r.id !== own && (!own || ROLES.findIndex((x) => x.id === r.id) > ROLES.findIndex((x) => x.id === own)));
-  const roleOptions = (below.length ? below : ROLES).map((r) => ({ id: r.id, label: `${r.label} ${r.area}` }));
+  const roleOptions = (below.length ? below : ROLES).map((r) => ({ id: r.id, label: r.area === 'Project' ? `${r.label} ${r.area}` : r.area }));   // both SH and CPM are "Project", so those keep the role
   useEffect(() => {
     if (!roleOptions.some((r) => r.id === role)) { setRole(roleOptions[0].id); setSeat(''); }
   }, [roleOptions.map((r) => r.id).join(','), role]);

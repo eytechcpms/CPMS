@@ -168,7 +168,7 @@ export default function BriefingPage({ module }) {
                       <Table rows={rows} columns={[
                         { key: 'name', label: 'Area', render: (r) => <b>{r.name}</b> },
                         { key: 'perTech', label: 'Per tech', num: true, render: (r) => `${num(r.perTech, 2)} / ${num(r.target)}` },
-                        { key: 'good', label: 'Good', num: true, render: (r) => int(r.good) },
+                        { key: 'good', label: 'Installed', num: true, render: (r) => int(r.good) },
                         { key: 'attendance', label: 'Attendance', num: true, render: (r) => pct(r.attendance) },
                         { key: 'rag', label: 'RAG', render: (r) => <Rag value={r.rag} /> },
                       ]} />

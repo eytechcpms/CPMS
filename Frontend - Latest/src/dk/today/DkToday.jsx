@@ -195,17 +195,11 @@ function heroPeriod(d, aside) {
   const pace = tdGap == null ? '' : tdGap > 0 ? ` ${num(tdGap)} behind the plan to date (${num(s.planToDate)}).` : ` On the plan to date (${num(s.planToDate)}).`;
   // Month / quarter / year: once the plan is met the ring follows the target (the next goal), as the Required Rate does;
   // Today and week stay on the plan.
-  if (['month', 'quarter', 'year'].includes(d.period) && s.gap <= 0 && isNum(s.target) && s.target > 0) {
-    const tLeft = s.target - (s.actual || 0);
-    return <Hero aside={aside} kicker={kicker} sample={s.sample} ring={<Ring pct={s.targetPct ?? 0} met={tLeft <= 0} caption="Of Target" />}
-      value={num(s.actual)} unit={`of ${num(s.target)} meters installed against target for the period`}
-      status={`${s.gap < 0 ? `Plan ${num(s.plan)} met, ${num(-s.gap)} ahead.` : `Plan ${num(s.plan)} met.`} ${tLeft > 0 ? `${num(tLeft)} to go for the target.` : 'Target met.'}`}
-      detail={`Target ${num(s.target)}; Plan ${num(s.plan)}; Achievement ${s.targetPct ?? 0}% of target`} />;
-  }
+  // Achievement is always the actual against the PLAN (never the target); the target is shown beside it for reference.
   return <Hero aside={aside} kicker={kicker} sample={s.sample} ring={<Ring pct={s.pct} met={s.gap <= 0} caption="Of Plan" />}
     value={num(s.actual)} unit={`of ${num(s.plan)} meters installed against planned for the period`}
     status={(s.gap > 0 ? `${num(s.gap)} to go for the period plan.` : s.gap < 0 ? `Plan met, ${num(-s.gap)} ahead.` : 'Plan met.') + pace}
-    detail={isNum(s.target) ? `Target ${num(s.target)}; Plan ${num(s.plan)}; Achievement ${s.targetPct ?? 0}% of target` : `Plan ${num(s.plan)}; Achievement ${s.pct ?? 0}% of plan`} />;
+    detail={isNum(s.target) ? `Target ${num(s.target)}; Plan ${num(s.plan)}; Achievement ${s.pct ?? 0}% of plan` : `Plan ${num(s.plan)}; Achievement ${s.pct ?? 0}% of plan`} />;
 }
 
 // ui.js fourItems: Plan, Actual, Current rate, Ask rate, in that order, under those words.
@@ -364,7 +358,7 @@ function Rates({ d }) {
 
 function underFour(d) {
   const s = d.summary;
-  const good = s.good == null ? '' : `Good meters: ${num(s.good)}.`;
+  const good = s.good == null ? '' : `Installed: ${num(s.good)}.`;
   const range = s.from && s.to && s.from !== s.to ? `${dayWords(s.from, true)} to ${dayWords(s.to, true)}.` : '';
   const upTo = d.asOf ? `Figures up to ${dayWords(d.asOf)}.` : '';
   const from = d.planFrom === 'targets' ? 'The plan is your GEN_001 plan as My KPIs shows it (the uploaded installation plan, else your target).' : d.planFrom === 'rollup' ? 'The plan is the sum of the plans of the people under you.' : d.planFrom === 'data' ? 'The plan is the one carried in the daily figures.' : '';

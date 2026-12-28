@@ -13,7 +13,7 @@ Not built (no table holds the data, so the pages say "not connected"): money, mo
 bands or KPI weights are stored), hindrances* (red_item is empty and has no meters/area link), wall, points, quests,
 recognition, practices.
 
-Rules: actual = valid installations (wfm_install_installer_day.valid_mi) in the person's areas; plan = the person's
+Rules: actual = installed meters (every WFM row, wfm_mi_day_area.rows) in the person's areas; plan = the person's
 GEN_001 target for the month (kpi_target). The month is the month of the newest day with installations in scope.
 """
 from collections import defaultdict
@@ -30,7 +30,9 @@ from app.models.action_tracker import ActionFunction, ActionTask, ActionTaskPers
 from app.models.entities import KPI, Designation, Employee, KPITarget
 from app.models.kpi_library import KpiCalcResult, KpiLibraryAudit, KpiPeriodLock, KpiVersion
 from app.models.location import LocationMaster
+from app.services.installed import KPI_MI, installed_of, rescaled
 from app.models.meter_installation import InstallAreaOwner, MeterInstallInstallerDay as D
+from app.models.meter_sources import WfmDayArea as W  # every WFM row per day and area
 
 ROLE_RANK = {'EH': 0, 'CPM': 1, 'CI': 2, 'DI': 3, 'SDI': 4}
 ROLE_ORDER = ['EH', 'CPM', 'CI', 'DI', 'SDI']
@@ -144,10 +146,10 @@ async def _role_seats(ctx: Ctx, role: str, people: list) -> list[tuple[Employee,
 
 
 async def _groups(ctx: Ctx, lo: date, hi: date) -> list[tuple]:
-    """Valid installations per (tender, circle, division, subdivision) between two days, in the person's areas."""
-    q = select(D.tender_no, D.circle_code, D.division_code, D.subdivision_code, func.sum(D.valid_mi)).where(
-        D.work_date >= lo, D.work_date <= hi).group_by(D.tender_no, D.circle_code, D.division_code, D.subdivision_code).with_hint(D, NOLOCK, 'mssql')
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per (tender, circle, division, subdivision) between two days, in the person's areas."""
+    q = select(W.tender_no, W.circle_code, W.division_code, W.subdivision_code, func.sum(W.rows)).where(
+        W.work_date >= lo, W.work_date <= hi).group_by(W.tender_no, W.circle_code, W.division_code, W.subdivision_code).with_hint(W, NOLOCK, 'mssql')
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     return [(t, c or '', dv or '', s or '', int(n or 0)) for t, c, dv, s, n in (await ctx.db.execute(q)).all()]
@@ -240,18 +242,18 @@ def _scope_name(ctx: Ctx, projs: list[dict], names: dict) -> str:
 
 # ---------------------------------------------------------------------------------------------- team
 async def _day_groups(ctx: Ctx, lo: date, hi: date) -> list[tuple]:
-    """Valid installations per (tender, circle, division, subdivision, day) between two days, in the person's areas."""
-    q = select(D.tender_no, D.circle_code, D.division_code, D.subdivision_code, D.work_date, func.sum(D.valid_mi)).where(
-        D.work_date >= lo, D.work_date <= hi).group_by(
-        D.tender_no, D.circle_code, D.division_code, D.subdivision_code, D.work_date).with_hint(D, NOLOCK, 'mssql')
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per (tender, circle, division, subdivision, day) between two days, in the person's areas."""
+    q = select(W.tender_no, W.circle_code, W.division_code, W.subdivision_code, W.work_date, func.sum(W.rows)).where(
+        W.work_date >= lo, W.work_date <= hi).group_by(
+        W.tender_no, W.circle_code, W.division_code, W.subdivision_code, W.work_date).with_hint(W, NOLOCK, 'mssql')
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     return [(t, c or '', dv or '', s or '', d, int(n or 0)) for t, c, dv, s, d, n in (await ctx.db.execute(q)).all() if d]
 
 
 def _days_of(owned, rows) -> dict:
-    """{day: valid installs} in a person's owned areas (every area they own, each row counted once), as the Today
+    """{day: installed meters} in a person's owned areas (every area they own, each row counted once), as the Today
     page reads them (T.daily over T.where_areas)."""
     out: dict = defaultdict(int)
     for r in rows:
@@ -474,9 +476,9 @@ async def team(ctx: Ctx, period: str | None = None):
     elif not my_plans:
         msgs.append('No installation plan (GEN_001) is uploaded for you for this period; the target is shown '
                     'apart and % of plan stays empty.')
-    msgs.append(f'{plabel}: plan = the uploaded installation plan, actual = valid installations'
+    msgs.append(f'{plabel}: plan = the uploaded installation plan, actual = installed meters'
                 + (f' up to {latest:%d %b %Y}' if latest else '') + ', as each person sees them on the Today page.'
-                ' Good meters (accepted vs installed) are not recorded in the system.')
+                ' Installed = every WFM row, valid or not.')
     child_label = {'PROJECT': 'Projects', 'CIRCLE': 'Circles', 'DIVISION': 'Divisions',
                    'SUBDIVISION': 'Sub-divisions'}.get(child_level, 'Teams')
     return {**shape, 'from': lo_p.isoformat(), 'to': min(day, hi_p).isoformat(), 'end': hi_p.isoformat(),
@@ -914,8 +916,11 @@ async def hierarchy(ctx: Ctx):
                                             KpiCalcResult.actual_value, KpiCalcResult.plan_value).where(
             KpiCalcResult.employee_id.in_(part), KpiCalcResult.period_start == km, KpiCalcResult.status == 'OK',
             KpiCalcResult.achievement_pct.is_not(None)).with_hint(KpiCalcResult, NOLOCK, 'mssql'))).all()
+        inst = await installed_of(ctx.db, part, km)   # GEN_001 is shown and scored on the installed count
         acc = defaultdict(list)
         for eid, p, code, av, pv in rows:
+            if code == KPI_MI and (eid, km) in inst:
+                p, av = rescaled(p, av, inst[(eid, km)]), inst[(eid, km)]
             acc[eid].append(min(max(float(p), 0.0), 100.0))
             by_kpi[eid][code] = [None if av is None else float(av), None if pv is None else float(pv), float(p)]
         for eid, v in acc.items():
@@ -984,7 +989,7 @@ async def hierarchy(ctx: Ctx):
             if p['id'] == ctx.emp.employee_code:
                 p['parent'] = above[0].employee_code
         roots = [above[-1].id]
-    msg = (f'Installs are valid installations in each person\'s areas against their GEN_001 target for {_ym(m0)}. '
+    msg = (f'Installs are all WFM installations in each person\'s areas against their GEN_001 target for {_ym(m0)}. '
            f'KPI score is the average achievement (each KPI capped at 100%) of their KPI results for {_ym(km)}. '
            'The colour uses the average of the two (installs capped at 100%), or whichever exists. Green is 90% or more, amber 60-90%, red under 60%; a person with neither a target nor a result is grey.')
     codes = sorted({c for v in by_kpi.values() for c in v})
@@ -1104,7 +1109,7 @@ async def close_status(ctx: Ctx):
     items.append({'id': 'feed', 'label': 'Installations recorded for every working day',
                   'status': 'pass' if not gaps else 'warn',
                   'reason': (f'Every working day up to {min(m1, ctx.today).isoformat()} has installations.' if not gaps
-                             else f'{len(gaps)} of {len(wd)} working days have no valid installations in your areas'
+                             else f'{len(gaps)} of {len(wd)} working days have no installations in your areas'
                                   f' (latest {gaps[-1].isoformat()}).'),
                   'detail': [d.isoformat() for d in gaps]})
     closed = m0 in locks
@@ -1147,7 +1152,10 @@ async def _figures_rows(ctx: Ctx, m0: date, only_open: bool):
         q = q.where(w)
     if only_open:
         q = q.where(KpiCalcResult.status != 'OK')
-    return (await ctx.db.execute(q)).all()
+    rows = (await ctx.db.execute(q)).all()
+    mi = [r[1] for r in rows if r[0] == KPI_MI]
+    inst = await installed_of(ctx.db, mi, m0) if mi else {}
+    return [tuple(r[:3]) + (inst[(r[1], m0)],) + tuple(r[4:]) if r[0] == KPI_MI and (r[1], m0) in inst else r for r in rows]
 
 
 async def _figures_month(ctx: Ctx) -> date:

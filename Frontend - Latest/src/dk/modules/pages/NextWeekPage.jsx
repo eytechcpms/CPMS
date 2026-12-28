@@ -48,7 +48,7 @@ function Forward({ f }) {
           { label: 'Plan', value: int(all.plan), sub: `${int(all.planAreas)} of ${int(all.areas)} areas` },
           f.live ? { label: "Average 4 week pace", value: int(all.pace), sub: `${pct(pacePct, 0)} of plan`, tone: toneOfPct(pacePct, (rules.onPlan ?? 0.9) * 100, (rules.atRisk ?? 0.75) * 100) } : null,
           { label: 'Achievable', value: int(all.achievable), sub: noReadiness ? NR : `${pct(achPct, 0)} of plan${all.areasGiven != null && all.areasGiven < all.areas ? ` · ${int(all.areasGiven)} of ${int(all.areas)} areas` : ''}`, tone: toneOfPct(achPct, (rules.onPlan ?? 0.9) * 100, (rules.atRisk ?? 0.75) * 100) },
-          { label: 'Gap', value: int(all.gap), tone: 'red', sub: 'good meters' },
+          { label: 'Gap', value: int(all.gap), tone: 'red', sub: 'meters' },
           { label: 'On plan', value: int(all.onPlan), tone: 'green', sub: 'areas' },
           { label: 'At risk', value: int(all.atRisk), tone: 'amber', sub: 'areas' },
           { label: 'Short', value: int(all.short), tone: all.short ? 'red' : 'none', sub: 'areas' },
@@ -148,7 +148,7 @@ function Forward({ f }) {
         />
         {areas[0]?.plan?.sourceText && <p className="dkm-note">Plan source: {areas[0].plan.sourceText}.</p>}
         <p className="dkm-note">{f.live
-          ? "Pace is the area's valid installations per working day over the last 4 weeks with data, times next week's working days. Achievable is the smallest of manpower, material and sites where those are given; '–' means not recorded."
+          ? "Pace is the area's installed meters per working day over the last 4 weeks with data, times next week's working days. Achievable is the smallest of manpower, material and sites where those are given; '–' means not recorded."
           : 'Manpower is estimated from technicians, attendance and meters per technician-day in recent weeks (low / expected / high). Achievable is the smallest of manpower, material and sites.'}</p>
       </Card>
 

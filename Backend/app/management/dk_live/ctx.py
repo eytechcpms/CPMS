@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.entities import Employee
 from app.models.location import LocationMaster, ProjectMaster
 from app.models.meter_installation import InstallAreaOwner, MeterInstallInstallerDay as D
+from app.models.meter_sources import WfmDayArea as W  # every WFM row per day and area
 from app.management.installations import today as T
 from app.services.access_control import Principal
 
@@ -126,17 +127,18 @@ async def projects(ctx: Ctx) -> list[dict]:
 
 
 async def daily(ctx: Ctx, lo: date | None = None, hi: date | None = None, extra=None) -> dict[date, int]:
-    """Valid installations per day in the person's areas (optionally narrowed by `extra`, a SQL condition)."""
-    q = select(D.work_date, func.sum(D.valid_mi)).group_by(D.work_date)
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per day in the person's areas (optionally narrowed by `extra`, a SQL condition
+    on WfmDayArea)."""
+    q = select(W.work_date, func.sum(W.rows)).group_by(W.work_date)
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     if extra is not None:
         q = q.where(extra)
     if lo:
-        q = q.where(D.work_date >= lo)
+        q = q.where(W.work_date >= lo)
     if hi:
-        q = q.where(D.work_date <= hi)
+        q = q.where(W.work_date <= hi)
     return {d: int(n or 0) for d, n in (await ctx.db.execute(q)).all() if d}
 
 

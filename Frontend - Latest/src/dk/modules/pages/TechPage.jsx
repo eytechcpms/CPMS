@@ -110,7 +110,7 @@ function Body({ d, P }) {
         </div>
         <div className="dkt-goalrow"><span>{P.goal}</span><b>{int(g.periodValid)}/{int(g.period)}</b></div>
         <div className="dkt-bar"><i style={{ width: `${pct}%` }} /></div>
-        <p className="dkt-mute">{left > 0 ? `${int(left)} more good meters in ${P.name} to meet it.` : 'Goal met.'}</p>
+        <p className="dkt-mute">{left > 0 ? `${int(left)} more meters in ${P.name} to meet it.` : 'Goal met.'}</p>
         <div className="dkt-chips">
           <span>{c.rank} of {c.of} in your sub-division</span>
           <span>{c.perDay == null ? '–' : num(c.perDay, 1)} a day worked</span>

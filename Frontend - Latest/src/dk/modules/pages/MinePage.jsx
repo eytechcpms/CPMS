@@ -135,7 +135,7 @@ function Body({ d, period, league, card, hind, role, cardMonth, currentUser }) {
           { label: 'Ask rate', hint: 'Ask rate: what is left of the plan or target divided by the working days left', value: rate(req.perDay), icon: Gauge, tone: cur.perDay != null && req.perDay != null ? (cur.perDay >= req.perDay ? 'green' : 'red') : undefined, sub: req.daysLeft != null ? `a day, ${req.daysLeft} working day${req.daysLeft === 1 ? '' : 's'} left${dayRates ? ' in the month' : ''}` : 'The period has ended' },
         ]} />
         <p className="dkm-note" style={{ margin: 0 }}>
-          Good meters: {int(s.good ?? s.actual)}. Accepted and installed meters are not recorded apart in the system, so this is the meters installed.
+          Installed: {int(s.good ?? s.actual)}. This counts every installation in WFM.
         </p>
         </>)}
         {d.message && <p className="dkm-note" style={{ margin: 0 }}>{d.message}</p>}

@@ -72,7 +72,7 @@ async def my_kpi_tree(
         if rows:
             fig = inst.figures(rows, sum(r[4] for r in await inst.wfm_counts(db, month)))
             for code, key in inst.KPI_FIGURE.items():
-                figs[code] = (None, fig[key], 1)
+                figs[code] = (None, fig['meters_in_wfm' if code == inst.KPI_MI else key], 1)   # GEN_001 = installed
 
     set_by: dict[str, dict] = {}
     own_plan: dict[str, float] = {}

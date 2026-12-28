@@ -1,7 +1,7 @@
 import {
   Home, LayoutDashboard, ListChecks, CalendarCheck, UserCheck, Settings, Building2, Radio,
   UserCog, Shield, BookOpen, Plug, KeyRound, ShieldCheck, Target, PartyPopper, Landmark, CalendarDays, Database, Crosshair,
-  ClipboardList, MapPin, Upload, PlayCircle, Network, Gauge, ListTree,
+  ClipboardList, MapPin, Upload, PlayCircle, Network, Gauge, ListTree, Medal,
 } from 'lucide-react';
 import { DK_MODULES } from './modules/registry';
 
@@ -32,6 +32,7 @@ const VIEW_META = {
   kpi_call: { label: 'Call KPI', icon: PlayCircle, hint: 'Get any KPI for a place and a period' },
   week_calendar: { label: 'Week Calendar', icon: CalendarDays, hint: 'How each month splits into weeks' },
   month_calendar: { label: 'Month Calendar', icon: CalendarCheck, hint: 'Holidays and working days of each month' },
+  league_settings: { label: 'League Settings', icon: Medal, hint: 'Leading / Steady / Lagging limits of the Meter Installation league' },
   module_access: { label: 'Module Access Master', icon: ShieldCheck, hint: 'Which role opens which module' },
   approvals: { label: 'Approvals', icon: UserCheck, hint: 'Requests to your manager, and their life cycle' },
   role_assignment: { label: 'Role Assignment', icon: UserCheck, hint: 'Who holds which role' },
@@ -68,7 +69,7 @@ export const PLACES = [
   { id: 'engage', label: 'Engagement', icon: PartyPopper, views: dkViews('engage') },
   { id: 'monthend', label: 'Month end', icon: Landmark, office: true, views: dkViews('monthend') },
   { id: 'setup', label: 'Setup', icon: Settings, office: true,
-    views: ['employee_master', 'master_data', 'location_master', 'kpi_library', 'data_apis', 'kpi_access', 'install_data', 'kpi_call', 'week_calendar', 'month_calendar', 'role_master', 'role_assignment', 'module_access', 'page_data'] },
+    views: ['employee_master', 'master_data', 'location_master', 'kpi_library', 'data_apis', 'kpi_access', 'install_data', 'kpi_call', 'week_calendar', 'month_calendar', 'league_settings', 'role_master', 'role_assignment', 'module_access', 'page_data'] },
 ];
 
 /* My performance, as DK lays it out for a seat of the line: the place holds only the person's own pages (My

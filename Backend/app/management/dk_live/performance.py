@@ -28,6 +28,7 @@ from app.management.kpi_library.datasets import month_start, month_end
 from app.models.entities import KPI, KPITarget, Designation
 from app.models.kpi_library import KpiCalcResult, KpiPeriodLock
 from app.models.meter_installation import MeterInstallInstallerDay as D, MeterInstallation as MI
+from app.services.installed import installed_of, rescaled
 from app.models.meter_sources import WfmDayArea as W  # WFM rows per day and area (dashboards read this)
 
 ROLES = ['EH', 'CPM', 'CI', 'DI', 'SDI']
@@ -197,13 +198,15 @@ def nl(q, table):
     return q.with_hint(table, 'WITH (NOLOCK)', 'mssql')
 
 
-async def daily(ctx, lo=None, hi=None, extra=None) -> dict:
-    """Valid installations per day in the person's areas (ctx.daily, read without locks)."""
-    q = select(D.work_date, func.sum(D.valid_mi)).group_by(D.work_date)
-    for cond in (ctx.area_filter(), extra, D.work_date >= lo if lo else None, D.work_date <= hi if hi else None):
+async def daily(ctx, lo=None, hi=None, extra=None, valid=False) -> dict:
+    """Installed meters (every WFM row) per day in the person's areas; valid=True: the good (valid) ones only, as the
+    Overview's Good column shows. `extra` is a condition on the table read (D when valid, else W)."""
+    X, n = (D, D.valid_mi) if valid else (W, W.rows)
+    q = select(X.work_date, func.sum(n)).group_by(X.work_date)
+    for cond in (ctx.area_filter(X), extra, X.work_date >= lo if lo else None, X.work_date <= hi if hi else None):
         if cond is not None:
             q = q.where(cond)
-    return {d: int(n or 0) for d, n in (await ctx.db.execute(nl(q, D))).all() if d}
+    return {d: int(n or 0) for d, n in (await ctx.db.execute(nl(q, X))).all() if d}
 
 
 async def latest_day(ctx):
@@ -267,6 +270,7 @@ async def load_seats(ctx) -> tuple[list[Seat], dict]:
         s = by.get(e.id)
         if s is None:
             s = by[e.id] = Seat(e.id, e.full_name, e.employee_code, e.designation_code if e.designation_code in ROLES else None)
+            s.desig = (e.designation_code or '').upper()   # the league lists only people whose own designation is the level
         if o.level == 'PROJECT':
             p = projs.get(o.tender_no) or {}
             label = project_label(p, o.tender_no)
@@ -396,17 +400,19 @@ def match(area, row) -> bool:
     return level == 'PROJECT' or row[{'CIRCLE': 1, 'DIVISION': 2, 'SUBDIVISION': 3}[level]] == code
 
 
-async def area_rows(ctx, lo: date, hi: date, by_day=False, extra=None) -> list[tuple]:
-    """(tender, circle, division, sub-division, [day], valid installs, installer-days) in the person's areas."""
-    cols = [D.tender_no, D.circle_code, D.division_code, D.subdivision_code] + ([D.work_date] if by_day else [])
-    q = select(*cols, func.sum(D.valid_mi), func.count()).where(
-        D.work_date >= lo, D.work_date <= hi, D.valid_mi > 0).group_by(*cols)
-    w = ctx.area_filter()
-    if w is not None:
-        q = q.where(w)
-    if extra is not None:
-        q = q.where(extra)
-    return [tuple(r[:-2]) + (int(r[-2] or 0), int(r[-1] or 0)) for r in (await ctx.db.execute(nl(q, D))).all()]
+async def area_rows(ctx, lo: date, hi: date, by_day=False) -> list[tuple]:
+    """(tender, circle, division, sub-division, [day], installed meters, installer-days) in the person's areas.
+    Installed = every WFM row; an installer-day has at least one valid installation."""
+    out = defaultdict(lambda: [0, 0])
+    for i, (X, n, cond) in enumerate(((W, func.sum(W.rows), None), (D, func.count(), D.valid_mi > 0))):
+        cols = [X.tender_no, X.circle_code, X.division_code, X.subdivision_code] + ([X.work_date] if by_day else [])
+        q = select(*cols, n).where(X.work_date >= lo, X.work_date <= hi).group_by(*cols)
+        for c in (ctx.area_filter(X), cond):
+            if c is not None:
+                q = q.where(c)
+        for r in (await ctx.db.execute(nl(q, X))).all():
+            out[tuple(r[:-1])][i] += int(r[-1] or 0)
+    return [k + tuple(v) for k, v in out.items()]
 
 
 def seat_rows(seat, rows):
@@ -438,6 +444,10 @@ async def kpi_results(ctx, emp_ids, month: date) -> dict:
         for eid, code, p, a, ach in (await ctx.db.execute(nl(q, KpiCalcResult))).all():
             out[eid][code] = (None if p is None else float(p), None if a is None else float(a),
                               None if ach is None else round(float(ach), 1))
+    # GEN_001 is shown on the installed count (every WFM row), as every other figure of these pages
+    for (eid, _), n in (await installed_of(ctx.db, [e for e in out if T.KPI_MI in out[e]], month)).items():
+        p, a, ach = out[eid][T.KPI_MI]
+        out[eid][T.KPI_MI] = (p, n, None if ach is None else round(rescaled(ach, a, n), 1))
     return out
 
 
@@ -709,11 +719,11 @@ async def centre(ctx, period=None, on=None):
     kpis = {'period': {'label': f'{m_lo:%B %Y}', 'short': 'KPI engine'}, 'count': len(res),
             'best': scored[-1] if scored else None, 'worst': scored[:3], 'top': scored[::-1][:3]}
     notes = [f'Figures {"of " + format(as_of, "%d %b %Y") if period == "today" else "of " + (blk.get("label") or "") + ", read to " + format(p_to, "%d %b %Y")}: '
-             'valid WFM installations against the GEN_001 plan as My KPIs shows it (the uploaded installation plan, else the '
+             'installed meters (every WFM row) against the GEN_001 plan as My KPIs shows it (the uploaded installation plan, else the '
              'target); working days and weeks from the Week calendar.',
              (f'Hits and misses are the {titles.get(role, role or "")} seats in your scope, '
               + (f"each on {as_of:%d %b %Y}." if period == 'today' else 'judged on their plan to date.')) if role else 'No seats below you in your scope.',
-             'Good meters = valid installations in WFM; communication and acceptance checks are not recorded in the system yet.']
+             'Installed = every WFM row, valid or not; communication and acceptance checks are not recorded in the system yet.']
     if latest < p_lo:
         notes.insert(0, f'No installations are reported for {"this day" if period == "today" else "this period"} yet; '
                         f'the newest figures are from {latest:%d %b %Y}.')
@@ -810,13 +820,27 @@ async def league(ctx, role, month=None):
                  rules={}, defs=[], drawn=False, sample=False)
     if ctx.none:
         return C.empty(ctx, **shape)
-    mf = await month_figures(ctx, role, date(int(month[:4]), int(month[5:7]), 1) if month else None)
+    # Peers: a person sees every seat of their OWN designation in the league (CPMs see all CPMs, CIs all CIs), whatever the
+    # project; the seats below them stay limited to their own areas. Wider reading uses an organisation-wide scope.
+    own_des = (ctx.emp.designation_code or '').upper()
+    lctx = ctx
+    if role == own_des and role in ROLES and ctx.basis == 'seat':
+        import dataclasses
+        from app.models.location import ProjectMaster
+        alltn = (await ctx.db.scalars(select(ProjectMaster.tender_no).where(ProjectMaster.is_active == True))).all()
+        lctx = dataclasses.replace(ctx, basis='all', owned=[], tenders=sorted(set(alltn), key=C._tkey), under=None)
+    mf = await month_figures(lctx, role, date(int(month[:4]), int(month[5:7]), 1) if month else None)
     if mf is None:
         return {**shape, 'reason': NO_DATA, 'message': NO_DATA}
-    await _overall_scores(ctx, mf)
+    # The league is on Meter Installation only: MI Achievement = actual MI / planned MI x 100 (GEN_001); the classes and
+    # the counts come from the admin's league settings (league_config).
+    from app.management.dk_live import league_config as LC
+    cfg = await LC.load(ctx.db)
     m, pm, as_of = mf['month'], mf['prev'], mf['as_of']
     groups = defaultdict(list)
     meta = {}
+    # a level's league holds the people of that designation only (CPMs among CPMs): an EVP/SH owning the same project is not a CPM
+    mf['rows'] = [f for f in mf['rows'] if not getattr(f['seat'], 'desig', None) or f['seat'].desig == role]
     for f in mf['rows']:
         k, name, desc = cohort_key(ctx, f, mf['projs'])
         groups[k].append(f)
@@ -864,6 +888,7 @@ async def league(ctx, role, month=None):
                    'where': ', '.join(project_label(mf['projs'].get(t) or {}, t).split(' ')[0] for t in s.tenders),
                    'masked': False, 'own': s.emp_id == ctx.emp.id, 'score': f['ach'], 'band': band(f['ach']),
                    'zone': zone, 'zoneLabel': {'leading': 'Leading', 'steady': 'Steady', 'support': 'Needs support'}.get(zone),
+                   'cls': LC.classify(f['ach'], cfg), 'cohort': name, 'cohortId': k,
                    'plan': f['plan'], 'actual': f['actual'], 'note': note,
                    'ownWeights': bool(seat_w.get(s.emp_id)) and bool(role_w) and seat_w[s.emp_id] != role_w}
             out_rows.append(row)
@@ -890,7 +915,21 @@ async def league(ctx, role, month=None):
     if not mf['rows']:
         reason = f'No {titles.get(role, role)} seat is in your scope.' + (' Seats above you are not shown.' if mf['hidden'] else '')
     status = 'in-progress' if month_end(m) >= ctx.today else 'month-ended'
-    return {**shape, 'month': ym(m), 'status': status, 'asOf': as_of.isoformat(), 'cohorts': cohorts,
+    # league summary over every seat of the role in scope, ranked on MI Achievement
+    flat = [r for c in cohorts for r in c['rows']]
+    scored_rows = sorted((r for r in flat if r['score'] is not None), key=lambda r: -r['score'])
+    for i, r in enumerate(scored_rows, 1):
+        r['rank'] = i
+    n_sc = len(scored_rows)
+    cnt = {k: sum(1 for r in scored_rows if r['cls'] == k) for k in ('leading', 'steady', 'lagging')}
+    mine = next((r for r in scored_rows if r['own']), None)
+    can_edit = bool({'ADMIN', 'FUNCTIONAL_ADMIN'} & set(getattr(ctx.p, 'roles', None) or ()))
+    league = {'seats': len(flat), 'scored': n_sc, 'counts': cnt,
+              'shares': {k: (round(v * 100 / n_sc) if n_sc else 0) for k, v in cnt.items()},
+              'standing': ({'rank': mine['rank'], 'of': n_sc, 'score': mine['score'], 'cls': mine['cls']} if mine else None),
+              'top': [{'id': r['id'], 'name': r['name'], 'score': r['score'], 'area': r['area']} for r in scored_rows[:cfg['top_n']]],
+              'config': cfg, 'canEdit': can_edit}
+    return {**shape, 'league': league, 'month': ym(m), 'status': status, 'asOf': as_of.isoformat(), 'cohorts': cohorts,
             'notRanked': not_ranked, 'drawn': bool(cohorts), 'reason': reason,
             'appraisal': 'Positions are worked out from live figures each time; no league is stored or confirmed in the system.',
             'fairness': {'overallMedian': overall, 'cohorts': fair, 'warnings': warnings},
@@ -934,7 +973,7 @@ async def scorecards(ctx, role):
     role_rows = weight_rows(role_w, meta)
     role_share = {r['id']: r['weight'] for r in role_rows}
     kpis = [{'id': c, 'kra': 'Project execution', 'name': meta.get(c, {}).get('name', c),
-             'def': ('Valid WFM installations in the seat\'s areas against the GEN_001 target for the month. '
+             'def': ('Installed meters (every WFM row) in the seat\'s areas against the GEN_001 target for the month. '
                      'This is the score.') if c == T.KPI_MI else 'Shown from the KPI engine; not part of the score.',
              'unit': meta.get(c, {}).get('unit'), 'weight': role_share.get(c),
              'better': 'low' if meta.get(c, {}).get('polarity', '').upper().startswith('NEG') else 'high',
@@ -993,7 +1032,7 @@ async def scorecards(ctx, role):
                 'progress': None,
                 'mi': {'good': f['actual'], 'installs': int(wfm[1]) if wfm and wfm[1] is not None else None,
                        'target': f['plan'], 'ach': f['ach'], 'measuredAgainst': 'target',
-                       'basis': f"Valid installations through {as_of:%d %b %Y} against the GEN_001 target for {m:%B %Y}."
+                       'basis': f"Installed meters through {as_of:%d %b %Y} against the GEN_001 target for {m:%B %Y}."
                                 + (' Installs = all rows in WFM (KPI engine, GEN_008A).' if wfm else '')},
                 'plan': {'planned': own, 'share': None, 'v': None, 'late': None, 'source': 'my-plan' if own is not None else None},
                 'bands': {'green': GREEN, 'amber': AMBER},
@@ -1093,7 +1132,7 @@ async def view(ctx, period, a=None, b=None):
                  sample=False)
     if ctx.none:
         return C.empty(ctx, **shape)
-    alldays = await daily(ctx)
+    alldays = await daily(ctx, valid=True)   # the Overview shows Good beside Installed
     as_of = await as_of_of(ctx, alldays)
     if as_of is None:
         return {**shape, 'message': NO_DATA, 'completeness': {'banners': [NO_DATA]}}
@@ -1140,7 +1179,7 @@ async def view(ctx, period, a=None, b=None):
         extra, key_col, key_mi, child_level = None, D.tender_no, W.tender_no, 'project'
         extra_mi = None
         node_name = 'All your areas'
-    node_days = await daily(ctx, extra=extra) if extra is not None else alldays
+    node_days = await daily(ctx, extra=extra, valid=True) if extra is not None else alldays
     kind = VIEW_KIND[period]
     # Today (the day itself), week / month / quarter / year to date are those of today or of the day picked with the
     # period stepper (ctx.today), as the Today page and My KPIs read them - not of the newest day with figures, which
@@ -1189,8 +1228,16 @@ async def view(ctx, period, a=None, b=None):
         return [(k, d, int(v or 0), int(n or 0)) for k, d, v, n in (await c.db.execute(nl(q, D))).all()]
     # every WFM row (valid or not) of both periods in one pass: installs, acceptance, data flags, agencies
     # (the previous period's WFM rows only for periods up to a month: a year of raw rows twice is too slow)
-    byday, ic, scan = await parallel_reads(
-        ctx, _byday,
+    async def _rows_day(c):   # every WFM row (valid or not) a day: the Trend's installed count
+        rq = select(W.work_date, func.sum(W.rows)).where(W.work_date >= lo, W.work_date <= n_as_of).group_by(W.work_date)
+        aw = c.area_filter(W)
+        if aw is not None:
+            rq = rq.where(aw)
+        if extra_mi is not None:
+            rq = rq.where(extra_mi)
+        return {d: int(n or 0) for d, n in (await c.db.execute(nl(rq, W))).all()}
+    byday, inst_day, ic, scan = await parallel_reads(
+        ctx, _byday, _rows_day,
         lambda c: installer_counts(c, plo, lo, n_as_of, key_col, extra),
         lambda c: wfm_scan(c, plo if (n_as_of - lo).days <= 31 else lo, lo, n_as_of, key_mi, extra_mi))
     techs_now = {k: n for (k, c), n in ic.items() if c and k is not None}
@@ -1223,6 +1270,7 @@ async def view(ctx, period, a=None, b=None):
             plan = T.plan_between(plans, a_lo, a_hi) if plans else None
             ptd = plan
         return {'good': good, 'installs': allrows or None, 'gpt': round(good / idays, 2) if idays else None,
+                'ipt': round(allrows / idays, 2) if allrows and idays else None,   # installed per technician a day
                 'goodPerDay': round(good / days) if days else None, 'acceptance': pct_of(valid, allrows),
                 'techs': sum(techs.get(k, 0) for k in keys) if len(keys) == 1 else None, 'days': days,
                 'installerDays': idays, 'plan': plan, 'pct': pct_of(good, plan), 'planToDate': ptd,
@@ -1278,7 +1326,11 @@ async def view(ctx, period, a=None, b=None):
         if lo <= d <= n_as_of:
             trend_rows[d][0] += v
             trend_rows[d][1] += n
-    trend = [{'d': d.isoformat(), 'good': v, 'present': n, 'gpt': round(v / n, 2) if n else None,
+    for d, n in inst_day.items():
+        if n:
+            trend_rows[d]   # a day whose rows were all rejected still shows its installed count
+    trend = [{'d': d.isoformat(), 'good': v, 'installs': inst_day.get(d, v), 'present': n,
+              'ipt': round(inst_day.get(d, v) / n, 2) if n else None, 'gpt': round(v / n, 2) if n else None,
               'attendance': round(min(100.0, n * 100 / k_now['techs']), 1) if n and k_now['techs'] else None}
              for d, (v, n) in sorted(trend_rows.items())]
 
@@ -1328,7 +1380,8 @@ async def view(ctx, period, a=None, b=None):
                          'gpt': None, 'attendance': None, 'acceptance': pct_of(v, int(n or 0)), 'sla': None,
                          'pending': None, 'rag': None})
 
-    # top technicians: good meters a working day, over enough days
+    # top technicians: installed (every WFM row) a working day, over enough days. The installer-day table (valid rows
+    # only) gives a shortlist fast; the installed count is then read from the raw rows of the shortlisted people.
     min_days = 1 if kind == 'today' else min(5, max(T.wdays(lo, n_as_of) // 2, 1))
     st_q = select(D.installer_id, func.sum(D.valid_mi), func.count(func.distinct(D.work_date))).where(
         D.work_date >= lo, D.work_date <= n_as_of, D.valid_mi > 0).group_by(D.installer_id)
@@ -1338,19 +1391,25 @@ async def view(ctx, period, a=None, b=None):
     if extra is not None:
         st_q = st_q.where(extra)
     st_rows = [(i, int(g or 0), int(dd or 0)) for i, g, dd in (await ctx.db.execute(nl(st_q, D))).all()]
-    st_rows = sorted([r for r in st_rows if r[2] >= min_days], key=lambda r: (-(r[1] / r[2]), -r[1]))[:10]
+    st_rows = sorted([r for r in st_rows if r[2] >= min_days], key=lambda r: (-(r[1] / r[2]), -r[1]))[:60]
     stars = []
     if st_rows:
-        nq = select(MI.installer_id, func.max(MI.installer_name), func.max(MI.agency_name), func.max(MI.circle_name)).where(
-            MI.installer_id.in_([r[0] for r in st_rows]), MI.work_date >= lo, MI.work_date <= n_as_of,
-            MI.is_valid == True).group_by(MI.installer_id)  # noqa: E712
-        if ctx.tenders:
-            nq = nq.where(MI.tender_no.in_(ctx.tenders))
-        nm = {i: (n, ag, c) for i, n, ag, c in (await ctx.db.execute(nl(nq, MI))).all()}
+        nq = select(MI.installer_id, func.max(MI.installer_name), func.max(MI.agency_name), func.max(MI.circle_name),
+                    func.count()).where(
+            MI.installer_id.in_([r[0] for r in st_rows]), MI.work_date >= lo, MI.work_date <= n_as_of).group_by(MI.installer_id)
+        w = ctx.area_filter(MI)
+        if w is not None:
+            nq = nq.where(w)
+        if tender:
+            nq = nq.where(MI.tender_no == tender)
+        if circle:
+            nq = nq.where(MI.circle_code == circle)
+        nm = {i: (n, ag, c, int(cnt or 0)) for i, n, ag, c, cnt in (await ctx.db.execute(nl(nq, MI))).all()}
         for i, g, dd in st_rows:
-            n, ag, c = nm.get(i, (None, None, None))
+            n, ag, c, inst = nm.get(i, (None, None, None, g))
             stars.append({'id': i, 'name': n or i, 'agency': ag, 'state': None, 'circle': c, 'zone': None, 'good': g,
-                          'gpt': round(g / dd, 2), 'attendance': None, 'acceptance': None, 'days': dd})
+                          'installs': inst, 'ipd': round(inst / dd, 2), 'gpt': round(g / dd, 2), 'attendance': None, 'acceptance': None, 'days': dd})
+        stars = sorted(stars, key=lambda s: (-s['ipd'], -s['installs']))[:10]
 
     # highlights from the figures
     highlights = []
@@ -1412,9 +1471,8 @@ async def briefing(ctx, period=None):
                  sample=False)
     if ctx.none:
         return C.empty(ctx, **shape)
-    # Valid installations only (valid_mi > 0), the same rows the per-project and per-seat figures below are summed
-    # from; without it the total here and the sum of the projects below could differ.
-    alldays = await daily(ctx, extra=D.valid_mi > 0)
+    # installed meters (every WFM row), the same rows the per-project and per-seat figures below are summed from
+    alldays = await daily(ctx)
     as_of = await as_of_of(ctx, alldays)
     if as_of is None:
         return {**shape, 'message': NO_DATA, 'headline': {'text': NO_DATA}}
@@ -1571,7 +1629,7 @@ async def briefing(ctx, period=None):
     now_t, bef_t = ic.get((None, True), 0), ic.get((None, False), 0)
     wdn, wdb = T.wdays(w_lo, w_hi), T.wdays(b_lo, b_hi)
     items = [
-        {'id': 'good', 'label': 'Meters installed (valid)', 'now': now_g, 'before': bef_g, 'delta': now_g - bef_g},
+        {'id': 'good', 'label': 'Meters installed', 'now': now_g, 'before': bef_g, 'delta': now_g - bef_g},
         {'id': 'perDay', 'label': 'Installed a working day', 'now': round(now_g / wdn, 1) if wdn else None,
          'before': round(bef_g / wdb, 1) if wdb else None},
         {'id': 'techs', 'label': 'Installers at work', 'now': now_t, 'before': bef_t, 'delta': now_t - bef_t},
@@ -1699,6 +1757,7 @@ async def briefing(ctx, period=None):
                                                           'ahead.hindrances', 'trust.toCheck', 'trust.exceptions'])
     return note_gaps(out, (('decisions', 'decisions'), ('capacity losses', 'levers'), ('money', 'cash'),
                            ('next-week plans', 'ahead.nextWeek'), ('hindrances', 'ahead.hindrances')), ('notes',))
+
 
 
 

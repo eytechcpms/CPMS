@@ -50,7 +50,7 @@ export default function MonthPlanPage({ module }) {
   );
 }
 
-/** The month plan as this system records it: each seat's GEN_001 month target against its valid installations. */
+/** The month plan as this system records it: each seat's GEN_001 month target against its installed meters. */
 function LiveBody({ p }) {
   const [level, setLevel] = useState('top');
   const S = obj(p.summary), R = obj(p.requirement);
@@ -67,12 +67,12 @@ function LiveBody({ p }) {
         label="Month"
         items={[
           { label: 'Month plan', value: int(S.plan), sub: S.planFrom ? `target of ${S.planFrom}` : 'no target set' },
-          { label: 'Valid installs', value: int(S.actual), sub: S.asOf ? `to ${day(S.asOf)}` : 'no data in the month yet' },
+          { label: 'Installed', value: int(S.actual), sub: S.asOf ? `to ${day(S.asOf)}` : 'no data in the month yet' },
           { label: 'Plan to date', hint: 'What is Plan to Date? The part of the month plan that should have been delivered by now: the month plan spread over the working days (Monday to Saturday) that have passed so far.', value: int(S.planToDate), sub: `${pct(S.pctToDate, 0)} achieved`, tone: toneOfPct(S.pctToDate) },
           { label: 'Monthly Target Achieved %', value: pct(S.pctOfMonth, 0), tone: 'none' },
           { label: 'Working days', value: int(S.workingDays), sub: `${int(S.workingDaysDone)} with data · ${int(S.workingDaysLeft)} left` },
           { label: 'Rate per day', value: S.perDay == null ? '–' : int(S.perDay), sub: `needed ${S.askPerDay == null ? '–' : int(S.askPerDay)} per day` },
-          { label: 'Delivered before the month', value: int(S.deliveredBefore), sub: 'valid installs, all time' },
+          { label: 'Delivered before the month', value: int(S.deliveredBefore), sub: 'installed, all time' },
         ]}
       />
       <div className="dkm-grid c2">
@@ -106,7 +106,7 @@ function LiveBody({ p }) {
             { key: 'areas', label: 'Areas', render: (s) => (arr0(s.areaNames).length ? arr0(s.areaNames).join(', ') : (s.area || <span className="dkm-muted">Not set in Location Master</span>)) },
             { key: 'target', label: 'Month target', num: true, render: (s) => (s.target == null ? <span className="dkm-muted">Not set</span> : int(s.target)) },
             { key: 'planToDate', label: 'Plan to date', num: true, render: (s) => int(s.planToDate) },
-            { key: 'actual', label: 'Valid installs', num: true, render: (s) => int(s.actual) },
+            { key: 'actual', label: 'Installed', num: true, render: (s) => int(s.actual) },
             { key: 'pctToDate', label: 'vs plan to date', render: (s) => (s.pctToDate == null ? <span className="dkm-muted">–</span> : <Meter value={s.pctToDate} max={120} label={pct(s.pctToDate, 0)} tone={toneOfPct(s.pctToDate)} />) },
             { key: 'targetSource', label: 'Target set', render: (s) => (s.targetSource === 'DUMMY' ? <Pill tone="amber">Sample Value</Pill> : s.targetSource ? words(String(s.targetSource).toLowerCase()) : '–') },
           ]}
@@ -120,7 +120,7 @@ function LiveBody({ p }) {
             { key: 'label', label: 'Week', render: (w) => <><b>{w.label}</b><span className="sub">{day(w.from)} to {day(w.to)}</span></> },
             { key: 'workingDays', label: 'Working days', num: true, render: (w) => int(w.workingDays) },
             { key: 'plan', label: 'Plan', num: true, render: (w) => int(w.plan) },
-            { key: 'actual', label: 'Valid installs', num: true, render: (w) => (w.actual == null ? <span className="dkm-muted">{w.state === 'future' ? 'Not started' : '–'}</span> : int(w.actual)) },
+            { key: 'actual', label: 'Installed', num: true, render: (w) => (w.actual == null ? <span className="dkm-muted">{w.state === 'future' ? 'Not started' : '–'}</span> : int(w.actual)) },
             { key: 'pct', label: 'vs plan', render: (w) => (w.pct == null ? '–' : <Meter value={w.pct} max={120} label={pct(w.pct, 0)} tone={toneOfPct(w.pct)} />) },
           ]}
           rows={weeks.map((w) => ({ ...w, id: w.no }))}
@@ -178,7 +178,7 @@ function PlanBody({ p }) {
       <Strip
         label="Requirement"
         items={[
-          { label: 'Project requirement', value: R.known ? int(R.required) : '–', sub: `good meters, ${day(p.month)}` },
+          { label: 'Project requirement', value: R.known ? int(R.required) : '–', sub: `meters, ${day(p.month)}` },
           { label: 'Planned total', value: int(plannedTotal), sub: V ? `version ${V.v ?? '–'} · ${pct(ratio(plannedTotal, R.required), 0)} of requirement` : 'no version yet', tone: V ? toneOfPct(ratio(plannedTotal, R.required)) : 'none' },
           { label: 'Contract scope', value: int(R.scope), sub: `end ${day(R.end)}` },
           { label: 'Delivered before the month', value: int(R.done), sub: `${pct(ratio(R.done, R.scope), 0)} of scope` },
