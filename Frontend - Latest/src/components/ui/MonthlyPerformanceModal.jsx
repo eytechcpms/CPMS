@@ -5,6 +5,7 @@ import {
 import { X, TrendingUp, TrendingDown } from 'lucide-react';
 import { api } from '../../services/api';
 import { DataTable, Column, naturalSort } from './DataTable';
+import Portal from '../common/Portal';
 
 const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }));
 const compactFmt = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -250,6 +251,7 @@ export default function MonthlyPerformanceModal({ targetId, onClose }) {
   const aopName = chart ? `AOP ${chart.hasPlan ? 'plan' : 'target'}` : 'AOP plan';
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[70] bg-slate-900/40 flex items-center justify-center p-3" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-full overflow-y-auto p-4" style={{ maxWidth: 1180, maxHeight: '96vh' }} onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-x-4 gap-y-2 mb-2">
@@ -397,6 +399,7 @@ export default function MonthlyPerformanceModal({ targetId, onClose }) {
         )}
       </div>
     </div>
+    </Portal>
   );
 }
 

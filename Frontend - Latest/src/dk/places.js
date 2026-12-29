@@ -1,7 +1,7 @@
 import {
   Home, LayoutDashboard, ListChecks, CalendarCheck, UserCheck, Settings, Building2, Radio,
   UserCog, Shield, BookOpen, Plug, KeyRound, ShieldCheck, Target, PartyPopper, Landmark, CalendarDays, Database, Crosshair,
-  ClipboardList, MapPin, Upload, PlayCircle, Network, Gauge, ListTree,
+  ClipboardList, MapPin, Upload, PlayCircle, Network, Gauge, ListTree, Medal,
 } from 'lucide-react';
 import { DK_MODULES } from './modules/registry';
 
@@ -32,6 +32,7 @@ const VIEW_META = {
   kpi_call: { label: 'Call KPI', icon: PlayCircle, hint: 'Get any KPI for a place and a period' },
   week_calendar: { label: 'Week Calendar', icon: CalendarDays, hint: 'How each month splits into weeks' },
   month_calendar: { label: 'Month Calendar', icon: CalendarCheck, hint: 'Holidays and working days of each month' },
+  league_settings: { label: 'League Settings', icon: Medal, hint: 'Leading / Steady / Lagging limits of the Meter Installation league' },
   module_access: { label: 'Module Access Master', icon: ShieldCheck, hint: 'Which role opens which module' },
   approvals: { label: 'Approvals', icon: UserCheck, hint: 'Requests to your manager, and their life cycle' },
   role_assignment: { label: 'Role Assignment', icon: UserCheck, hint: 'Who holds which role' },
@@ -68,7 +69,7 @@ export const PLACES = [
   { id: 'engage', label: 'Engagement', icon: PartyPopper, views: dkViews('engage') },
   { id: 'monthend', label: 'Month end', icon: Landmark, office: true, views: dkViews('monthend') },
   { id: 'setup', label: 'Setup', icon: Settings, office: true,
-    views: ['employee_master', 'master_data', 'location_master', 'kpi_library', 'data_apis', 'kpi_access', 'install_data', 'kpi_call', 'week_calendar', 'month_calendar', 'role_master', 'role_assignment', 'module_access', 'page_data'] },
+    views: ['employee_master', 'master_data', 'location_master', 'kpi_library', 'data_apis', 'kpi_access', 'install_data', 'kpi_call', 'week_calendar', 'month_calendar', 'league_settings', 'role_master', 'role_assignment', 'module_access', 'page_data'] },
 ];
 
 /* My performance, as DK lays it out for a seat of the line: the place holds only the person's own pages (My
@@ -88,17 +89,21 @@ const minePerson = (designation) => MY_PERFORMANCE_ONLY.includes(String(designat
 // My performance and My team performance as the line has them. Their Briefing and Scoreboard pages stay open.
 export const TOP_MANAGEMENT = ['JMD', 'MD', 'COO'];
 const topPerson = (designation) => TOP_MANAGEMENT.includes(String(designation || '').toUpperCase());
+// CGM and above: every designation above the State Head (hierarchy level below 0: JMD, MD, COO, CGM, VP, CFO ...).
+// They see only Today and actions, Command Centre, My performance and My team performance (see layoutFor).
+export const isCgmAbove = (user) => !!user && String(user.roleCode || '').toUpperCase() !== 'ADMIN'
+  && (Number(user.hierarchyLevel) < 0 || topPerson(user.designationCode));
 
 /** The pages a person may open, after the module access: the My performance layout above, by designation. */
-export function viewsFor(views, designation) {
-  const mine = minePerson(designation) || topPerson(designation);
-  const top = topPerson(designation);
+export function viewsFor(views, designation, hierarchyLevel) {
+  const top = topPerson(designation) || Number(hierarchyLevel) < 0;
+  const mine = minePerson(designation) || top;
   return (views || []).filter((v) => (mine ? (top || !REPLACED_BY_MINE.includes(v)) : !MINE_VIEWS.includes(v)));
 }
 
 /** The places in the order and grouping this person gets (see MY_PERFORMANCE_ONLY). */
 function layoutFor(user) {
-  const top = topPerson(user?.designationCode);
+  const top = isCgmAbove(user) || topPerson(user?.designationCode);
   if (!minePerson(user?.designationCode) && !top) return PLACES;
   const byId = Object.fromEntries(PLACES.map((p) => [p.id, p]));
   const perf = byId.performance, team = byId.team;
@@ -109,7 +114,9 @@ function layoutFor(user) {
   // nothing else (no People, Team KPI access, HQ overview, Circle scorecard or Station cockpit).
   const teamPerf = { ...team, label: 'My team performance', views: TEAM_TABS,
     labels: { dk_team: 'My team', dk_scorecards: 'Team scorecard', dk_hierarchy: 'Org chart', team_kpi_access: 'Team KPI access' } };
-  return PLACES.filter((p) => p.id !== 'team' && p.id !== 'plan').map((p) => {
+  // CGM and above: only these four places, nothing else in the side bar
+  const keep = (p) => !top || ['today', 'centre', 'performance'].includes(p.id);
+  return PLACES.filter((p) => p.id !== 'team' && p.id !== 'plan' && keep(p)).map((p) => {
     if (p.id === 'performance') return [mine, teamPerf];
     // Command Centre sits right below Today and actions; for top management it holds the Briefing only (no other tab)
     if (p.id === 'centre') return top ? { ...p, label: 'Command Centre', tabsAlso: undefined, views: ['dk_briefing'] } : { ...p, tabsAlso: undefined }; // My performance keeps its own three tabs
@@ -132,6 +139,8 @@ export function placesFor(user) {
       tabs: [{ view: DK_HOME, label: 'My installations', icon: Home }] }];
   }
   const allowed = new Set([DK_HOME, ...(user?.allowedViews || [])]);
+  // The Action Tracker tab (page dk_questions) follows the Action Tracker module in the Module Access Master
+  if (allowed.has('action_tracker')) allowed.add('dk_questions');
   // A dashboard's own name from the module master, when the backend sends one.
   const names = {};
   for (const m of user?.modules || []) {

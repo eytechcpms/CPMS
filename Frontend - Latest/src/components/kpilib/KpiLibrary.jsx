@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen, Plus, Search, RotateCcw, Download, FileSpreadsheet, UploadCloud, Inbox, Lock, Unlock, ChevronLeft, ChevronRight,
-  RefreshCw, Layers, AlertTriangle, CheckCircle2, FileWarning, Calculator,
+  RefreshCw, Layers, AlertTriangle, CheckCircle2, FileWarning, Calculator, Pencil, Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { Btn, Card, Field, Modal, StatusChip, inputCls, useToasts, errMap, fmtDate, fmtDateTime } from './common';
@@ -30,6 +30,30 @@ function LibraryList({ lookups, onOpen, toast, version }) {
   useEffect(() => {
     api.req('GET', `/kpi-library/kpis?${params}&page=${page}&page_size=10`).then(setData).catch((e) => toast('error', 'Could not load KPI Library', e.message));
   }, [dq, filters, page, version, sort]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const canManage = !!lookups.permissions.manage;
+  const [busy, setBusy] = useState(null);
+  const [del, setDel] = useState(null);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (reload) api.req('GET', `/kpi-library/kpis?${params}&page=${page}&page_size=10`).then(setData).catch(() => {});
+  }, [reload]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setActive = async (r, active) => {
+    setBusy(r.kpi_code);
+    try {
+      await api.req('POST', `/kpi-library/kpis/${encodeURIComponent(r.kpi_code)}/active`, { active });
+      setData((d) => d && { ...d, items: d.items.map((x) => (x.kpi_code === r.kpi_code ? { ...x, is_active: active } : x)) });
+      toast('success', active ? `${r.kpi_code} activated` : `${r.kpi_code} deactivated`, active ? 'It is back on scorecards and plans.' : 'It no longer appears on scorecards, plans or check-ins. History is kept.');
+    } catch (e) { toast('error', 'Not changed', e.message); } finally { setBusy(null); }
+  };
+  const doDelete = async () => {
+    setBusy(del.kpi_code);
+    try {
+      await api.req('DELETE', `/kpi-library/kpis/${encodeURIComponent(del.kpi_code)}`);
+      toast('success', `${del.kpi_code} deleted`);
+      setDel(null); setReload((n) => n + 1);
+    } catch (e) { toast('error', 'Could not delete', e.message); setDel(null); } finally { setBusy(null); }
+  };
 
   const setF = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const any = q || Object.values(filters).some(Boolean);
@@ -100,6 +124,27 @@ function LibraryList({ lookups, onOpen, toast, version }) {
                       <StatusChip status={r.status} small />
                       {r.lifecycle && <span className="text-[10px] font-bold text-orange-700">{r.lifecycle}</span>}
                     </div>} />
+            <Column header="Active" headerClassName="px-3 py-2.5 font-bold whitespace-nowrap" bodyClassName="px-3 py-2.5 whitespace-nowrap"
+                    body={(r) => (
+                      <button type="button" role="switch" aria-checked={r.is_active} disabled={!canManage || busy === r.kpi_code}
+                              title={!canManage ? (r.is_active ? 'Active' : 'Inactive') : r.is_active ? 'Active: click to deactivate' : 'Inactive: click to activate'}
+                              onClick={(e) => { e.stopPropagation(); setActive(r, !r.is_active); }}
+                              className="inline-flex items-center gap-1.5 disabled:opacity-60">
+                        <span className={`relative inline-block w-8 h-[18px] rounded-full transition ${r.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}>
+                          <span className={`absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white shadow transition-all ${r.is_active ? 'left-[16px]' : 'left-[2px]'}`} />
+                        </span>
+                        <span className={`text-[11px] font-bold ${r.is_active ? 'text-emerald-700' : 'text-slate-500'}`}>{r.is_active ? 'Active' : 'Inactive'}</span>
+                      </button>
+                    )} />
+            {canManage && (
+              <Column header="Actions" headerClassName="px-3 py-2.5 font-bold whitespace-nowrap" bodyClassName="px-3 py-2.5 whitespace-nowrap"
+                      body={(r) => (
+                        <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                          <Btn small icon={Pencil} title="Open this KPI to edit it or create a new revision" onClick={() => onOpen(r.kpi_code)}>Edit</Btn>
+                          <Btn small kind="danger" icon={Trash2} title="Delete this KPI (only if it was never submitted or published)" onClick={() => setDel(r)}>Delete</Btn>
+                        </div>
+                      )} />
+            )}
           </DataTable>
         </div>
         {data && data.total > data.page_size && (
@@ -112,6 +157,13 @@ function LibraryList({ lookups, onOpen, toast, version }) {
           </div>
         )}
       </div>
+      {del && (
+        <Modal title={`Delete ${del.kpi_code}?`} onClose={() => setDel(null)}
+               footer={<><Btn onClick={() => setDel(null)}>Cancel</Btn><Btn kind="danger" icon={Trash2} busy={busy === del.kpi_code} onClick={doDelete}>Delete KPI</Btn></>}>
+          <p className="text-sm text-slate-700"><b>{del.name}</b> and its draft versions will be removed permanently. This cannot be undone.</p>
+          <p className="text-xs text-slate-500 mt-2">A KPI that has been submitted, published, or assigned to a designation or person cannot be deleted; deactivate it instead.</p>
+        </Modal>
+      )}
     </div>
   );
 }

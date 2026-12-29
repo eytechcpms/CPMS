@@ -34,11 +34,13 @@ RULES: dict[str, dict] = {
     'GEN_004B': NONE,
     'GEN_010': {'plan': None, 'target': 'const', 'const': 2.0, 'label': '≥ 2 %', 'dir': 'HIGHER'},
     'GEN_011': {'plan': None, 'target': 'const', 'const': 5.0, 'label': '5 %'},
-    **{c: NONE for c in ('GEN_005', 'GEN_006', 'GEN_006A', 'GEN_006B', 'GEN_007', 'GEN_007A', 'GEN_009', 'GEN_009A')},
+    **{c: NONE for c in ('GEN_005', 'GEN_006', 'GEN_006A', 'GEN_006B', 'GEN_007', 'GEN_007A', 'GEN_009', 'GEN_009A',
+                         'GEN_013', 'GEN_014', 'GEN_014A', 'GEN_014B')},
 }
 # every KPI of the project scorecard report (My KPIs > Scorecard): shown to everybody, assigned or not
-REPORT_CODES = ('GEN_001', 'GEN_002', 'GEN_003', 'GEN_004', 'GEN_004A', 'GEN_004B', 'GEN_005', 'GEN_006', 'GEN_006A', 'GEN_006B',
-                'GEN_007', 'GEN_007A', 'GEN_008A', 'GEN_009', 'GEN_009A', 'GEN_010', 'GEN_011', 'GEN_012', 'GEN_012A')
+# Only the main KPIs are shown to people: MI Achievement, SAT, Devolution, Never-comm, Installer productivity, Non-comm,
+# Meter installations blocked by hindrances, Open hindrance ageing. Sub-KPIs (GEN_004A, GEN_014A ...) are never listed.
+REPORT_CODES = ('GEN_001', 'GEN_002', 'GEN_003', 'GEN_004', 'GEN_009', 'GEN_010', 'GEN_013', 'GEN_014')
 SDI_NOTE = 'From the installation plan upload'
 
 

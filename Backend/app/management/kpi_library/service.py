@@ -231,6 +231,7 @@ class KpiLibraryService:
         await self.publish_due()
         scope = await self._scope_codes()
         rows = (await self.db.scalars(select(KpiVersion).order_by(KpiVersion.kpi_code, KpiVersion.version_no))).all()
+        active_of = {k.code: bool(k.is_active) for k in (await self.db.scalars(select(KPI))).all()}
         by_code: dict[str, list[KpiVersion]] = {}
         for v in rows:
             if scope is None or v.kpi_code in scope:
@@ -254,6 +255,8 @@ class KpiLibraryService:
                 'parent_code': shown.parent_code, 'source_mode': shown.source_mode,
                 'lifecycle': latest.lifecycle_status and f'{latest.lifecycle_action} {latest.lifecycle_status}',
                 'versions': len(visible),
+                # no KPI master row yet (never published) counts as active; only a hand switch-off or a retirement makes it inactive
+                'is_active': active_of.get(code, True),
             })
         ql = (q or '').strip().lower()
         if ql:
@@ -462,6 +465,50 @@ class KpiLibraryService:
         await self.db.delete(v)
         await self.db.commit()
         return {'kpi_code': v.kpi_code, 'remaining': len(await self._versions(v.kpi_code))}
+
+    async def set_active(self, code: str, active: bool):
+        """Switch a KPI on or off. Off = no longer on scorecards, plans or check-ins; history and versions are kept."""
+        self._require(self.can_manage, 'Only KPI administrators can activate or deactivate KPIs.')
+        await self._visible(code)
+        if not await self._versions(code):
+            raise HTTPException(404, 'KPI not found')
+        kpi = await self.db.scalar(select(KPI).where(KPI.code == code))
+        if not kpi:
+            raise HTTPException(409, 'This KPI is not published yet, so it is not in use. Publish it first.')
+        if bool(kpi.is_active) != bool(active):
+            kpi.is_active = bool(active)
+            self._audit(code, None, 'ACTIVATED' if active else 'DEACTIVATED', None)
+            await self.db.commit()
+            from app.services.kpi_access import KpiAccess
+            KpiAccess.invalidate()
+        return {'kpi_code': code, 'is_active': bool(kpi.is_active)}
+
+    async def delete_kpi(self, code: str):
+        """Delete a KPI that was never used. A KPI that has been published, scored or assigned is deactivated instead."""
+        self._require(self.can_manage, 'Only KPI administrators can delete KPIs.')
+        await self._visible(code)
+        vs = await self._versions(code)
+        if not vs:
+            raise HTTPException(404, 'KPI not found')
+        if any(v.status in ('PUBLISHED', 'SUPERSEDED', 'SUSPENDED', 'RETIRED', 'APPROVED', 'SUBMITTED') for v in vs):
+            raise HTTPException(409, 'This KPI has been submitted or published, so it cannot be deleted. Deactivate it instead.')
+        kpi = await self.db.scalar(select(KPI).where(KPI.code == code))
+        if kpi:
+            used = (await self.db.scalar(select(func.count()).select_from(KPITarget).where(KPITarget.kpi_id == kpi.id))) or \
+                   (await self.db.scalar(select(func.count()).select_from(KPIDesignation).where(KPIDesignation.kpi_id == kpi.id)))
+            if used:
+                raise HTTPException(409, 'This KPI is assigned to designations or people, so it cannot be deleted. Deactivate it instead.')
+        children = await self.db.scalar(select(func.count()).select_from(KpiVersion).where(KpiVersion.parent_code == code))
+        if children:
+            raise HTTPException(409, 'Other KPIs roll up into this one. Remove that link first.')
+        for v in vs:
+            await self.db.execute(delete(KpiTestCase).where(KpiTestCase.version_id == v.id))
+            await self.db.delete(v)
+        if kpi:
+            await self.db.delete(kpi)
+        self._audit(code, None, 'KPI_DELETED', f'{len(vs)} draft version(s)')
+        await self.db.commit()
+        return {'kpi_code': code, 'deleted': True}
 
     async def create_revision(self, code: str, body: dict, commit=True):
         self._require(self.can_manage, 'Only KPI administrators can revise KPIs.')
@@ -889,12 +936,12 @@ class KpiLibraryService:
         polarity = Polarity.NEGATIVE if (v.polarity_type or '').endswith('-') else Polarity.POSITIVE
         owner = (await self.emps()).get(v.owner_id)
         if not kpi:
-            kpi = KPI(code=v.kpi_code, module_code='KPI', frequency=freq, polarity=polarity, name=v.name, unit=v.unit or '#')
-            self.db.add(kpi)
+            kpi = KPI(code=v.kpi_code, module_code='KPI', frequency=freq, polarity=polarity, name=v.name, unit=v.unit or '#', is_active=True)
+            self.db.add(kpi)  # a KPI that was switched off by hand stays off when a new revision is published
         kpi.name, kpi.description, kpi.unit, kpi.frequency, kpi.polarity = v.name, v.definition, v.unit or '#', freq, polarity
         kpi.polarity_type, kpi.lower_limit, kpi.upper_limit = v.polarity_type, v.lower_limit, v.upper_limit
         kpi.horizontal_aggregation, kpi.vertical_aggregation = v.horizontal_aggregation, v.vertical_aggregation
-        kpi.parent_code, kpi.in_scorecard, kpi.is_active = v.parent_code, bool(v.in_scorecard), True
+        kpi.parent_code, kpi.in_scorecard = v.parent_code, bool(v.in_scorecard)
         kpi.accountability = owner.full_name if owner else kpi.accountability
         kpi.formula = (f'Actual = {v.actual_formula}' if v.source_mode == 'FORMULA' else f'Roll-up ({v.vertical_aggregation}) of child KPIs') + \
             ('\nPlan = ' + (str(v.plan_constant) if v.plan_mode == 'CONSTANT' else v.plan_formula or '(blank)') if v.plan_mode != 'NONE' else '\nPlan = (BLANK)')

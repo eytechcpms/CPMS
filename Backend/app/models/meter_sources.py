@@ -315,3 +315,36 @@ class WcExceptionGroup(Base):
     last_on: Mapped[date | None] = mapped_column(Date)
     source_file: Mapped[str | None] = mapped_column(String(200))
     loaded_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class HindranceArea(Base):
+    """Open installation hindrances per month, project, sub-division and reason (Exception Remark), counted as at the
+    month's cutoff (the last day of a past month, today for the current one). Built from wc_exception_group
+    (WC Consumer Exception Form, kind = Installation) by build_hindrance_area(); the 'hindrance' Data API reads it.
+
+      blocked_mi       meter installations blocked by hindrances (consumers with an open installation exception)
+      age_meter_days   SUM over those consumers of (cutoff - earliest survey date) - the numerator of the average ageing
+      max_age_days     the oldest open hindrance in the row
+      b0_7 .. b_gt60   how many of them are 0-7, 8-15, 16-30, 31-60 and more than 60 days old
+    """
+    __tablename__ = 'hindrance_area'
+    __table_args__ = (Index('ix_hindrance_area_month', 'month_start', 'tender_no'),)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    month_start: Mapped[date] = mapped_column(Date)
+    cutoff_date: Mapped[date] = mapped_column(Date)
+    tender_no: Mapped[str] = mapped_column(String(20))
+    discom: Mapped[str | None] = mapped_column(String(30))
+    circle_code: Mapped[str] = mapped_column(String(40), default='')
+    division_code: Mapped[str] = mapped_column(String(40), default='')
+    subdivision_code: Mapped[str] = mapped_column(String(40), default='')
+    reason: Mapped[str] = mapped_column(String(120))
+    blocked_mi: Mapped[int] = mapped_column(Integer, default=0)
+    age_meter_days: Mapped[int] = mapped_column(BigInteger, default=0)
+    max_age_days: Mapped[int] = mapped_column(Integer, default=0)
+    b0_7: Mapped[int] = mapped_column(Integer, default=0)
+    b8_15: Mapped[int] = mapped_column(Integer, default=0)
+    b16_30: Mapped[int] = mapped_column(Integer, default=0)
+    b31_60: Mapped[int] = mapped_column(Integer, default=0)
+    b_gt60: Mapped[int] = mapped_column(Integer, default=0)
+    # FILE = worked out month by month from the consumer rows of the uploaded form; GROUPS = today's snapshot from wc_exception_group
+    basis: Mapped[str] = mapped_column(String(10), default='GROUPS', server_default='GROUPS')

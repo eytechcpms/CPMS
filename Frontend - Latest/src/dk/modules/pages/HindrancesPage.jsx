@@ -1,6 +1,8 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
-import { X } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
+import { X, FileSpreadsheet } from 'lucide-react';
+import { exportXlsx } from '../../../lib/exportTable';
+import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from 'recharts';
+import './HindrancesPage.css';
 import { useDkMany } from '../../data/dkData';
 import { Page, Loaded, Card, Strip, Pill, Meter, Table, Select, Seg, int, day, words, tone } from '../kit';
 
@@ -34,6 +36,7 @@ function Body({ d }) {
   const counts = { ...obj(list.counts), ...summary };
   const [status, setStatus] = useState('all');
   const [cat, setCat] = useState('all');
+  const [ticked, setTicked] = useState([]);          // rows ticked in the Register (for Excel)
   const [ownerF, setOwnerF] = useState('all');     // Register: owner drop-down (replaces the search box)
   const [catView, setCatView] = useState('pie');   // By category and age: pie | table
   const [bandF, setBandF] = useState('all');       // days filter: one age band
@@ -91,7 +94,7 @@ function Body({ d }) {
           { label: 'Open', value: int(counts.open), hint: 'Meter installation problems that are still not solved.', tone: counts.open ? 'amber' : 'green' },
           { label: 'Meters blocked', value: int(counts.metersBlocked), hint: 'Meters whose installation is held up by unresolved problems.', tone: counts.metersBlocked ? 'red' : 'none' },
           { label: 'Escalated', value: int(counts.escalated), hint: 'Meter installation problems sent to a higher level for help.', tone: counts.escalated ? 'amber' : 'none' },
-          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'Average number of days the open hindrances have been open.' },
+          { label: 'Average ageing', value: avgAge == null ? '–' : `${int(avgAge)} d`, hint: 'The meter installation problem that has been open the longest.' },
         ]}
       />
 
@@ -140,7 +143,19 @@ function Body({ d }) {
         title="Register"
         note={`${shown.length} of ${items.length}`}
         right={(
-          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+            {/* Excel sits here with the filters, not above the table */}
+            {shown.length > 0 && (
+              <span className="tbl-export" style={{ margin: 0, padding: 0 }}>
+                <button type="button" disabled={!ticked.length} title={ticked.length ? `Download ${ticked.length} ticked rows` : 'Tick the rows to download'} aria-label="Download hindrances as Excel"
+                  onClick={() => exportXlsx('hindrances_register',
+                    ['ID', 'Area', 'Category', 'Title', 'Meters blocked', 'Raised', 'Ageing (Days)', 'Owner', 'Status'],
+                    ticked.map((it) => [it.id, it.where || it.area?.circle || '', it.categoryLabel || words(it.category || ''), it.title || '', it.meters, day(it.raisedOn), it.age,
+                      it.owner ? ownerName(it.owner) : '', it.statusLabel || words(it.status || '')]), 'Hindrances')}>
+                  <FileSpreadsheet size={14} aria-hidden="true" /> Excel{ticked.length ? ` (${ticked.length})` : ''}
+                </button>
+              </span>
+            )}
             <Select label="Status" value={status} onChange={setStatus} options={[{ id: 'all', label: 'Any Status' }, ...statuses.map((s) => ({ id: s.id, label: s.label || words(s.id) }))]} />
             <Select label="Category" value={cat} onChange={setCat} options={[{ id: 'all', label: 'Any Category' }, ...categories.map((c) => ({ id: c.id, label: c.label || words(c.id) }))]} />
             <Select label="Owner" value={ownerF} onChange={setOwnerF}
@@ -149,6 +164,8 @@ function Body({ d }) {
         )}
       >
         <Table
+          noExport
+          onSelectedChange={setTicked}
           initialSort={{ key: 'age', dir: 'desc' }}
           onRow={(r) => setSel((s) => (s === r.id ? null : r.id))}
           columns={[
@@ -179,48 +196,170 @@ function Body({ d }) {
   );
 }
 
-/** Hindrances by category (column chart) and by age (bar chart), numbers only. */
+/** Hindrances by category (pie chart) and by age (column chart), numbers only. */
 function CatCharts({ rows, bands, bandF, total }) {
+  const [hoveredCategory, setHoveredCategory] = useState(null);
+  const [pieHovered, setPieHovered] = useState(false);
+  const [legendHoveredCategory, setLegendHoveredCategory] = useState(null);
+  const [legendTooltipPosition, setLegendTooltipPosition] = useState(null);
+  const pieRef = useRef(null);
   const countIn = (r, id) => Number(obj(obj(r.bands)[id]).count) || 0;
   const cats = rows.map((r) => ({ name: r.label || words(r.category || ''), value: bandF === 'all' ? Number(r.count) || 0 : countIn(r, bandF) })).filter((x) => x.value > 0);
+  const categorySum = cats.reduce((sum, category) => sum + category.value, 0) || 1;
+  const legendHovered = legendHoveredCategory === null ? null : cats[legendHoveredCategory];
   const ages = bands.filter((b) => bandF === 'all' || b.id === bandF).map((b) => ({ name: b.label || b.id, value: Number(obj(obj(obj(total).bands)[b.id]).count) || 0 }));
+  useLayoutEffect(() => {
+    const pie = pieRef.current;
+    if (legendHoveredCategory === null || !pie) {
+      setLegendTooltipPosition(null);
+      return;
+    }
+    let isCurrent = true;
+    const updatePosition = () => {
+      if (!isCurrent) return;
+      const sector = pie.querySelector('.recharts-sector.is-active');
+      if (!sector) {
+        setLegendTooltipPosition(null);
+        return;
+      }
+      const pieRect = pie.getBoundingClientRect();
+      const sectorRect = sector.getBoundingClientRect();
+      const tooltipWidth = Math.min(220, Math.max(120, pieRect.width - 16));
+      const tooltipHeight = 58;
+      const sectorX = sectorRect.left + sectorRect.width / 2 - pieRect.left;
+      const sectorY = sectorRect.top + sectorRect.height / 2 - pieRect.top;
+      const placeLeft = sectorX > pieRect.width / 2;
+      const placeAbove = sectorY > pieRect.height / 2;
+      const left = Math.max(8, Math.min(
+        placeLeft ? sectorX - tooltipWidth - 8 : sectorX + 8,
+        pieRect.width - tooltipWidth - 8,
+      ));
+      const top = Math.max(8, Math.min(
+        placeAbove ? sectorY - tooltipHeight - 8 : sectorY + 8,
+        pieRect.height - tooltipHeight - 8,
+      ));
+      setLegendTooltipPosition({ left, top });
+    };
+    updatePosition();
+    const resizeObserver = new ResizeObserver(updatePosition);
+    resizeObserver.observe(pie);
+    return () => {
+      isCurrent = false;
+      resizeObserver.disconnect();
+    };
+  }, [legendHoveredCategory]);
   if (!cats.length && !ages.some((a) => a.value)) return <p className="dkm-empty">No open hindrances{bandF === 'all' ? '' : ' in this age'}.</p>;
-  const box = { minWidth: 0 }, head = { margin: '0 0 6px', fontSize: 14 };
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
-      <div style={box}>
-        <h4 style={head}>Hindrances by Category</h4>
-        <div style={{ height: 320 }}>
+    <div className="hindrance-charts">
+      <section
+        className="hindrance-chart-panel hindrance-category-panel"
+        onMouseLeave={() => {
+          setHoveredCategory(null);
+          setPieHovered(false);
+          setLegendHoveredCategory(null);
+        }}
+      >
+        <h4 className="hindrance-chart-title">Hindrances by Category</h4>
+        {/* the pie at the left, the categories listed at its right: a coloured box and the name in black */}
+        <div className="hindrance-category-content">
+          <div ref={pieRef} className="hindrance-category-pie">
+            <ResponsiveContainer>
+              <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+                <Pie
+                  data={cats}
+                  dataKey="value"
+                  nameKey="name"
+                  outerRadius="100%"
+                  paddingAngle={1}
+                  stroke="var(--panel)"
+                  strokeWidth={3}
+                  onMouseEnter={(_, index) => {
+                    setHoveredCategory(index);
+                    setPieHovered(true);
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredCategory(null);
+                    setPieHovered(false);
+                  }}
+                >
+                  {cats.map((s, i) => (
+                    <Cell
+                      key={s.name}
+                      className={hoveredCategory === i ? 'is-active' : ''}
+                      fill={PIE_COLORS[i % PIE_COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip active={pieHovered} content={({ active, payload }) => {
+                  const it = active && payload && payload[0];
+                  if (!it) return null;
+                  return (
+                    <div className="hindrance-chart-tooltip">
+                      <div className="hindrance-chart-tooltip-title">
+                        <span aria-hidden="true" className="hindrance-chart-tooltip-swatch" style={{ background: it.payload.fill || it.color }} />{it.name}
+                      </div>
+                      <div className="hindrance-chart-tooltip-value">{it.value} open ({Math.round((it.value * 100) / categorySum)}%)</div>
+                    </div>
+                  );
+                }} />
+              </PieChart>
+            </ResponsiveContainer>
+            {legendHovered && legendTooltipPosition && (
+              <div
+                className="hindrance-chart-tooltip hindrance-category-chart-tooltip"
+                role="tooltip"
+                style={{ left: `${legendTooltipPosition.left}px`, top: `${legendTooltipPosition.top}px` }}
+              >
+                <div className="hindrance-chart-tooltip-title">
+                  <span aria-hidden="true" className="hindrance-chart-tooltip-swatch" style={{ background: PIE_COLORS[legendHoveredCategory % PIE_COLORS.length] }} />
+                  {legendHovered.name}
+                </div>
+                <div className="hindrance-chart-tooltip-value">{legendHovered.value} open ({Math.round((legendHovered.value * 100) / categorySum)}%)</div>
+              </div>
+            )}
+          </div>
+          <ul className="hindrance-category-legend">
+            {cats.map((s, i) => (
+              <li
+                key={s.name}
+                className={`hindrance-category-item${hoveredCategory === i ? ' is-active' : ''}`}
+                onMouseEnter={() => {
+                  setHoveredCategory(i);
+                  setPieHovered(false);
+                  setLegendHoveredCategory(i);
+                }}
+                onMouseLeave={() => {
+                  setHoveredCategory(null);
+                  setPieHovered(false);
+                  setLegendHoveredCategory(null);
+                }}
+              >
+                <span aria-hidden="true" className="hindrance-category-swatch" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                <span className="hindrance-category-label">{s.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="hindrance-chart-panel hindrance-age-panel">
+        <h4 className="hindrance-chart-title">Hindrances by Age</h4>
+        <div className="hindrance-age-plot">
           <ResponsiveContainer>
-            <BarChart data={cats} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
+            <BarChart data={ages} margin={{ top: 20, right: 8, bottom: 8, left: 0 }}>
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} height={70} angle={-20} textAnchor="end" />
+              <XAxis dataKey="name" interval={0} tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#0d2a44" radius={[4, 4, 0, 0]}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
+              <Bar dataKey="value" fill="#f26522" radius={[4, 4, 0, 0]} maxBarSize={44}><LabelList dataKey="value" position="top" style={{ fontSize: 12 }} /></Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
-      <div style={box}>
-        <h4 style={head}>Hindrances by Age</h4>
-        <div style={{ height: 320 }}>
-          <ResponsiveContainer>
-            <BarChart data={ages} layout="vertical" margin={{ top: 8, right: 30, bottom: 8, left: 0 }}>
-              <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-              <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v) => [v, 'Open']} />
-              <Bar dataKey="value" fill="#f26522" radius={[0, 4, 4, 0]}><LabelList dataKey="value" position="right" style={{ fontSize: 12 }} /></Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
 
-const PIE_COLORS = ['#0d2a44', '#f26522', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#64748b', '#be185d', '#65a30d'];
+const PIE_COLORS = ['#2563eb', '#f97316', '#16a34a', '#9333ea', '#dc2626', '#0891b2', '#ca8a04', '#db2777', '#0f766e', '#4f46e5', '#65a30d', '#be123c', '#0284c7', '#a16207'];
 
 /** Open hindrances as a pie: by category (slice = a category) or by age (slice = an age band), for all days or one band. */
 function CatPie({ rows, bandF }) {
@@ -417,7 +556,7 @@ function Areas({ areasF, items, projName }) {
         initialSort={{ key: 'meters', dir: 'desc' }}
         columns={[
           { key: 'zone', label: 'Zone', render: (a) => <><b>{a.zone || '–'}</b><span className="sub">{a.circle}, {a.state}</span></> },
-          { key: 'project', label: 'Project', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
+          { key: 'project', label: 'Project & Owners', render: (a) => <>{projName[a.project] || a.project || '–'}<span className="sub">{ownersOf(a.project).join(', ') || 'No owner'}</span></> },
           { key: 'subdivisions', label: 'Sub-divisions', render: (a) => arr(a.subdivisions).join(', ') || '–' },
           { key: 'open', label: 'Hindrances', num: true, render: (a) => (a.open ? <Pill tone="amber">{int(a.open)}</Pill> : <span className="dkm-muted">0</span>) },
           { key: 'meters', label: 'Meters blocked', num: true, render: (a) => int(a.meters) },

@@ -24,7 +24,7 @@ export default function FormField({
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
-        <label htmlFor={id} className="block text-xs font-semibold text-slate-700">
+        <label htmlFor={id} className="block text-xs font-extrabold text-slate-800">
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
       )}

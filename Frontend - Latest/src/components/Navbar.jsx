@@ -24,7 +24,9 @@ export default function Navbar({
   currentUser, 
   onLogout,
   onOpenFeedModal,
-  onOpenLink
+  onOpenLink,
+  onToggleSidebar,
+  mobileSidebarOpen = false
 }) {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -44,13 +46,13 @@ export default function Navbar({
   };
 
   return (
-    <header className="bg-[#0b3558] text-white sticky top-0 z-50 shadow-md select-none">
+    <header className="classic-navbar bg-[#0b3558] text-white sticky top-0 z-50 shadow-md select-none">
       <div className="w-full px-3 sm:px-4">
-        <div className="flex items-center justify-between h-16">
+        <div className="classic-navbar-inner flex items-center justify-between h-16">
           
           {/* Logo & Brand */}
           <div 
-            className="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer group"
+            className="classic-navbar-brand flex items-center gap-2.5 sm:gap-3.5 cursor-pointer group"
             onClick={() => {
               setCurrentView('landing');
               setMobileMenuOpen(false);
@@ -191,7 +193,7 @@ export default function Navbar({
             /* MODE 2: When on Dashboard / App View */
             <>
               {/* App Navigation Tabs (Desktop & Tablet) - Filtered by Persona Role Scope */}
-              <div className="hidden md:flex items-center bg-[#07243c] rounded-lg p-1 text-xs">
+              <div className="hidden lg:flex items-center bg-[#07243c] rounded-lg p-1 text-xs">
                 {(currentUser?.allowedViews ? currentUser.allowedViews.includes('executive') : true) && (
                   <button
                     onClick={() => setCurrentView('executive')}
@@ -225,7 +227,7 @@ export default function Navbar({
               </div>
 
               {/* Right Side Tools */}
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="classic-navbar-tools flex items-center gap-2 sm:gap-3">
                 {/* Persona Target vs Installed Meter Pill */}
                 {currentUser?.stats && (
                   <div className="hidden xl:flex items-center gap-2 bg-[#082742] px-3 py-1.5 rounded-lg border border-slate-700/80 text-[11px]">
@@ -236,7 +238,7 @@ export default function Navbar({
                   </div>
                 )}
 
-                <LangToggle />
+                <LangToggle className="classic-language-toggle" />
 
                 {/* Daily Feed Status pill: hidden everywhere for now */}
                 <button
@@ -258,11 +260,11 @@ export default function Navbar({
                 </button>
 
                 {/* In-app notifications */}
-                {currentUser && <NotificationBell onOpenLink={onOpenLink} />}
+                {currentUser && <div className="classic-nav-notifications"><NotificationBell onOpenLink={onOpenLink} /></div>}
 
                 {/* User badge with dropdown */}
                 {currentUser && (
-                  <div className="relative">
+                  <div className="classic-nav-user relative">
                     <button
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       className="flex items-center gap-1.5 sm:gap-2 bg-[#082742] hover:bg-[#0c3355] py-1 px-2 sm:px-2.5 rounded-lg border border-slate-700/60 transition"
@@ -358,10 +360,13 @@ export default function Navbar({
 
                 {/* Mobile hamburger for dashboard view */}
                 <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden text-slate-200 hover:text-white p-1"
+                  type="button"
+                  onClick={onToggleSidebar}
+                  aria-label={mobileSidebarOpen ? 'Close module navigation' : 'Open module navigation'}
+                  aria-expanded={mobileSidebarOpen}
+                  className="lg:hidden text-slate-200 hover:text-white p-1"
                 >
-                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                  {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
               </div>
             </>

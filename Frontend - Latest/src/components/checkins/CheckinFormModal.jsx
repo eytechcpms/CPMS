@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { PeoplePicker } from '../actions/shared';
 import { ConfirmDialog } from './ui';
 import Select from '../ui/Select';
+import Portal from '../common/Portal';
 
 const iso = (d) => d.toISOString().slice(0, 10);
 
@@ -27,7 +28,7 @@ function defaultPeriod(period, today = new Date()) {
 function Field({ label, required, error, htmlFor, children, hint }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-xs font-bold text-slate-700 mb-1">
+      <label htmlFor={htmlFor} className="block text-xs font-extrabold text-slate-800 mb-1.5">
         {label}{required && <span className="text-rose-600"> *</span>}
       </label>
       {children}
@@ -106,6 +107,7 @@ export default function CheckinFormModal({ lookups, initial, onClose, onSaved })
   const input = (err) => `w-full rounded-md border px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f26522]/60 ${err ? 'border-rose-400' : 'border-slate-300'}`;
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[60] flex items-start sm:items-center justify-center bg-slate-900/50 p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="chk-form-title">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl my-6">
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200">
@@ -176,5 +178,6 @@ export default function CheckinFormModal({ lookups, initial, onClose, onSaved })
                        onCancel={() => setConfirmDiscard(false)} onConfirm={onClose} />
       )}
     </div>
+    </Portal>
   );
 }

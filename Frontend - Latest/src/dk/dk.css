@@ -37,7 +37,7 @@ html.dk-ui{
   --t-display:44px; --t-title:28px; --t-heading:20px; --t-body:16px; --t-label:14px; --t-caption:12px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:48px;
   --r-chip:12px; --r-control:12px; --r-row:12px; --r-card:12px; --r-sheet:12px; --r-pill:12px; --r:12px;
-  --bar-h:68px; --gut:max(24px,env(safe-area-inset-left,0px)); --side:272px; --shell:0px; --page-max:1680px;
+  --bar-h:68px; --gut:max(24px,env(safe-area-inset-left,0px)); --side:272px; --shell:0px; --page-max:100%;
   --th-bg:#eef2f7; --th-bg-hover:#e4eaf2; --th-ink:#34445b; --row-hover:rgba(0,81,172,.045);
   --grad-premium:linear-gradient(100deg,#0051ac 0%,#1f7ae0 40%,#ffa45c 75%,#f77c1e 100%);
   --body:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
@@ -347,6 +347,21 @@ html.dk-ui .dk-pal-in input:focus-visible{outline:none}
   .dk-sheet .dk-me{display:flex;align-items:center;gap:12px;padding:8px 8px 12px;border-bottom:1px solid var(--line)}
   .dk-sheet .dk-me b{display:block;font-weight:700}
   .dk-sheet .dk-me small{display:block;font-size:12px;color:var(--muted)}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  html.dk-ui{--side:clamp(232px,21.25vw,272px);--gut:clamp(20px,1.875vw,24px)}
+  .dk-top{gap:8px 10px}
+  .dk-title{gap:10px}
+  .dk-title-ico{width:38px;height:38px}
+  .dk-title-ico svg{width:19px;height:19px}
+  .dk-title h1{font-size:18px}
+  .dk-def{display:none}
+  .dk-search{flex-basis:240px;height:40px}
+  .dk-top-acts{gap:4px}
+  .dk-user-t{max-width:120px}
+  .dk-nav{padding-right:8px;padding-left:8px}
+  .dk-nv{gap:9px;min-height:40px;padding-right:7px}
+  .dk-nv-ico{width:30px;height:30px}
 }
 @media (max-width:480px){.dk-top-acts .dk-btn span{display:none}.dk-top-acts .dk-btn{padding:0 11px}.dk-def{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px}}
 /* Phones: top-bar popovers span the screen instead of hanging off their button. */
@@ -680,3 +695,20 @@ button.stat-card{cursor:pointer}
 .desig-bar{height:5px;border-radius:12px;background:var(--soft);overflow:hidden}
 .desig-bar b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff));transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .desig-pct{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+@media (min-width:768px) and (max-width:1023px){
+  html.dk-ui{--side:clamp(180px,20vw,200px);--shell:0px}
+  html.dk-ui.dk-rail{--side:76px}
+  .dk-nav{display:flex}
+  .dk-nav{padding-right:8px;padding-left:8px}
+  .dk-nav .dk-nv{gap:9px;min-height:40px;padding-right:7px}
+  .dk-nav .dk-nv-ico{width:30px;height:30px}
+  .dk-nav-sec{margin-right:7px;margin-left:7px;font-size:10.5px}
+  .dk-fold{display:grid}
+  .dk-body{margin-left:var(--side);padding-bottom:0}
+  .dk-phone-brand{display:none}
+  .dk-top{gap:8px}
+  .dk-title h1{font-size:16px}
+  .dk-def{display:none}
+  .dk-bar,.dk-scrim,.dk-sheet{display:none!important}
+}

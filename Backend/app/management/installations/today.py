@@ -11,7 +11,7 @@ Rules, as DK words them:
   * WTD / MTD / QTD / YTD are the periods of the real today (or of the picked End Date), as My KPIs and the project
     summary read them: the week of the Week calendar master (Setup), the month, the financial-year quarter and the
     financial year. The "Today" figures and the game read the newest day with valid installations (asOf).
-  * Actual = valid installations (wfm_install_installer_day.valid_mi) in the areas, period start to the day read
+  * Actual = installed meters (every WFM row, wfm_mi_day_area.rows) in the areas, period start to the day read
     (0 when none are reported yet). Nothing is generated.
   * Plan = the GEN_001 month plan My KPIs measures against (plan_value_of: the uploaded installation plan, else the
     target); Target = the target alone. With none of their own, the sum of those of the people who own the areas
@@ -35,6 +35,7 @@ from app.models.checkin import Checkin, CheckinAssignee
 from app.models.entities import KPI, KPITarget, Employee
 from app.models.meter_installation import InstallAreaOwner, MeterInstallInstallerDay
 from app.models.location import LocationMaster
+from app.models.meter_sources import WfmDayArea as W  # every WFM row per day and area
 from app.management.kpi_library.datasets import month_start, month_end
 from app.services import workdays
 
@@ -167,7 +168,7 @@ async def areas_of(db: AsyncSession, emp: Employee, can_all: bool):
     return ('all', []) if can_all else ('none', [])
 
 
-def where_areas(owned):
+def where_areas(owned, D=D):
     if not owned:
         return None
     col = {'CIRCLE': D.circle_code, 'DIVISION': D.division_code, 'SUBDIVISION': D.subdivision_code}
@@ -181,14 +182,15 @@ def where_areas(owned):
 
 
 async def daily(db: AsyncSession, owned, lo: date | None = None, hi: date | None = None) -> dict[date, int]:
-    q = select(D.work_date, func.sum(D.valid_mi)).group_by(D.work_date)
-    w = where_areas(owned)
+    """Installed meters (every WFM row, valid or not) per day in the areas."""
+    q = select(W.work_date, func.sum(W.rows)).group_by(W.work_date)
+    w = where_areas(owned, W)
     if w is not None:
         q = q.where(w)
     if lo:
-        q = q.where(D.work_date >= lo)
+        q = q.where(W.work_date >= lo)
     if hi:
-        q = q.where(D.work_date <= hi)
+        q = q.where(W.work_date <= hi)
     return {d: int(n or 0) for d, n in (await db.execute(q)).all() if d}
 
 

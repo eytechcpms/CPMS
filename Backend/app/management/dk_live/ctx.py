@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.entities import Employee
 from app.models.location import LocationMaster, ProjectMaster
 from app.models.meter_installation import InstallAreaOwner, MeterInstallInstallerDay as D
+from app.models.meter_sources import WfmDayArea as W  # every WFM row per day and area
 from app.management.installations import today as T
 from app.services.access_control import Principal
 
@@ -71,7 +72,37 @@ async def make_ctx(db: AsyncSession, p: Principal) -> Ctx:
     if reads_all(p):
         tenders = (await db.scalars(select(ProjectMaster.tender_no).where(ProjectMaster.is_active == True))).all()
         return Ctx(db, p, p.employee, 'all', [], sorted(set(tenders), key=_tkey))
+    # CGM and above, and anyone else who owns no area but has people reporting to them: their scope is the areas of
+    # everyone below them in the reporting line (Employee.manager_id), so Team and the Org Chart show their people.
+    below = await _reporting_line(db, p.employee.id)
+    if below:
+        rows = list((await db.scalars(select(InstallAreaOwner).where(InstallAreaOwner.employee_id.in_(below)))).all())
+        seen, owned = set(), []
+        for o in rows:
+            if (o.tender_no, o.level, o.area_code) not in seen:
+                seen.add((o.tender_no, o.level, o.area_code))
+                owned.append(o)
+        if owned:
+            T.set_scope([o.tender_no for o in owned])
+            return Ctx(db, p, p.employee, 'seat', owned, sorted({o.tender_no for o in owned}, key=_tkey))
     return Ctx(db, p, p.employee, 'none')
+
+
+async def _reporting_line(db: AsyncSession, emp_id: str) -> list[str]:
+    """Ids of everyone below a person, however deep (active employees, by manager_id)."""
+    kids: dict = {}
+    for i, m in (await db.execute(select(Employee.id, Employee.manager_id).where(Employee.is_active == True))).all():  # noqa: E712
+        if m:
+            kids.setdefault(m, []).append(i)
+    out, stack, seen = [], list(kids.get(emp_id, [])), {emp_id}
+    while stack:
+        i = stack.pop()
+        if i in seen:
+            continue
+        seen.add(i)
+        out.append(i)
+        stack.extend(kids.get(i, []))
+    return out
 
 
 def _tkey(t):
@@ -96,17 +127,18 @@ async def projects(ctx: Ctx) -> list[dict]:
 
 
 async def daily(ctx: Ctx, lo: date | None = None, hi: date | None = None, extra=None) -> dict[date, int]:
-    """Valid installations per day in the person's areas (optionally narrowed by `extra`, a SQL condition)."""
-    q = select(D.work_date, func.sum(D.valid_mi)).group_by(D.work_date)
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per day in the person's areas (optionally narrowed by `extra`, a SQL condition
+    on WfmDayArea)."""
+    q = select(W.work_date, func.sum(W.rows)).group_by(W.work_date)
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     if extra is not None:
         q = q.where(extra)
     if lo:
-        q = q.where(D.work_date >= lo)
+        q = q.where(W.work_date >= lo)
     if hi:
-        q = q.where(D.work_date <= hi)
+        q = q.where(W.work_date <= hi)
     return {d: int(n or 0) for d, n in (await ctx.db.execute(q)).all() if d}
 
 

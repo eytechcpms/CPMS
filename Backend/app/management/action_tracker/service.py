@@ -59,9 +59,9 @@ def next_follow_up(freq: str, base: date) -> date | None:
     return steps[freq]() if freq in steps else None
 
 
-def display_status(t: ActionTask) -> str:
-    """Delayed is derived: an open task past its target date."""
-    if t.status in OPEN and t.target_date and t.target_date < today():
+def display_status(t: ActionTask, ref: date | None = None) -> str:
+    """Delayed is derived: an open task past its target date (as of `ref`, today when not given)."""
+    if t.status in OPEN and t.target_date and t.target_date < (ref or today()):
         return 'DELAYED'
     return t.status
 
@@ -229,9 +229,7 @@ class ActionTrackerService:
             errors['name'] = REQUIRED
         elif len(d['name']) > MAX_NAME:
             errors['name'] = f'Task Name must be at most {MAX_NAME} characters.'
-        if not d['description']:
-            errors['description'] = REQUIRED
-        elif len(d['description']) > MAX_DESC:
+        if len(d['description']) > MAX_DESC:  # Description is optional
             errors['description'] = f'Description must be at most {MAX_DESC} characters.'
 
         d['priority'] = d.get('priority') or None
@@ -479,7 +477,7 @@ class ActionTrackerService:
         return ctx, [t for t in tasks if self._visible(t, people[t.id], ctx)], people
 
     async def list(self, *, q=None, group=None, priority=None, function_code=None, reference_code=None,
-                   accountable_id=None, follow_up=None, scope='all', archived=False, show_subtasks=False, due=None):
+                   accountable_id=None, follow_up=None, scope='all', archived=False, show_subtasks=False, due=None, target_date=None):
         ctx, tasks, people = await self._visible_tasks(archived)
         ids = [t.id for t in tasks]
         att = await self._counts(ActionTaskAttachment.task_id, ids)
@@ -508,6 +506,14 @@ class ActionTrackerService:
         if due == 'today':
             # Today's "To close today" line: not completed / cancelled, target date today or earlier
             tasks = [t for t in tasks if t.target_date and t.target_date <= today() and t.status not in ('COMPLETED', 'CANCELLED')]
+        elif due == 'delayed':
+            tasks = [t for t in tasks if t.target_date and t.target_date < today() and t.status not in ('COMPLETED', 'CANCELLED')]
+        elif due == 'week':
+            # the same tasks the Today page's "Due this week" card counts: open, target date from today to 7 days ahead
+            end = today() + timedelta(days=7)
+            tasks = [t for t in tasks if t.target_date and today() <= t.target_date <= end and t.status in OPEN]
+        if target_date:
+            tasks = [t for t in tasks if t.target_date == target_date]
         rows = [self._row(t, people[t.id], ctx, funcs, refs, att, com, subs, codes, unread) for t in tasks]
         if group:
             rows = [r for r in rows if r['group'] == group]
@@ -686,7 +692,10 @@ class ActionTrackerService:
     async def report(self, on: date | None = None):
         ctx, tasks, _ = await self._visible_tasks(archived=None)
         funcs, _ = await self._names()
-        rows = [(t, display_status(t)) for t in tasks]
+        ref = on or today()  # the "as of" date picked on the Today page
+        if on:  # a task that did not exist yet on that date is not counted
+            tasks = [t for t in tasks if t.created_at and t.created_at.date() <= on]
+        rows = [(t, display_status(t, ref)) for t in tasks]
         by_group = {c: sum(1 for _, g in rows if g == c) for c, _ in GROUPS}
 
         def on_time(t):
@@ -712,7 +721,6 @@ class ActionTrackerService:
 
         completed = [t for t, _ in rows if t.status == 'COMPLETED']
         overdue = sorted([t for t, g in rows if g == 'DELAYED'], key=lambda t: t.target_date)
-        ref = on or today()  # the "as of" date picked on the Today page
         week = ref + timedelta(days=7)
         return {
             'summary': {
@@ -725,7 +733,7 @@ class ActionTrackerService:
             'by_function': agg(lambda t: t.function_code, lambda k: funcs.get(k, k)),
             'by_accountable': agg(lambda t: t.accountable_id, ctx.name),
             'overdue': [{'id': t.id, 'task_code': t.task_code, 'name': t.name, 'accountable': ctx.name(t.accountable_id),
-                         'target_date': t.target_date.isoformat(), 'days_overdue': (today() - t.target_date).days,
+                         'target_date': t.target_date.isoformat(), 'days_overdue': (ref - t.target_date).days,
                          'status_label': STATUS_LABEL[t.status]} for t in overdue[:25]],
         }
 

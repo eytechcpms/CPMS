@@ -14,7 +14,7 @@ from app.models.kpi_data import (
 )
 from app.models.meter_installation import (MeterInstallInstallerDay, MeterInstallProjectDay,
                                            MeterInstallProjectMonth)
-from app.models.meter_sources import MeterCommArea, StockInventoryMonth
+from app.models.meter_sources import HindranceArea, MeterCommArea, StockInventoryMonth
 from app.management.kpi_library.formula import analyse, evaluate, MissingOperand, ZeroDenominator, FormulaError
 
 # key: (model, label, period field, dimensions, numeric fields)
@@ -60,6 +60,10 @@ DATASETS = {
                          'nc_no_date', 'comm_ever', 'live', 'non_comm', 'hes_installed', 'missing_in_hes',
                          'missing_in_wfm_hes', 'wfm_meters', 'wfm_meters_mdm', 'mdm_meters', 'mdm_matched',
                          'missing_in_mdm', 'missing_in_wfm_mdm', 'no_meter_no', 'sat_count']),
+    # Open installation hindrances (WC Consumer Exception Form) per project, sub-division and reason, as at the month's cutoff.
+    'hindrance_area': (HindranceArea, 'Open installation hindrances and their ageing (per area and reason, at the cutoff)',
+                       'month_start', ['tender_no', 'discom', 'circle_code', 'division_code', 'subdivision_code', 'reason'],
+                       ['blocked_mi', 'age_meter_days', 'max_age_days', 'b0_7', 'b8_15', 'b16_30', 'b31_60', 'b_gt60']),
     # Stock ledger per project and month: opening / closing value, consumption (issues to contractors), days.
     'stock_inventory_month': (StockInventoryMonth, 'Inventory value and consumption (stock ledger, monthly)',
                               'month_start', ['tender_no'],

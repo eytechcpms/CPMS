@@ -13,7 +13,7 @@ Not built (no table holds the data, so the pages say "not connected"): money, mo
 bands or KPI weights are stored), hindrances* (red_item is empty and has no meters/area link), wall, points, quests,
 recognition, practices.
 
-Rules: actual = valid installations (wfm_install_installer_day.valid_mi) in the person's areas; plan = the person's
+Rules: actual = installed meters (every WFM row, wfm_mi_day_area.rows) in the person's areas; plan = the person's
 GEN_001 target for the month (kpi_target). The month is the month of the newest day with installations in scope.
 """
 from collections import defaultdict
@@ -30,7 +30,9 @@ from app.models.action_tracker import ActionFunction, ActionTask, ActionTaskPers
 from app.models.entities import KPI, Designation, Employee, KPITarget
 from app.models.kpi_library import KpiCalcResult, KpiLibraryAudit, KpiPeriodLock, KpiVersion
 from app.models.location import LocationMaster
+from app.services.installed import KPI_MI, installed_of, rescaled
 from app.models.meter_installation import InstallAreaOwner, MeterInstallInstallerDay as D
+from app.models.meter_sources import WfmDayArea as W  # every WFM row per day and area
 
 ROLE_RANK = {'EH': 0, 'CPM': 1, 'CI': 2, 'DI': 3, 'SDI': 4}
 ROLE_ORDER = ['EH', 'CPM', 'CI', 'DI', 'SDI']
@@ -107,28 +109,36 @@ async def _people(ctx: Ctx) -> list[tuple[Employee, list]]:
     return out
 
 
+async def _line_scope(ctx: Ctx) -> set | None:
+    """The viewer and everyone below them in the reporting line (Employee.manager_id) - what the Org Chart shows.
+    None for 'all' (admin): no restriction."""
+    if ctx.basis != 'seat':
+        return None
+    emps = {e.id: e for e in (await ctx.db.scalars(select(Employee).where(Employee.is_active == True))).all()}  # noqa: E712
+    kids = defaultdict(list)
+    for e in emps.values():
+        if e.manager_id in emps:
+            kids[e.manager_id].append(e.id)
+    scope, stack = set(), [ctx.emp.id]
+    while stack:
+        i = stack.pop()
+        if i in scope:
+            continue
+        scope.add(i)
+        stack.extend(kids.get(i, []))
+    return scope
+
+
 async def _role_seats(ctx: Ctx, role: str, people: list) -> list[tuple[Employee, list]]:
-    """Every seat of a role the viewer can see: the area owners of the role (as _people) plus the people of that role
-    in the viewer's reporting line (or everyone, for 'all') who own no area yet - so a CI or SDI with no area owner
-    row is still on the Team scorecard (with no area shown)."""
-    seats = [(e, o) for e, o in people if (e.designation_code or '').upper() == role]
+    """Every seat of a role in the viewer's reporting line (as the Org Chart shows it; everyone, for 'all'): the people
+    of the role who own areas in the viewer's scope, plus those with no area owner row yet - so a CI or SDI with no
+    area row is still on the Team scorecard (with no area shown). Someone who owns an area in the viewer's scope but
+    does not report to the viewer is not listed."""
+    scope = await _line_scope(ctx)
+    seats = [(e, o) for e, o in people if (e.designation_code or '').upper() == role and (scope is None or e.id in scope)]
     have = {e.id for e, _ in seats}
     emps = {e.id: e for e in (await ctx.db.scalars(select(Employee).where(Employee.is_active == True))).all()}  # noqa: E712
-    if ctx.basis == 'seat':
-        kids = defaultdict(list)
-        for e in emps.values():
-            if e.manager_id in emps:
-                kids[e.manager_id].append(e.id)
-        scope, stack = set(), [ctx.emp.id]
-        while stack:
-            i = stack.pop()
-            if i in scope:
-                continue
-            scope.add(i)
-            stack.extend(kids.get(i, []))
-    else:
-        scope = set(emps)
-    for i in scope:
+    for i in (set(emps) if scope is None else scope):
         e = emps.get(i)
         if e and e.id not in have and (e.designation_code or '').upper() == role:
             seats.append((e, []))
@@ -136,10 +146,10 @@ async def _role_seats(ctx: Ctx, role: str, people: list) -> list[tuple[Employee,
 
 
 async def _groups(ctx: Ctx, lo: date, hi: date) -> list[tuple]:
-    """Valid installations per (tender, circle, division, subdivision) between two days, in the person's areas."""
-    q = select(D.tender_no, D.circle_code, D.division_code, D.subdivision_code, func.sum(D.valid_mi)).where(
-        D.work_date >= lo, D.work_date <= hi).group_by(D.tender_no, D.circle_code, D.division_code, D.subdivision_code).with_hint(D, NOLOCK, 'mssql')
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per (tender, circle, division, subdivision) between two days, in the person's areas."""
+    q = select(W.tender_no, W.circle_code, W.division_code, W.subdivision_code, func.sum(W.rows)).where(
+        W.work_date >= lo, W.work_date <= hi).group_by(W.tender_no, W.circle_code, W.division_code, W.subdivision_code).with_hint(W, NOLOCK, 'mssql')
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     return [(t, c or '', dv or '', s or '', int(n or 0)) for t, c, dv, s, n in (await ctx.db.execute(q)).all()]
@@ -232,18 +242,18 @@ def _scope_name(ctx: Ctx, projs: list[dict], names: dict) -> str:
 
 # ---------------------------------------------------------------------------------------------- team
 async def _day_groups(ctx: Ctx, lo: date, hi: date) -> list[tuple]:
-    """Valid installations per (tender, circle, division, subdivision, day) between two days, in the person's areas."""
-    q = select(D.tender_no, D.circle_code, D.division_code, D.subdivision_code, D.work_date, func.sum(D.valid_mi)).where(
-        D.work_date >= lo, D.work_date <= hi).group_by(
-        D.tender_no, D.circle_code, D.division_code, D.subdivision_code, D.work_date).with_hint(D, NOLOCK, 'mssql')
-    w = ctx.area_filter()
+    """Installed meters (every WFM row) per (tender, circle, division, subdivision, day) between two days, in the person's areas."""
+    q = select(W.tender_no, W.circle_code, W.division_code, W.subdivision_code, W.work_date, func.sum(W.rows)).where(
+        W.work_date >= lo, W.work_date <= hi).group_by(
+        W.tender_no, W.circle_code, W.division_code, W.subdivision_code, W.work_date).with_hint(W, NOLOCK, 'mssql')
+    w = ctx.area_filter(W)
     if w is not None:
         q = q.where(w)
     return [(t, c or '', dv or '', s or '', d, int(n or 0)) for t, c, dv, s, d, n in (await ctx.db.execute(q)).all() if d]
 
 
 def _days_of(owned, rows) -> dict:
-    """{day: valid installs} in a person's owned areas (every area they own, each row counted once), as the Today
+    """{day: installed meters} in a person's owned areas (every area they own, each row counted once), as the Today
     page reads them (T.daily over T.where_areas)."""
     out: dict = defaultdict(int)
     for r in rows:
@@ -466,9 +476,9 @@ async def team(ctx: Ctx, period: str | None = None):
     elif not my_plans:
         msgs.append('No installation plan (GEN_001) is uploaded for you for this period; the target is shown '
                     'apart and % of plan stays empty.')
-    msgs.append(f'{plabel}: plan = the uploaded installation plan, actual = valid installations'
+    msgs.append(f'{plabel}: plan = the uploaded installation plan, actual = installed meters'
                 + (f' up to {latest:%d %b %Y}' if latest else '') + ', as each person sees them on the Today page.'
-                ' Good meters (accepted vs installed) are not recorded in the system.')
+                ' Installed = every WFM row, valid or not.')
     child_label = {'PROJECT': 'Projects', 'CIRCLE': 'Circles', 'DIVISION': 'Divisions',
                    'SUBDIVISION': 'Sub-divisions'}.get(child_level, 'Teams')
     return {**shape, 'from': lo_p.isoformat(), 'to': min(day, hi_p).isoformat(), 'end': hi_p.isoformat(),
@@ -522,7 +532,8 @@ async def scorecard_card(ctx: Ctx, role: str, month: str, emp: str | None = None
     # DI, SDI - not SH, who is above them)
     order = ['EH', 'CPM', 'CI', 'DI', 'SDI']
     mine = (ctx.emp.designation_code or '').upper()
-    present = {(e.designation_code or '').upper() for e, _ in people}
+    line = await _line_scope(ctx)
+    present = {(e.designation_code or '').upper() for e, _ in people if line is None or e.id in line}
     start = order.index(mine) if mine in order else 0
     shape['roles'] = [r for i, r in enumerate(order) if i >= start and (r in present or r == mine)]
     if not seats:
@@ -553,9 +564,11 @@ async def scorecard_card(ctx: Ctx, role: str, month: str, emp: str | None = None
         for c, fr, pol, de, ll, ul in (await ctx.db.execute(select(KPI.code, KPI.frequency, KPI.polarity_type, KPI.description, KPI.lower_limit, KPI.upper_limit).where(KPI.code.in_(codes)))).all():
             meta[c] = {'frequency': str(getattr(fr, 'value', fr) or '').title(), 'polarity': pol, 'definition': de,
                        'lowerLimit': float(ll) if ll is not None else None, 'upperLimit': float(ul) if ul is not None else None}
-        for c, cat in (await ctx.db.execute(select(KpiVersion.kpi_code, KpiVersion.category).where(
+        for c, cat, vdef in (await ctx.db.execute(select(KpiVersion.kpi_code, KpiVersion.category, KpiVersion.definition).where(
                 KpiVersion.kpi_code.in_(codes), KpiVersion.status == 'PUBLISHED'))).all():
             meta.setdefault(c, {})['category'] = cat
+            if not meta[c].get('definition') and vdef:   # the library's published definition when the KPI has no description
+                meta[c]['definition'] = vdef
     kp = [{'code': r['kpi_code'], 'name': r['kpi_name'], 'unit': r['unit'], 'weight': r['weight'], 'target': r['target'],
            'actual': r['actual'], 'achievement': r['achievement_pct'], 'points': pts.get(r['kpi_code']),
            'scored': r['scored'], 'flag': r['flag'], 'category': meta.get(r['kpi_code'], {}).get('category') or 'Other',
@@ -627,7 +640,8 @@ async def scorecard_list(ctx: Ctx, role: str, month: str):
             key, parent = pe[0].id, {'name': pe[0].full_name, 'role': (pe[0].designation_code or '').upper(),
                                      'title': titles.get((pe[0].designation_code or '').upper()), 'area': where(pe[1])}
         else:
-            key, parent = '', {'name': e.reporting_manager_name, 'role': None, 'title': None, 'area': None}
+            # a manager outside the viewer's scope: one group per manager (not one lump named after the first person's manager)
+            key, parent = f'mgr:{e.manager_id or e.reporting_manager_name or ""}', {'name': e.reporting_manager_name, 'role': None, 'title': None, 'area': None}
         g = groups.setdefault(key, {'parent': parent, 'cards': []})
         g['cards'].append({'id': e.id, 'name': e.full_name, 'code': e.employee_code, 'area': where(owned), 'score': s, 'band': band})
     out, tot = [], dict(cards=0, scored=0, green=0, amber=0, red=0)
@@ -902,8 +916,11 @@ async def hierarchy(ctx: Ctx):
                                             KpiCalcResult.actual_value, KpiCalcResult.plan_value).where(
             KpiCalcResult.employee_id.in_(part), KpiCalcResult.period_start == km, KpiCalcResult.status == 'OK',
             KpiCalcResult.achievement_pct.is_not(None)).with_hint(KpiCalcResult, NOLOCK, 'mssql'))).all()
+        inst = await installed_of(ctx.db, part, km)   # GEN_001 is shown and scored on the installed count
         acc = defaultdict(list)
         for eid, p, code, av, pv in rows:
+            if code == KPI_MI and (eid, km) in inst:
+                p, av = rescaled(p, av, inst[(eid, km)]), inst[(eid, km)]
             acc[eid].append(min(max(float(p), 0.0), 100.0))
             by_kpi[eid][code] = [None if av is None else float(av), None if pv is None else float(pv), float(p)]
         for eid, v in acc.items():
@@ -972,7 +989,7 @@ async def hierarchy(ctx: Ctx):
             if p['id'] == ctx.emp.employee_code:
                 p['parent'] = above[0].employee_code
         roots = [above[-1].id]
-    msg = (f'Installs are valid installations in each person\'s areas against their GEN_001 target for {_ym(m0)}. '
+    msg = (f'Installs are all WFM installations in each person\'s areas against their GEN_001 target for {_ym(m0)}. '
            f'KPI score is the average achievement (each KPI capped at 100%) of their KPI results for {_ym(km)}. '
            'The colour uses the average of the two (installs capped at 100%), or whichever exists. Green is 90% or more, amber 60-90%, red under 60%; a person with neither a target nor a result is grey.')
     codes = sorted({c for v in by_kpi.values() for c in v})
@@ -1092,7 +1109,7 @@ async def close_status(ctx: Ctx):
     items.append({'id': 'feed', 'label': 'Installations recorded for every working day',
                   'status': 'pass' if not gaps else 'warn',
                   'reason': (f'Every working day up to {min(m1, ctx.today).isoformat()} has installations.' if not gaps
-                             else f'{len(gaps)} of {len(wd)} working days have no valid installations in your areas'
+                             else f'{len(gaps)} of {len(wd)} working days have no installations in your areas'
                                   f' (latest {gaps[-1].isoformat()}).'),
                   'detail': [d.isoformat() for d in gaps]})
     closed = m0 in locks
@@ -1135,7 +1152,10 @@ async def _figures_rows(ctx: Ctx, m0: date, only_open: bool):
         q = q.where(w)
     if only_open:
         q = q.where(KpiCalcResult.status != 'OK')
-    return (await ctx.db.execute(q)).all()
+    rows = (await ctx.db.execute(q)).all()
+    mi = [r[1] for r in rows if r[0] == KPI_MI]
+    inst = await installed_of(ctx.db, mi, m0) if mi else {}
+    return [tuple(r[:3]) + (inst[(r[1], m0)],) + tuple(r[4:]) if r[0] == KPI_MI and (r[1], m0) in inst else r for r in rows]
 
 
 async def _figures_month(ctx: Ctx) -> date:

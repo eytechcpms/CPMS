@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import Portal from '../common/Portal';
 
 export default function Modal({
   isOpen,
@@ -28,6 +29,7 @@ export default function Modal({
   if (!isOpen) return null;
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <div 
         className={`bg-white rounded-xl shadow-2xl border border-slate-200 w-full ${maxWidth} my-8 animate-scaleIn overflow-hidden`}
@@ -68,5 +70,6 @@ export default function Modal({
         )}
       </div>
     </div>
+    </Portal>
   );
 }

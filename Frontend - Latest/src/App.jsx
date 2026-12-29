@@ -30,6 +30,7 @@ const KpiAccessMaster = lazy(() => import('./components/kpiaccess/KpiAccessMaste
 const ModuleAccessMaster = lazy(() => import('./components/admin/ModuleAccessMaster'));
 const WeekCalendar = lazy(() => import('./components/admin/WeekCalendar'));
 const MonthCalendar = lazy(() => import('./components/admin/MonthCalendar'));
+const LeagueSettings = lazy(() => import('./components/admin/LeagueSettings'));
 const InstallationData = lazy(() => import('./components/admin/InstallationData'));
 const CallKpi = lazy(() => import('./components/admin/CallKpi'));
 const RoleMaster = lazy(() => import('./components/admin/RoleMaster'));
@@ -79,7 +80,7 @@ export function normalizeServerUser(serverUser, token) {
     avatar: initials,
     defaultView: serverUser.default_view,
     // My performance, My card and My profile only for the designations in places.js MY_PERFORMANCE_ONLY (CPM)
-    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code),
+    allowedViews: viewsFor(serverUser.allowed_views || [], serverUser.designation_code, serverUser.hierarchy_level),
     allowedModules: serverUser.allowed_modules || [],
     modules: serverUser.modules || [],
     permissions: serverUser.permissions || [],
@@ -260,6 +261,7 @@ function ViewPage({ view, ctx }) {
     case 'team_kpi_access': return <KpiAccessMaster key="manager" mode="manager" />;
     case 'week_calendar': return <WeekCalendar />;
     case 'month_calendar': return <MonthCalendar />;
+    case 'league_settings': return <LeagueSettings />;
     case 'install_data': return <InstallationData currentUser={currentUser} />;
     case 'kpi_call': return <CallKpi />;
     case 'role_master': return <RoleMaster />;
@@ -296,7 +298,9 @@ function ClassicTitle({ view }) {
 function AppLayout({ ctx }) {
   const location = useLocation();
   const view = viewOf(location.pathname);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
+  useEffect(() => { setMobileSidebarOpen(false); }, [location.pathname]);
 
   // a page that fails to draw shows a message with Reload / Go to Today (the frame stays), not a blank screen
   const page =<ErrorBoundary resetKey={location.pathname}><Suspense fallback={<PageLoading />}><Outlet /></Suspense></ErrorBoundary>;
@@ -316,13 +320,23 @@ function AppLayout({ ctx }) {
     );
   }
   return (
-    <div className="min-h-screen bg-[#f8fafd] flex flex-col selection:bg-orange-100 selection:text-orange-900 font-sans">
+    <div className="classic-app-shell min-h-screen bg-[#f8fafd] flex flex-col selection:bg-orange-100 selection:text-orange-900 font-sans">
       <Navbar currentView={view} setCurrentView={ctx.go} currentUser={ctx.currentUser} onLogout={ctx.logout}
+        onToggleSidebar={() => setMobileSidebarOpen((open) => !open)} mobileSidebarOpen={mobileSidebarOpen}
         onOpenFeedModal={ctx.openFeed} onOpenLink={ctx.openLink} />
       <div className="flex-1 flex items-start">
+        {mobileSidebarOpen && (
+          <button
+            type="button"
+            className="classic-sidebar-backdrop"
+            aria-label="Close module navigation"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        )}
         <Sidebar currentView={view} setCurrentView={ctx.go} currentUser={ctx.currentUser} onLogout={ctx.logout}
+          mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)}
           onOpenFeedModal={ctx.openFeed} onOpenAddModal={ctx.openAddInstallation} />
-        <main className="flex-1 overflow-y-auto min-w-0">
+        <main className="classic-app-main flex-1 overflow-y-auto min-w-0">
           <ClassicTitle view={view} />
           {page}
         </main>

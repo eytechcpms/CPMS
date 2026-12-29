@@ -108,8 +108,12 @@ class KPIManagementService:
         emp = await self.db.get(Employee, employee_id)
         circle = emp.section if emp else None
         result = []
+        from app.services.installed import KPI_MI, installed_of   # GEN_001 on the installed count (every WFM row)
+        inst = await installed_of(self.db, [employee_id])
         for target, kpi, actual in latest.values():
             actual = Decimal(actual)
+            if kpi.code == KPI_MI and (employee_id, target.period_start) in inst:
+                actual = Decimal(str(inst[(employee_id, target.period_start)]))
             target_value = Decimal(target.target_value) if target.target_value is not None else None
             pct = achievement_pct(kpi, target_value, actual)
             result.append({

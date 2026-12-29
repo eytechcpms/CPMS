@@ -12,7 +12,7 @@ const PERIODS = [
   { id: 'ytd', label: 'Year' },
 ];
 
-/** Good meters a day as a line: numbers on the Y axis, the timeline on the X axis, a hover on each point.
+/** Installed meters a day as a line: numbers on the Y axis, the timeline on the X axis, a hover on each point.
  *  The drawing takes the real size of its box (half a row or the full row, and the card's stretched height),
  *  so the labels keep their size; the SVG is absolutely placed, so it never pushes the card taller. */
 function TrendGraph({ rows }) {
@@ -30,7 +30,7 @@ function TrendGraph({ rows }) {
     return () => ro.disconnect();
   }, []);
   const W = size.w, H = size.h, L = 46, R = 14, T = 14, B = 34;
-  const vals = rows.map((r) => Number(r.good) || 0);
+  const vals = rows.map((r) => Number(r.installs ?? r.good) || 0);
   const max = Math.max(...vals, 1);
   const mag = 10 ** Math.floor(Math.log10(max / 4));
   const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => max / s <= 5) || mag * 10);
@@ -43,7 +43,7 @@ function TrendGraph({ rows }) {
   const h = hot != null ? rows[hot] : null;
   return (
     <div ref={box} style={{ position: 'relative', minWidth: 0, flex: '1 1 auto', minHeight: 180 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} role="img" aria-label="Good meters a day" onMouseLeave={() => setHot(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} role="img" aria-label="Installed a day" onMouseLeave={() => setHot(null)}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--line, #8884)" strokeWidth="1" />
@@ -55,13 +55,13 @@ function TrendGraph({ rows }) {
           <g key={r.d}>
             {i % every === 0 && <text x={x(i)} y={H - 12} textAnchor="middle" fontSize="11" fill="var(--muted)">{day(r.d).replace(/ \d{4}$/, '')}</text>}
             <circle cx={x(i)} cy={y(vals[i])} r={hot === i ? 5 : 3} fill="var(--accent)" />
-            <circle cx={x(i)} cy={y(vals[i])} r="12" fill="transparent" style={{ cursor: 'pointer' }} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} tabIndex={0} aria-label={`${day(r.d)}: ${int(r.good)} good meters`} />
+            <circle cx={x(i)} cy={y(vals[i])} r="12" fill="transparent" style={{ cursor: 'pointer' }} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} tabIndex={0} aria-label={`${day(r.d)}: ${int(vals[i])} installed`} />
           </g>
         ))}
       </svg>
       {h && (
         <div className="dkm-small" role="tooltip" style={{ position: 'absolute', left: `${(x(hot) / W) * 100}%`, top: `${(y(vals[hot]) / H) * 100}%`, transform: 'translate(-50%, -125%)', padding: '4px 8px', borderRadius: 8, background: 'var(--ink)', color: 'var(--bg, #fff)', whiteSpace: 'nowrap', pointerEvents: 'none' }}>
-          <b>{day(h.d)}</b>: {int(h.good)} good meters
+          <b>{day(h.d)}</b>: {int(vals[hot])} installed
         </div>
       )}
     </div>
@@ -75,15 +75,15 @@ const ROWS = 5;   // rows a page in Top technicians (and the Trend table), so th
 function TrendCard({ trend, empty, resetKey }) {
   const [tab, setTab] = useState('graph');
   return (
-    <Card style={FILL} title="Trend" note={trend.length ? `good meters, ${trend.length} days` : null}
+    <Card style={FILL} title="Trend" note={trend.length ? `installed, ${trend.length} days` : null}
       right={trend.length ? <Seg label="Trend view" options={[{ id: 'graph', label: 'Graph' }, { id: 'table', label: 'Table' }]} value={tab} onChange={setTab} /> : null}>
       {!trend.length ? <p className="dkm-empty">{empty}</p> : tab === 'graph'
         ? <TrendGraph rows={trend} />
         : (
           <Table key={resetKey} rows={trend} pageSize={ROWS} initialSort={{ key: 'd', dir: 'desc' }} empty={empty} columns={[
             { key: 'd', label: 'Day', render: (r) => day(r.d) },
-            { key: 'good', label: 'Good', num: true, render: (r) => int(r.good) },
-            { key: 'gpt', label: 'Good / tech', num: true, render: (r) => num(r.gpt, 2) },
+            { key: 'installs', label: 'Installed', num: true, render: (r) => int(r.installs ?? r.good) },
+            { key: 'ipt', label: 'Installed / tech', num: true, render: (r) => num(r.ipt ?? r.gpt, 2) },
             { key: 'attendance', label: 'Attendance', num: true, render: (r) => pct(r.attendance) },
             { key: 'present', label: 'Present', num: true, render: (r) => int(r.present) },
           ]} />
@@ -98,7 +98,7 @@ function StarsCard({ stars, rule, empty, resetKey }) {
   return (
     <Card style={FILL} title="Top technicians" note={rule ? `ranked over ${int(rule.days)}+ working days` : null}>
       {/* Table pages ROWS at a time (Prev / Next, "1–5 of N"); key = period + area, so it goes back to page 1 */}
-      <Table key={resetKey} rows={stars} pageSize={ROWS} initialSort={{ key: 'gpt', dir: 'desc' }} empty={empty} columns={[
+      <Table key={resetKey} rows={stars} pageSize={ROWS} initialSort={{ key: 'ipd', dir: 'desc' }} empty={empty} columns={[
         { key: 'name', label: 'Technician', render: (r) => {
           const subLine = [r.id, r.agency].filter(Boolean).join(' · ');
           return <span style={{ display: 'block', minWidth: 0 }}><b style={CLIP} title={r.name}>{r.name}</b><span className="sub" style={CLIP} title={subLine}>{subLine}</span></span>;
@@ -107,8 +107,8 @@ function StarsCard({ stars, rule, empty, resetKey }) {
           const a = [r.state, r.circle, r.zone].filter(Boolean).join(' › ') || '–';
           return <span style={{ ...CLIP, maxWidth: 150 }} title={a}>{a}</span>;
         } },
-        { key: 'good', label: 'Good', num: true, render: (r) => int(r.good) },
-        { key: 'gpt', label: 'Good / day', num: true, render: (r) => num(r.gpt, 2) },
+        { key: 'installs', label: 'Installed', num: true, render: (r) => int(r.installs) },
+        { key: 'ipd', label: 'Installed / day', num: true, render: (r) => num(r.ipd, 2) },
         { key: 'days', label: 'Days', num: true, render: (r) => int(r.days) },
       ]} />
     </Card>
@@ -118,6 +118,8 @@ const arr = (v) => (Array.isArray(v) ? v : []);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const SEV_TONE = { high: 'red', crit: 'red', critical: 'red', med: 'amber', medium: 'amber', low: 'info' };
 const gptTone = (gpt, target) => (gpt == null || !target ? 'none' : toneOfPct((gpt / target) * 100));
+// % of plan on Overview = Installed (every WFM row) / Plan; Today and My KPIs measure the good meters instead.
+const planPct = (k) => (k?.plan > 0 && k.installs != null ? (k.installs / k.plan) * 100 : k?.pct ?? null);
 const neg = (v) => (v == null || Number.isNaN(+v) ? null : -v);
 const sign = (v, digits = 0) => (v == null || Number.isNaN(+v) ? '' : `${+v > 0 ? '+' : ''}${num(v, digits)}`);
 
@@ -144,6 +146,8 @@ function View({ d, level, onDrill }) {
   const k = { ...obj(d.kpis) }, p = { ...obj(d.prev) };
   if (k.installs == null) k.installs = k.good;
   if (p.installs == null) p.installs = p.good;
+  if (k.ipt == null) k.ipt = k.gpt;
+  if (p.ipt == null) p.ipt = p.gpt;
   const target = k.target;
   // A tile only when the backend sends a value for it: no blank "–" boxes (go-live, SLA ... are not recorded yet).
   const kpiItem = (label, key, fmt, opts = {}) => {
@@ -187,18 +191,17 @@ function View({ d, level, onDrill }) {
     { key: 'required', label: 'Required', num: true, sort: (r) => r.pj.required, render: (r) => <span className={r.pj.runRate != null && r.pj.required != null ? (r.pj.runRate >= r.pj.required ? 'dkm-t-good' : 'dkm-t-bad') : ''}>{int(r.pj.required)}</span> },
     { key: 'runRate', label: 'Run rate', num: true, sort: (r) => r.pj.runRate, render: (r) => int(r.pj.runRate) },
     hasForecast ? { key: 'forecast', label: 'Forecast', sort: (r) => r.pj.forecast, render: (r) => <>{day(r.pj.forecast)}<span className="sub">end {day(r.pj.end)}{r.pj.daysLate ? `, ${r.pj.daysLate} days late` : ''}</span></> } : null,
-    { key: 'status', label: 'Status', sort: (r) => r.pj.status?.label, render: (r) => <Rag value={r.pj.status?.state}>{r.pj.status?.label || words(r.pj.status?.state || '–')}</Rag> },
     { key: 'note', label: 'Note', render: (r) => <span className="dkm-small" style={{ display: 'block', minWidth: 220 }}>{r.pj.note || '–'}</span> },
   ].filter(Boolean) : [];
 
   return (
     <>
       <Strip label="KPIs against the previous period" items={[
-        // "Installs" = every WFM row; "Good meters" = the ones counted (the Actual on Today, My KPIs and the scorecards)
-        kpiItem('Installs', 'installs', int, { extra: k.good != null && k.installs != null && k.installs > k.good ? `${int(k.installs - k.good)} not counted` : null }),
+        // "Installed" = every WFM row; "Good meters" = the ones counted (the Actual on Today, My KPIs and the scorecards)
+        kpiItem('Installed', 'installs', int, { extra: k.good != null && k.installs != null && k.installs > k.good ? `${int(k.installs - k.good)} not counted` : null }),
         // the Plan, Target and Acceptance tiles are hidden on Overview
         kpiItem('Good meters', 'good', int, { extra: k.goodPerDay != null ? `${int(k.goodPerDay)}/day` : null }),
-        kpiItem('Good per technician', 'gpt', (v) => num(v, 2), { digits: 2, tone: gptTone(k.gpt, target), extra: target != null ? `target ${num(target)}` : null }),
+        kpiItem('Installed per technician', 'ipt', (v) => num(v, 2), { digits: 2, tone: gptTone(k.ipt, target), extra: target != null ? `target ${num(target)}` : null }),
         kpiItem('Attendance', 'attendance', (v) => pct(v), { digits: 1, unit: ' pts', extra: k.present != null ? `${int(k.present)} of ${int(k.rostered)}` : null }),
         kpiItem('Go-live', 'goLive', (v) => pct(v), { digits: 1, unit: ' pts' }),
         kpiItem('Visit success', 'visitSuccess', (v) => pct(v), { digits: 1, unit: ' pts' }),
@@ -209,17 +212,17 @@ function View({ d, level, onDrill }) {
 
       <Card title={`${childName}s`} note={drillable ? 'tap a row to open it' : null}>
         <Table rows={rows} onRow={drillable ? (r) => onDrill(r.name || r.key) : undefined}
-          initialSort={{ key: 'good', dir: 'desc' }}
+          initialSort={{ key: 'installs', dir: 'desc' }}
           columns={[
             { key: 'name', label: childName, render: (r) => <b>{r.name || r.key}</b> },
-            { key: 'good', label: 'Good', num: true, sort: (r) => r.kpis?.good, render: (r) => int(r.kpis?.good) },
-            { key: 'installs', label: 'Installs', num: true, sort: (r) => r.kpis?.installs, render: (r) => int(r.kpis?.installs) },
             { key: 'plan', label: 'Plan', num: true, sort: (r) => r.kpis?.plan, render: (r) => int(r.kpis?.plan) },
-            { key: 'ppct', label: '% of plan', num: true, sort: (r) => r.kpis?.pct, render: (r) => pct(r.kpis?.pct) },
-            { key: 'gpt', label: 'Good / tech', num: true, sort: (r) => r.kpis?.gpt, render: (r) => <span className={`dkm-t-${{ green: 'good', amber: 'warn', red: 'bad' }[gptTone(r.kpis?.gpt, r.kpis?.target)] || ''}`}>{num(r.kpis?.gpt, 2)}</span> },
+            { key: 'installs', label: 'Installed', num: true, sort: (r) => r.kpis?.installs, render: (r) => int(r.kpis?.installs) },
+            { key: 'ppct', label: '% of plan', num: true, sort: (r) => planPct(r.kpis), render: (r) => pct(planPct(r.kpis)) },
+            { key: 'good', label: 'Good', num: true, sort: (r) => r.kpis?.good, render: (r) => int(r.kpis?.good) },
+            { key: 'ipt', label: 'Installed / tech', num: true, sort: (r) => r.kpis?.ipt, render: (r) => <span className={`dkm-t-${{ green: 'good', amber: 'warn', red: 'bad' }[gptTone(r.kpis?.ipt, r.kpis?.target)] || ''}`}>{num(r.kpis?.ipt, 2)}</span> },
             { key: 'attendance', label: 'Attendance', num: true, sort: (r) => r.kpis?.attendance, render: (r) => pct(r.kpis?.attendance) },
             { key: 'acceptance', label: 'Acceptance', num: true, sort: (r) => r.kpis?.acceptance, render: (r) => pct(r.kpis?.acceptance) },
-            { key: 'rag', label: 'RAG', render: (r) => <Rag value={r.rag} /> },
+            { key: 'rag', label: 'Status', render: (r) => <Rag value={r.rag} /> },
             ...pjCols,
           ]} />
       </Card>
@@ -228,7 +231,7 @@ function View({ d, level, onDrill }) {
           when the period has no figures each says so instead of disappearing. */}
       <div className="dkm-grid c2" style={{ alignItems: 'stretch' }}>
         <TrendCard trend={trend} resetKey={resetKey}
-          empty={`No good meters reported for ${perLabel} yet.${d.latest ? ` Newest figures: ${day(d.latest)}.` : ''}`} />
+          empty={`Nothing installed reported for ${perLabel} yet.${d.latest ? ` Newest figures: ${day(d.latest)}.` : ''}`} />
         <StarsCard stars={stars} rule={d.starsRule} resetKey={resetKey}
           empty={`No technician has ${int(obj(d.starsRule).days || 5)}+ working days in ${perLabel} yet.`} />
       </div>
@@ -252,20 +255,6 @@ function View({ d, level, onDrill }) {
           ))}
         </Card>}
       </div>}
-
-      {!merged && projRows.length > 0 && <Card title="Projects">
-        <Table rows={arr(d.projects)} columns={[
-          { key: 'name', label: 'Project', render: (r) => <><b>{r.name}</b>{r.partial ? <span className="sub">partial data</span> : null}</> },
-          { key: 'scope', label: d.projectsScopeLabel || 'Scope', num: true, render: (r) => int(r.scope) },
-          { key: 'done', label: 'Done', num: true, render: (r) => int(r.done) },
-          { key: 'pct', label: d.projectsScopeLabel ? '% of plan' : 'Done %', render: (r) => <div style={{ minWidth: 120 }}><Meter value={r.pct} tone={tone(r.status?.state)} /></div> },
-          { key: 'runRate', label: 'Run rate', num: true, render: (r) => int(r.runRate) },
-          { key: 'required', label: 'Required', num: true, render: (r) => <span className={r.runRate != null && r.required != null ? (r.runRate >= r.required ? 'dkm-t-good' : 'dkm-t-bad') : ''}>{int(r.required)}</span> },
-          { key: 'forecast', label: 'Forecast', render: (r) => <>{day(r.forecast)}<span className="sub">end {day(r.end)}{r.daysLate ? `, ${r.daysLate} days late` : ''}</span></> },
-          { key: 'status', label: 'Status', sort: (r) => r.status?.label, render: (r) => <Rag value={r.status?.state}>{r.status?.label || words(r.status?.state || '–')}</Rag> },
-          { key: 'note', label: 'Note', render: (r) => <span className="dkm-small" style={{ display: 'block', minWidth: 220 }}>{r.note || '–'}</span> },
-        ]} />
-      </Card>}
 
       {/* the Highlights card is hidden on Overview */}
       {false && arr(d.highlights).length > 0 && <Card title="Highlights">

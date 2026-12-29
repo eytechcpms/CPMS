@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import Portal from '../common/Portal';
 
 /** In-app confirmation dialog (replaces the browser's window.confirm). */
 export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'danger', busy, onConfirm, onCancel }) {
@@ -12,6 +13,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancel
   }, [onCancel]);
   const danger = tone === 'danger';
   return (
+    <Portal>
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/50 p-3" role="alertdialog" aria-modal="true"
          aria-labelledby="confirm-title" aria-describedby="confirm-msg" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm p-5">
@@ -33,6 +35,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancel
         </div>
       </div>
     </div>
+    </Portal>
   );
 }
 

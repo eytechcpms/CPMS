@@ -11,7 +11,7 @@
 .dkt-warn { color: #c0392b; font-size: 13px; }
 .ok { color: #1f9d55; font-size: 12px; font-weight: 600; }
 .bad { color: #c0392b; font-size: 12px; font-weight: 600; }
-.dkt-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.dkt-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .dkt-steps div { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dkm-muted, #7b8497); }
 .dkt-steps i { height: 4px; border-radius: 3px; background: rgba(128, 128, 128, .3); }
 .dkt-steps .on i { background: #f28c28; }
@@ -24,9 +24,9 @@
 .dkt-ring .bg { stroke: rgba(128, 128, 128, .25); }
 .dkt-ring .fg { stroke: #f28c28; stroke-linecap: round; }
 .dkt-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; }
-.dkt-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 12px; }
-.dkt-tiles div { border: 1px solid rgba(128, 128, 128, .22); border-radius: 10px; padding: 8px 10px; }
-.dkt-tiles b { display: block; font-size: 20px; }
+.dkt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); gap: 8px; margin: 14px 0 12px; }
+.dkt-tiles div { min-width: 0; border: 1px solid rgba(128, 128, 128, .22); border-radius: 10px; padding: 8px 10px; }
+.dkt-tiles b { display: block; font-size: 20px; overflow-wrap: anywhere; }
 .dkt-tiles span { font-size: 11px; color: var(--dkm-muted, #7b8497); }
 .dkt-goalrow { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; }
 .dkt-bar { height: 7px; border-radius: 5px; background: rgba(128, 128, 128, .25); overflow: hidden; }
@@ -47,3 +47,7 @@
 .dkt-row p { margin: 2px 0 0; }
 .dkt-right { text-align: right; display: flex; flex-direction: column; gap: 2px; }
 .dkt-right small { color: var(--dkm-muted, #7b8497); font-size: 11px; }
+@media (max-width: 420px) {
+  .dkt-row { flex-wrap: wrap; align-items: flex-start; }
+  .dkt-right { text-align: left; overflow-wrap: anywhere; }
+}

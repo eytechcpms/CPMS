@@ -125,6 +125,11 @@ async def _period_rows(db, acc: KpiAccess, people: list[Employee], period: dict,
             plan = _agg(k, [(s, tg.fl(t.plan_value) if t is not None and t.plan_value is not None
                              and t.plan_source != 'DUMMY' and (k.code != KPI_MI or t.plan_source == 'UPLOAD') else None)
                             for s, t in ts], True)
+            if k.code == KPI_MI and len(ts) > 1:
+                # Quarter / half-year / year: a month without an uploaded plan is planned at its target (as the month view
+                # shows it), so the plan covers the same months as the actual and the achievement is on the plan basis.
+                plan = _agg(k, [(s, tg.fl(t.plan_value) if t is not None and t.plan_value is not None and t.plan_source == 'UPLOAD'
+                                 else (tg.fl(t.target_value) if t is not None and tg.is_individual(t) else None)) for s, t in ts], True)
             if not partial:
                 actual = _agg(k, [(1.0, am.get((e.id, k.code))) for _, _, am in per_month], False)
             elif k.code == KPI_MI:
@@ -215,7 +220,8 @@ async def my_targets(period: str | None = None, period_type: str = 'MONTH', db: 
     acc = await load(db)
     me = acc.emps.get(p.employee.id) or p.employee
     mgr = acc.emps.get(me.manager_id) if me.manager_id else None
-    rows = (await people_rows(db, acc, [me], month, per, extra_codes=kpi_rules.REPORT_CODES))[0]
+    # My plan lists only the KPIs the person's designation (or a manager's grant) gives them in KPI Access Master.
+    rows = (await people_rows(db, acc, [me], month, per))[0]
     locked = bool(await db.scalar(select(func.count()).select_from(KpiPeriodLock)
                                   .where(KpiPeriodLock.period_start == month)))
     return {'period': f'{month:%Y-%m}', 'period_info': public_period(per), 'manager': tg.employee_brief(mgr) if mgr else None,
@@ -381,6 +387,8 @@ async def summary(project: str = 'ALL', types: str = 'MONTH', on: str | None = N
     acc = await load(db)
     me = acc.emps.get(p.employee.id) or p.employee
     full = KpiAccess.is_full(p.roles, p.permissions) or (me.designation_code or '') == 'EH'
+    admin_all = KpiAccess.is_full(p.roles, p.permissions)
+    my_codes = acc.codes_for(me)
     owners = (await db.scalars(select(InstallAreaOwner))).all() if full else \
         (await db.scalars(select(InstallAreaOwner).where(InstallAreaOwner.employee_id == me.id))).all()
     tenders = sorted({o.tender_no for o in owners}, key=lambda t: (len(t), t))
@@ -415,10 +423,14 @@ async def summary(project: str = 'ALL', types: str = 'MONTH', on: str | None = N
             continue
         month = per['parts'][0]['month']
         rows = (await people_rows(db, acc, [person], month, per, extra_codes=kpi_rules.REPORT_CODES))[0]['kpis']
+        if not admin_all:   # only the KPIs the viewer's designation (or a grant) gives them in KPI Access Master
+            rows = [r for r in rows if r['kpi_code'] in my_codes]
         scored = []
         for r in rows:
             plan = r.get('plan') if r.get('plan') is not None else r.get('target')
             ach = r.get('achievement') if r.get('achievement') is not None else r.get('plan_achievement')
+            if r['kpi_code'] == 'GEN_001' and r.get('plan') and r.get('actual') is not None:
+                ach = round(r['actual'] * 100.0 / r['plan'], 1)   # meter installation: actual against the PLAN shown beside it (not capped)
             k = kpis.setdefault(r['kpi_code'], {'code': r['kpi_code'], 'name': r['kpi_name'], 'unit': r.get('unit'),
                                                 'frequency': freq.get(r['kpi_code']), 'weight': r.get('weight'), 'cells': {}})
             k['cells'][t] = {'plan': plan, 'actual': r.get('actual'), 'ach': ach}

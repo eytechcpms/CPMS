@@ -67,8 +67,7 @@ function Body({ d, all }) {
       render: (p) => (isMoneyField(f.key) ? money(p.values?.[f.key]) : int(p.values?.[f.key])),
     })),
     { key: 'totalCost', label: 'Total cost', num: true, sort: (p) => p.measures?.totalCost, render: (p) => money(p.measures?.totalCost ?? costOf(p.values)) },
-    { key: 'installs', label: 'Installs', num: true, sort: (p) => p.measures?.installs ?? p.installs, render: (p) => <span>{int(p.measures?.installs ?? p.installs)}{p.installsEstimated && <span className="dkm-muted dkm-small"> est.</span>}</span> },
-    { key: 'goodMeters', label: 'Good meters', num: true, sort: (p) => p.measures?.goodMeters ?? p.goodMeters, render: (p) => int(p.measures?.goodMeters ?? p.goodMeters) },
+    { key: 'installs', label: 'Installed', num: true, sort: (p) => p.measures?.installs ?? p.installs, render: (p) => <span>{int(p.measures?.installs ?? p.installs)}{p.installsEstimated && <span className="dkm-muted dkm-small"> est.</span>}</span> },
     { key: 'cpi', label: 'Cost / install', num: true, sort: (p) => p.measures?.costPerInstallation, render: (p) => money(p.measures?.costPerInstallation) },
     { key: 'cpg', label: 'Cost / good meter', num: true, sort: (p) => p.measures?.costPerGoodMeter, render: (p) => money(p.measures?.costPerGoodMeter) },
     { key: 'cpgMom', label: 'MoM', num: true, sort: (p) => p.mom?.costPerGoodMeter, render: (p) => <Mom v={p.mom?.costPerGoodMeter} /> },
@@ -104,7 +103,7 @@ function Body({ d, all }) {
         { label: 'Collection share', value: pct(tm.collectionShare, 1, true), sub: tp.collectionShare != null ? `last month ${pct(tp.collectionShare, 1, true)}` : null },
         { label: 'Total cost', value: money(tm.totalCost), sub: tp.totalCost != null ? `last month ${money(tp.totalCost)}` : null },
         { label: 'Cost per install', value: money(tm.costPerInstallation), sub: tp.costPerInstallation != null ? `last month ${money(tp.costPerInstallation)}` : null },
-        { label: 'Installs', value: int(tm.installs), sub: `${int(tm.goodMeters)} good meters` },
+        { label: 'Installed', value: int(tm.installs) },
         { label: 'Billed / good meters', value: pct(tm.billingLag, 1, true), sub: `${int(tm.metersBilled ?? t.values?.metersBilled)} meters billed` },
         { label: 'Projects reported', value: `${int(t.projects)} of ${int(t.of ?? projects.length)}` },
       ]} />

@@ -59,7 +59,7 @@ function TreeChart({ roots, byParent, open, toggle, setOpen, onlyBad, setOnlyBad
     const s = Math.max(0.2, Math.min(1, (cw - 32) / iw, (ch - 32) / ih));
     setView({ s, x: Math.max(8, (cw - iw * s) / 2), y: 16 });
   }, []);
-  useEffect(() => { const t = setTimeout(fit, 60); return () => clearTimeout(t); }, [open, onlyBad, fit, people.length]);
+  useEffect(() => { const t = setTimeout(fit, 60); return () => clearTimeout(t); }, [open, onlyBad, kpi, fit, people.length]);
   const zoom = (f, cx, cy) => setView((v) => {
     const s = Math.max(0.2, Math.min(1.6, v.s * f));
     const px = cx ?? (box.current ? box.current.clientWidth / 2 : 0), py = cy ?? (box.current ? box.current.clientHeight / 2 : 0);
@@ -138,7 +138,7 @@ function TreeChart({ roots, byParent, open, toggle, setOpen, onlyBad, setOnlyBad
         <div ref={inner} className="dkh" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
           <ul className="dkh-top">{shown.map(node)}</ul>
         </div>
-        {!shown.length && <p className="dkm-empty">Nobody is off track.</p>}
+        {!shown.length && <p className="dkm-empty">Nobody is in Red.</p>}
       </div>
       <p className="dkm-note">Drag to move, Ctrl + wheel to zoom. “+N” opens the team under a person.</p>
     </div>
@@ -176,7 +176,17 @@ function Body({ d }) {
   const toggle = (id) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const expandAll = () => setOpen(new Set(people.filter((p) => p.reports).map((p) => p.id)));
   // with "only off track": keep a row when it, or anyone below it, is red
-  const hasBad = (p) => p.band === 'bad' || p.teamOffTrack > 0;
+  // in the tree: a person in Red (overall, or for the KPI picked), or anyone below them in Red. Worked out here from the cards,
+  // not from the server's team counter, so every Red card is found.
+  const bandOfP = (p) => (kpi ? bandOfPct((kv(p, kpi) || [])[2] ?? null) : p.band);
+  const redMemo = new Map();
+  const hasBad = (p) => {
+    if (redMemo.has(p.id)) return redMemo.get(p.id);
+    redMemo.set(p.id, false); // guards against a loop in the data
+    const r = (!p.masked && bandOfP(p) === 'bad') || (byParent[p.id] || []).some(hasBad);
+    redMemo.set(p.id, r);
+    return r;
+  };
 
   // Tree for PrimeReact's TreeTable: node.data is the person, children the people reporting to them.
   // Sorting a column sorts each level of the tree (a manager's team among themselves).

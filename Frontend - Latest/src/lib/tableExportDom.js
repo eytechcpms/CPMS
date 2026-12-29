@@ -54,16 +54,49 @@ function enhance(table) {
   host.parentNode?.insertBefore(bar, host);
 }
 
+/**
+ * Puts each Excel button on the card's heading line, at the right-hand corner (like "Your KPIs  Nov 2026 ... Excel"),
+ * instead of on a row of its own above the table. Only when the card has one such button and nothing else on the
+ * right of its heading; otherwise the button stays above its table. Nothing is moved in the DOM (React owns it): the
+ * button is positioned over the heading row, and the card is made the positioning parent.
+ */
+function place() {
+  document.querySelectorAll('.tbl-export').forEach((bar) => {
+    const card = bar.closest('section');
+    const heading = card && [...card.querySelectorAll('h3')].find((h) => h.closest('section') === card);
+    const row = heading && (heading.parentElement !== card ? heading.parentElement : heading);   // the heading's own line
+    const ok = card && heading && row.children.length === 1
+      && card.querySelectorAll('.tbl-export').length === 1
+      && (heading.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!ok) {
+      bar.removeAttribute('data-xl-head');
+      bar.style.top = '';
+      return;
+    }
+    card.setAttribute('data-xl-card', '1');
+    bar.setAttribute('data-xl-head', '1');
+    if (bar.offsetParent !== card) {   // a closer positioned element would put it in the wrong place: leave it above the table
+      bar.removeAttribute('data-xl-head');
+      return;
+    }
+    const c = card.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    bar.style.top = `${Math.max(0, Math.round(r.top - c.top + (r.height - bar.offsetHeight) / 2))}px`;
+  });
+}
+
 let queued = false;
 function scan() {
   queued = false;
   // drop buttons whose table has gone from the page
   document.querySelectorAll('.tbl-export').forEach((b) => { if (b._table && !b._table.isConnected) b.remove(); });
   document.querySelectorAll('table:not([data-xl])').forEach(enhance);
+  place();
 }
 
 export function initTableExport() {
   const queue = () => { if (!queued) { queued = true; setTimeout(scan, 250); } };
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', queue);
   queue();
 }

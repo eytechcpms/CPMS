@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Play, Trash2, Copy, Power, Database, Search, Link2, Sigma, FunctionSquare } from 'lucide-react';
 import { api } from '../../services/api';
 import { Btn, Card, Field, Modal, inputCls, useToasts, errMap, fmtNum, fmtDateTime } from './common';
+import { Paginator } from 'primereact/paginator';
 import { SortableTable } from '../ui/sortable';
 import Select from '../ui/Select';
 
@@ -147,7 +148,103 @@ function ApiEditor({ initial, lookups, onClose, onSaved, toast }) {
   );
 }
 
+/** One row per KPI: which Data API measures its formula reads, with a Call API button that fetches exactly that data. */
+function KpiApiTable({ toast }) {
+  const [rows, setRows] = useState(null);
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(null);
+  const [data, setData] = useState({});
+  useEffect(() => { api.req('GET', '/data-apis/by-kpi').then(setRows).catch((e) => { setRows([]); toast('error', 'Could not load', e.message); }); }, [toast]);
+
+  const shown = useMemo(() => (rows || []).filter((r) => `${r.kpi_code} ${r.name} ${r.operands.map((o) => `${o.api} ${o.measure}`).join(' ')}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
+  const [per, setPer] = useState(10);
+  const [first, setFirst] = useState(0);
+  useEffect(() => { setFirst(0); setOpen(null); }, [q]);
+  const start = first >= shown.length ? 0 : first;
+  const visible = shown.slice(start, start + per);
+  const call = async (r) => {
+    if (open === r.kpi_code) { setOpen(null); return; }
+    setOpen(r.kpi_code);
+    if (data[r.kpi_code]) return;
+    const codes = [...new Set(r.operands.map((o) => o.api))];
+    try {
+      const out = await Promise.all(codes.map((c) => api.req('GET', `/data-apis/${c}/data`).then((d) => ({ api: c, rows: d.rows.slice(-12), measures: r.operands.filter((o) => o.api === c).map((o) => ({ name: o.measure })) }))));
+      setData((s) => ({ ...s, [r.kpi_code]: out }));
+    } catch (e) { toast('error', 'Call failed', e.message); setOpen(null); }
+  };
+  const copy = (t) => { navigator.clipboard?.writeText(t); toast('success', 'Endpoint copied'); };
+
+  return (
+    <>
+      <div className="relative max-w-md">
+        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search KPI code, name, API or measure…" className="w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm" aria-label="Search KPIs" />
+      </div>
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[900px]">
+          <thead className="bg-[#0b3558] text-left text-[11px] font-bold uppercase tracking-wide text-white">
+            <tr><th className="px-4 py-3">KPI</th><th className="px-4 py-3">Data API and measure</th><th className="px-4 py-3">Formula</th><th className="px-4 py-3 text-right">Data</th></tr>
+          </thead>
+          <tbody>
+            {!rows && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-400">Loading…</td></tr>}
+            {rows && !shown.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-400">No KPIs found.</td></tr>}
+            {visible.map((r) => (
+              <React.Fragment key={r.kpi_code}>
+                <tr className={`border-t border-slate-100 align-top hover:bg-orange-50/40 ${open === r.kpi_code ? 'bg-orange-50/40' : ''}`}>
+                  <td className="px-4 py-3 min-w-[220px]">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-xs font-bold text-[#0d2a44]">{r.kpi_code}</span>
+                      <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 border ${r.status === 'PUBLISHED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>v{r.version_no}{r.status !== 'PUBLISHED' ? ` ${r.status.toLowerCase()}` : ''}</span>
+                    </div>
+                    <div className="font-semibold text-slate-800 mt-0.5">{r.name}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    {r.operands.length ? r.operands.map((o) => (
+                      <div key={o.name} className="mb-1 last:mb-0 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-mono rounded-md bg-sky-50 border border-sky-200 text-sky-900 px-2 py-0.5"><b>{o.name}</b> = {o.api}.{o.measure}</span>
+                        {!o.api_active && <span className="text-[10px] font-bold text-rose-600">API inactive</span>}
+                        <button onClick={() => copy(o.endpoint)} title={`Copy GET ${o.endpoint}?start=YYYY-MM&end=YYYY-MM`} aria-label="Copy endpoint" className="text-slate-400 hover:text-[#f26522]"><Copy className="w-3 h-3" /></button>
+                      </div>
+                    )) : <span className="text-xs text-slate-400 italic">{r.source_mode === 'ROLLUP' ? 'Roll-up of its child KPIs' : 'No data source set'}</span>}
+                  </td>
+                  <td className="px-4 py-3 text-xs font-mono text-slate-700 [overflow-wrap:anywhere]">
+                    {r.actual_formula ? <div><span className="font-sans font-bold text-slate-400">Actual </span>{r.actual_formula}</div> : null}
+                    {r.plan_formula ? <div className="mt-0.5"><span className="font-sans font-bold text-slate-400">Plan </span>{r.plan_formula}</div> : null}
+                    {!r.actual_formula && !r.plan_formula && <span className="text-slate-400">—</span>}
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <Btn small kind={open === r.kpi_code ? 'dark' : 'secondary'} icon={Play} disabled={!r.operands.length} title={r.operands.length ? '' : 'This KPI reads no Data API'} onClick={() => call(r)}>{open === r.kpi_code ? 'Hide Data' : 'Call API'}</Btn>
+                  </td>
+                </tr>
+                {open === r.kpi_code && (
+                  <tr className="bg-slate-50"><td colSpan={4} className="px-4 py-3 space-y-3">
+                    {!data[r.kpi_code] ? <p className="text-xs text-slate-400">Calling…</p> : data[r.kpi_code].map((d) => (
+                      <div key={d.api}><p className="text-[11px] font-bold text-slate-500 mb-1">{d.api}</p><PreviewTable rows={d.rows} measures={d.measures} /></div>
+                    ))}
+                  </td></tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+        </div>
+        {shown.length > 10 && (
+          <div className="app-table">
+            {/* the app's standard pager: 5 page numbers around the current page, so a long list never shows every page */}
+            <Paginator first={start} rows={per} totalRecords={shown.length} rowsPerPageOptions={[10, 20, 50, 100]} pageLinkSize={5}
+                       template="CurrentPageReport RowsPerPageDropdown PrevPageLink PageLinks NextPageLink"
+                       currentPageReportTemplate="{first}–{last} of {totalRecords} KPIs"
+                       onPageChange={(e) => { setFirst(e.first); setPer(e.rows); setOpen(null); }} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
 export default function DataApis() {
+  const [view, setView] = useState('kpi');
   const [lookups, setLookups] = useState(null);
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState('');
@@ -174,18 +271,24 @@ export default function DataApis() {
 
   return (
     <div className="p-4 sm:p-6 space-y-4">
-      {lookups?.can_manage && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {lookups?.can_manage && <Btn kind="primary" icon={Plus} onClick={() => setEditor({})}>Create Data API</Btn>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5" role="tablist" aria-label="Data APIs view">
+          {[['kpi', 'By KPI'], ['api', 'By Data API']].map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}
+                    className={`text-xs font-bold px-3 py-1.5 rounded ${view === k ? 'bg-[#0b3558] text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{l}</button>
+          ))}
         </div>
-      )}
+        {view === 'api' && lookups?.can_manage && <Btn kind="primary" icon={Plus} onClick={() => setEditor({})}>Create Data API</Btn>}
+      </div>
 
       <div className="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
         <Database className="w-4 h-4 shrink-0" />
         <span className="min-w-0">Data flow: <b>Source table</b> → <b>Data API</b> (measures per month / group) → <b>KPI formula</b> (operands) → <b>Engine</b> → Scorecard plan / actual / achievement.</span>
       </div>
 
-      <div className="relative max-w-md">
+      {view === 'kpi' && <KpiApiTable toast={toast} />}
+
+      {view === 'api' && <><div className="relative max-w-md">
         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search API code, name or dataset…" className="w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm" aria-label="Search Data APIs" />
       </div>
@@ -225,7 +328,7 @@ export default function DataApis() {
           </Card>
         ))}
         {!shown.length && <p className="text-sm text-slate-400 text-center py-10">No Data APIs found.</p>}
-      </div>
+      </div></>}
 
       {editor && lookups && (
         <ApiEditor initial={editor.id ? editor : null} lookups={lookups} toast={toast} onClose={() => setEditor(null)}

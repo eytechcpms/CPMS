@@ -1,0 +1,186 @@
+.hindrance-charts{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr);
+  gap:20px;
+  align-items:stretch;
+  min-width:0;
+}
+.hindrance-chart-panel{
+  --chart-accent:var(--primary);
+  position:relative;
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-top:3px solid var(--chart-accent);
+  border-radius:14px;
+  background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 97%,var(--chart-accent) 3%));
+  box-shadow:0 2px 6px rgba(15,23,42,.04),0 8px 20px -18px rgba(15,23,42,.45);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.hindrance-category-panel{--chart-accent:var(--primary)}
+.hindrance-age-panel{--chart-accent:var(--accent)}
+.hindrance-chart-panel:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--chart-accent) 24%,var(--line));
+  border-top-color:var(--chart-accent);
+  box-shadow:0 14px 28px -20px rgba(15,23,42,.55),0 0 0 1px color-mix(in srgb,var(--chart-accent) 10%,transparent);
+}
+.hindrance-chart-title{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 7px;
+  padding:0 0 7px;
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+  line-height:1.35;
+}
+.hindrance-chart-title::before{
+  content:"";
+  width:8px;
+  height:8px;
+  flex:none;
+  border-radius:50%;
+  background:var(--chart-accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--chart-accent) 13%,transparent);
+}
+.hindrance-category-content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,.9fr);
+  align-items:center;
+  gap:16px;
+  min-height:240px;
+}
+.hindrance-category-pie,.hindrance-age-plot{min-width:0;height:220px}
+.hindrance-category-pie{position:relative;height:240px}
+.hindrance-category-legend{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.hindrance-category-item{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  min-width:0;
+  padding:2px 6px;
+  border-radius:9px;
+  color:var(--ink);
+  font-size:11.5px;
+  line-height:1.2;
+  cursor:pointer;
+  transition:color .16s ease;
+}
+.hindrance-category-item.is-active .hindrance-category-label{color:var(--chart-accent);font-weight:700}
+.hindrance-category-swatch{
+  width:12px;
+  height:12px;
+  flex:0 0 12px;
+  margin-top:1px;
+  border-radius:4px;
+  box-shadow:0 0 0 2px var(--panel),0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent);
+}
+.hindrance-category-label{min-width:0;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+.hindrance-category-pie .recharts-sector{
+  cursor:pointer;
+  filter:drop-shadow(0 2px 3px rgba(15,23,42,.12));
+  transition:filter .18s ease,opacity .18s ease,stroke-width .18s ease;
+}
+.hindrance-category-pie .recharts-sector.is-active,
+.hindrance-category-pie .recharts-sector:hover{
+  stroke:var(--panel);
+  stroke-width:6px;
+  filter:saturate(1.25) drop-shadow(0 5px 8px rgba(15,23,42,.45));
+  opacity:1;
+}
+.hindrance-chart-tooltip{
+  max-width:260px;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel);
+  color:var(--ink);
+  box-shadow:0 12px 28px -12px rgba(15,23,42,.38);
+  font-size:12px;
+}
+.hindrance-category-chart-tooltip{
+  position:absolute;
+  z-index:10;
+  width:max-content;
+  max-width:min(220px,calc(100vw - 32px));
+  pointer-events:none;
+}
+.hindrance-chart-tooltip-title{display:flex;align-items:center;gap:7px;font-weight:700}
+.hindrance-chart-tooltip-swatch{width:10px;height:10px;flex:0 0 10px;border-radius:3px}
+.hindrance-chart-tooltip-value{margin-top:4px;color:var(--muted)}
+.hindrance-age-plot .recharts-cartesian-grid-horizontal line{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hindrance-age-plot .recharts-cartesian-axis-tick text{fill:var(--muted)}
+.hindrance-age-panel{display:flex;flex-direction:column;min-width:0}
+.hindrance-age-panel .hindrance-age-plot{flex:1 1 auto}
+
+@container (max-width:1000px){
+  .hindrance-charts{grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,18px)}
+  .hindrance-category-content{grid-template-columns:minmax(0,1fr) minmax(200px,.9fr);min-height:170px}
+  .hindrance-category-pie{height:240px}
+  .hindrance-category-legend{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  }
+  .hindrance-age-plot{height:210px}
+}
+
+@media (max-width:1000px){
+  .hindrance-charts{grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,18px)}
+  .hindrance-category-content{min-height:170px}
+  .hindrance-category-pie{height:240px}
+  .hindrance-category-legend{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  }
+  .hindrance-age-plot{height:210px}
+}
+
+@media (min-width:760px) and (max-width:900px){
+  .hindrance-category-content{grid-template-columns:minmax(110px,1fr) minmax(150px,.9fr)}
+  .hindrance-category-legend{display:flex}
+}
+
+@media (max-width:540px){
+  .hindrance-charts{grid-template-columns:minmax(0,1fr)}
+  .hindrance-category-content{grid-template-columns:minmax(0,1fr)}
+}
+
+@media (max-width:600px){
+  .hindrance-charts{gap:14px}
+  .hindrance-chart-panel{padding:12px}
+  .hindrance-category-content{gap:10px;min-height:0}
+  .hindrance-category-pie{height:240px}
+  .hindrance-age-plot{height:190px}
+}
+
+@media (min-width:541px) and (max-width:759px){
+  .hindrance-chart-panel{padding:10px}
+  .hindrance-category-label{font-size:10.5px!important}
+  .hindrance-age-plot .recharts-cartesian-axis-tick text{font-size:10px!important}
+}
+
+@media (min-width:1001px){
+  .hindrance-category-content{min-height:clamp(240px,18.75vw,343px)}
+  .hindrance-category-pie{height:clamp(240px,18.75vw,343px)}
+}
+
+@container (max-width:620px){
+  .hindrance-category-content{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hindrance-chart-panel,.hindrance-category-item,.hindrance-category-pie .recharts-sector{transition:none}
+  .hindrance-chart-panel:hover{transform:none}
+}

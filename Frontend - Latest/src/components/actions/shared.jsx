@@ -45,7 +45,7 @@ export const initials = (name = '') => name.split(' ').map((p) => p[0]).join('')
 
 export function Avatar({ name, size = 'w-6 h-6 text-[10px]' }) {
   return (
-    <span title={name} className={`${size} rounded-full bg-[#0d2a44] text-white font-bold inline-flex items-center justify-center shrink-0 ring-2 ring-white`}>
+    <span title={name} className={`${size} rounded-full bg-[#0d2a44] text-white font-normal inline-flex items-center justify-center shrink-0 ring-2 ring-white`}>
       {initials(name)}
     </span>
   );

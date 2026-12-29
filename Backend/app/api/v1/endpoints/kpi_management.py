@@ -37,7 +37,7 @@ async def my_kpi_tree(
     acc = await KpiAccess(db).load()
     full = KpiAccess.is_full(p.roles, p.permissions)
     allowed = {k.code for k in acc.kpis.values()} if full else acc.codes_for(p.employee)
-    kpis = [k for k in acc.kpis.values() if k.is_active and k.code in allowed]
+    kpis = [k for k in acc.kpis.values() if k.is_active and k.code in allowed and not k.parent_code]  # main KPIs only
 
     today = date.today()
     try:
@@ -72,7 +72,7 @@ async def my_kpi_tree(
         if rows:
             fig = inst.figures(rows, sum(r[4] for r in await inst.wfm_counts(db, month)))
             for code, key in inst.KPI_FIGURE.items():
-                figs[code] = (None, fig[key], 1)
+                figs[code] = (None, fig['meters_in_wfm' if code == inst.KPI_MI else key], 1)   # GEN_001 = installed
 
     set_by: dict[str, dict] = {}
     own_plan: dict[str, float] = {}
